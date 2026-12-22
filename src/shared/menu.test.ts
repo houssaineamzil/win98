@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { command, findCommandByShortcut, splitLabel } from "./menu";
+import { command, findCommandByShortcut, splitLabel, submenu } from "./menu";
 
 const press = (key: string, ctrlKey = false) => ({
   key,
@@ -38,5 +38,13 @@ describe("menus", () => {
     expect(findCommandByShortcut(menus, press("s"))).toBeUndefined();
     expect(findCommandByShortcut(menus, press("p", true))).toBeUndefined();
     expect(findCommandByShortcut(menus, press("c", true))).toBeUndefined();
+  });
+
+  it("finds commands inside submenus and with Alt", () => {
+    const back = command("&Back", vi.fn(), { shortcut: "Alt+Left Arrow" });
+    const menus = [{ label: "&Go", entries: [submenu("&More", [back])] }];
+    const arrow = press("ArrowLeft");
+    expect(findCommandByShortcut(menus, { ...arrow, altKey: true })).toBe(back);
+    expect(findCommandByShortcut(menus, arrow)).toBeUndefined();
   });
 });

@@ -40,16 +40,18 @@ const describe = (path: StoredEntry["path"]) => {
   };
 };
 
+export const folderEntry = (
+  path: StoredEntry["path"],
+  now: number,
+): StoredEntry => ({
+  ...describe(path),
+  kind: "folder",
+  size: 0,
+  modifiedAt: now,
+});
+
 export const sampleFiles = (now: number): SampleFile[] => [
-  ...folders.map((path) => ({
-    entry: {
-      ...describe(path),
-      kind: "folder" as const,
-      size: 0,
-      modifiedAt: now,
-    },
-    bytes: null,
-  })),
+  ...folders.map((path) => ({ entry: folderEntry(path, now), bytes: null })),
   ...files.map(({ path, text }) => {
     const bytes = new TextEncoder().encode(text);
     return {

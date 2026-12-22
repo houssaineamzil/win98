@@ -1,0 +1,151 @@
+import { clsx } from "clsx";
+import { Fragment, type SyntheticEvent, useState } from "react";
+import {
+  isEnabled,
+  type MenuCommand,
+  type MenuEntry,
+  type Submenu,
+} from "@/shared/menu";
+import { AccessLabel } from "./access-label";
+import styles from "./menu-bar.module.scss";
+
+/** Told what an entry does, or `null` once no menu is open. */
+export type Describe = (description: string | null) => void;
+
+interface PopupOptions {
+  /** `right` lines up the right edges, and opens submenus to the left. */
+  readonly align?: "left" | "right";
+  readonly onDescribe?: Describe | undefined;
+}
+
+const roles = {
+  none: "menuitem",
+  check: "menuitemcheckbox",
+  bullet: "menuitemradio",
+} as const;
+
+const CommandItem = ({
+  entry,
+  onDone,
+}: {
+  readonly entry: MenuCommand;
+  readonly onDone: () => void;
+}) => (
+  <button
+    type="button"
+    role={roles[entry.mark ?? "none"]}
+    aria-checked={entry.mark ? true : undefined}
+    className={clsx(styles.menuItem, entry.mark && styles[entry.mark])}
+    disabled={!isEnabled(entry)}
+    onClick={() => {
+      onDone();
+      entry.onSelect?.();
+    }}
+  >
+    <AccessLabel label={entry.label} />
+    {entry.shortcut && <span>{entry.shortcut}</span>}
+  </button>
+);
+
+const SubmenuItem = ({
+  entry,
+  isOpen,
+  onOpen,
+  onDone,
+  ...options
+}: PopupOptions & {
+  readonly entry: Submenu;
+  readonly isOpen: boolean;
+  readonly onOpen: () => void;
+  readonly onDone: () => void;
+}) => (
+  <div className={styles.submenu}>
+    <button
+      type="button"
+      role="menuitem"
+      aria-haspopup="menu"
+      aria-expanded={isOpen}
+      className={clsx(styles.menuItem, styles.folder, isOpen && styles.active)}
+      onClick={onOpen}
+    >
+      <AccessLabel label={entry.label} />
+    </button>
+    {isOpen && (
+      <MenuPopup entries={entry.entries} onDone={onDone} {...options} />
+    )}
+  </div>
+);
+
+interface MenuPopupProps extends PopupOptions {
+  readonly entries: readonly MenuEntry[];
+  readonly onDone: () => void;
+}
+
+/** A list of commands. Its parent decides where it opens. */
+export const MenuPopup = ({
+  entries,
+  onDone,
+  align = "left",
+  onDescribe,
+}: MenuPopupProps) => {
+  const [openLabel, setOpenLabel] = useState<string | null>(null);
+
+  const describe =
+    (description = "") =>
+    (event: SyntheticEvent) => {
+      event.stopPropagation();
+      onDescribe?.(description);
+    };
+  // Whichever entry is under the mouse decides which submenu is open.
+  const hover = (label: string | null, description?: string) => ({
+    onMouseOver: (event: SyntheticEvent) => {
+      setOpenLabel(label);
+      describe(description)(event);
+    },
+    onFocus: describe(description),
+  });
+
+  const renderEntry = (entry: MenuEntry) => {
+    switch (entry.kind) {
+      case "separator":
+        return <hr className={styles.menuDivider} />;
+      case "command":
+        return (
+          <div className={styles.row} {...hover(null, entry.description)}>
+            <CommandItem entry={entry} onDone={onDone} />
+          </div>
+        );
+      case "submenu":
+        return (
+          <div
+            className={styles.row}
+            {...hover(entry.label, entry.description)}
+          >
+            <SubmenuItem
+              entry={entry}
+              isOpen={openLabel === entry.label}
+              onOpen={() => setOpenLabel(entry.label)}
+              onDone={onDone}
+              align={align}
+              onDescribe={onDescribe}
+            />
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div
+      className={clsx(styles.menuDropdown, align === "right" && styles.right)}
+      role="menu"
+    >
+      {entries.map((entry, index) => (
+        <Fragment key={entryKey(entry, index)}>{renderEntry(entry)}</Fragment>
+      ))}
+    </div>
+  );
+};
+
+/** Entries never move, and an address can be in the history twice. */
+const entryKey = (entry: MenuEntry, index: number): string =>
+  entry.kind === "separator" ? `line-${index}` : `${index}-${entry.label}`;

@@ -14,7 +14,7 @@ const website = (name: string, icon: IconName, url: string) => ({
   name,
   icon,
   run: () => {
-    internetExplorer.launch({ url }, { title: name, icon });
+    internetExplorer.launch({ address: url });
   },
 });
 

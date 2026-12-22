@@ -1,0 +1,233 @@
+@use "../styles/bevel";
+
+.stack {
+  flex-shrink: 0;
+  margin: 1px 0 5px;
+  padding: 1px;
+  color: black;
+  background: var(--face);
+  border: 1px solid var(--shadow);
+  box-shadow:
+    0 1px var(--highlight),
+    inset 0 1px var(--highlight);
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  + .bar {
+    margin-top: 2px;
+    border-top: 1px solid var(--highlight);
+    box-shadow: 0 -1px var(--shadow);
+  }
+
+  // Never wider than the window: what doesn't fit moves behind a button.
+  > :not(.grip) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.grip {
+  position: relative;
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 10px;
+  touch-action: none;
+
+  &::before {
+    @include bevel.raised-thin;
+    content: "";
+    position: absolute;
+    inset: 2px 4px 1px 2px;
+  }
+}
+
+.buttons {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+.divider {
+  height: 22px;
+  margin-inline: 2px;
+  border-left: 1px solid var(--shadow);
+  border-right: 1px solid var(--highlight);
+}
+
+.compound {
+  display: flex;
+}
+
+.tool,
+.arrow,
+.overflowButton {
+  color: black;
+
+  &[aria-expanded="true"] {
+    @include bevel.pressed-thin;
+  }
+
+  &:disabled {
+    color: var(--shadow);
+    text-shadow: 1px 1px 0 white;
+  }
+}
+
+// A button and its arrow light up together.
+.compound:hover :is(.tool, .arrow):enabled:not([aria-expanded="true"]),
+.overflowButton:hover:not([aria-expanded="true"]) {
+  @include bevel.raised-thin;
+}
+
+.compound:active :is(.tool, .arrow):enabled,
+.overflowButton:active {
+  @include bevel.pressed-thin;
+}
+
+.tool {
+  position: relative;
+  display: block;
+  width: 54px;
+  height: 40px;
+
+  .picture {
+    position: absolute;
+    top: 2px;
+    left: calc(50% - 10px);
+    width: 20px;
+    height: 20px;
+    background: url("/toolbar.png") 0 -20px;
+  }
+
+  &:disabled .picture {
+    background-position-y: -40px;
+  }
+
+  .label {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    font-size: 12px;
+    line-height: 12px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+}
+
+.compound:hover .tool:enabled .picture {
+  background-position-y: 0;
+}
+
+@mixin down-arrow($top, $left) {
+  &::before {
+    content: "";
+    position: absolute;
+    top: $top;
+    left: $left;
+    border: 4px solid transparent;
+    border-top-color: currentcolor;
+    border-bottom: 0;
+  }
+}
+
+.arrow {
+  @include down-arrow(18px, 4px);
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 40px;
+}
+
+.compact {
+  .tool {
+    width: 27px;
+    height: 26px;
+  }
+
+  .label {
+    display: none;
+  }
+
+  .arrow {
+    @include down-arrow(11px, 2px);
+    width: 13px;
+    height: 26px;
+  }
+}
+
+.overflow {
+  position: absolute;
+  inset: 0 0 0 auto;
+}
+
+.overflowButton {
+  display: block;
+  width: 12px;
+  height: 100%;
+  font-size: 16px;
+  line-height: 1;
+  background: var(--face);
+}
+
+.overflowPanel {
+  @include bevel.window;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10000;
+  display: flex;
+  padding: 2px;
+  background: var(--face);
+}
+
+.address {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  height: 25px;
+  font-size: 13.33px;
+}
+
+.addressField {
+  @include bevel.sunken;
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  height: 23px;
+  padding: 2px 2px 2px 3px;
+  background: white;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.33px;
+  }
+}
+
+.addressArrow {
+  @include bevel.raised;
+  @include down-arrow(8px, 5px);
+  position: relative;
+  display: block;
+  width: 17px;
+  height: 19px;
+  background: var(--face);
+}

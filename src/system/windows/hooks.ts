@@ -1,4 +1,5 @@
 import { createContext, use, useEffect } from "react";
+import type { IconName } from "@/shared/icon-name";
 import type { Menu } from "@/shared/menu";
 import { useWindows, windows } from "./store";
 import { activeWindowId } from "./transitions";
@@ -21,10 +22,21 @@ export const useWindowTitle = (title: string): void => {
   useEffect(() => windows.update(id, { title }), [id, title]);
 };
 
-/** Sets the window's menu bar. Memoize `menus`. */
-export const useWindowMenus = (menus: readonly Menu[]): void => {
+export const useWindowIcon = (icon: IconName): void => {
   const id = useWindowId();
-  useEffect(() => windows.update(id, { menus }), [id, menus]);
+  useEffect(() => windows.update(id, { icon }), [id, icon]);
+};
+
+/** Sets the window's menus and their shortcuts. Memoize `menus`. */
+export const useWindowMenus = (
+  menus: readonly Menu[],
+  { drawsOwnMenus = false }: { readonly drawsOwnMenus?: boolean } = {},
+): void => {
+  const id = useWindowId();
+  useEffect(
+    () => windows.update(id, { menus, drawsOwnMenus }),
+    [id, menus, drawsOwnMenus],
+  );
 };
 
 /** Asks `guard` before closing while there is unsaved work. */

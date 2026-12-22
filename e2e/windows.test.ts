@@ -16,23 +16,24 @@ test("a window keeps its size after minimizing and maximizing", async ({
   await page.getByRole("button", { name: "Minimize" }).click();
   await expect(desktop.window(/Notepad/)).toBeHidden();
   await desktop.taskbar.getByRole("button", { name: /Notepad/ }).click();
-  expect(await desktop.box(/Notepad/)).toEqual(resized);
+  await expect.poll(() => desktop.box(/Notepad/)).toEqual(resized);
 
   await page.getByRole("button", { name: "Maximize" }).click();
   const taskbar = await desktop.taskbar.boundingBox();
-  const maximized = await desktop.box(/Notepad/);
-  expect(maximized).toEqual({ x: 0, y: 0, width: 1280, height: taskbar?.y });
+  await expect
+    .poll(() => desktop.box(/Notepad/))
+    .toEqual({ x: 0, y: 0, width: 1280, height: taskbar?.y });
 
   await page.getByRole("button", { name: "Restore" }).click();
-  expect(await desktop.box(/Notepad/)).toEqual(resized);
+  await expect.poll(() => desktop.box(/Notepad/)).toEqual(resized);
 });
 
 test("closing the top window activates the next, which drags at once", async ({
   desktop,
 }) => {
   await desktop.open("Notepad");
-  await desktop.open("File Explorer");
-  const explorer = desktop.window("File Explorer");
+  await desktop.open("My Computer", "(C:)");
+  const explorer = desktop.window("(C:)");
   await explorer.getByRole("button", { name: "Close", exact: true }).click();
   await expect(
     desktop.taskbar.getByRole("button", { name: /Notepad/ }),
@@ -49,9 +50,9 @@ test("an inactive window can be dragged without clicking it first", async ({
   desktop,
 }) => {
   await desktop.open("Notepad");
-  await desktop.open("File Explorer");
-  const top = await desktop.box("File Explorer");
-  await desktop.drag({ x: top.x + 200, y: top.y + 12 }, { x: 0, y: 150 });
+  await desktop.open("My Computer", "(C:)");
+  const top = await desktop.box("(C:)");
+  await desktop.drag({ x: top.x + 200, y: top.y + 12 }, { x: 0, y: 350 });
   const before = await desktop.box(/Notepad/);
   await desktop.drag(
     { x: before.x + 200, y: before.y + 12 },
@@ -65,7 +66,7 @@ test("the switcher cycles through windows and focuses on release", async ({
   page,
 }) => {
   await desktop.open("Notepad");
-  await desktop.open("File Explorer");
+  await desktop.open("My Computer", "(C:)");
   await page.keyboard.down("Alt");
   await page.keyboard.press("Backquote");
   await expect(desktop.dialog("Switch window")).toContainText("Notepad");
@@ -78,7 +79,7 @@ test("the switcher cycles through windows and focuses on release", async ({
 
 test("Show Desktop minimizes everything", async ({ desktop, page }) => {
   await desktop.open("Notepad");
-  await desktop.open("File Explorer");
+  await desktop.open("My Computer", "(C:)");
   await page.getByRole("button", { name: "Show Desktop" }).click();
   await expect(page.getByRole("region")).toHaveCount(0);
 });
@@ -94,7 +95,7 @@ test("title bars stay reachable when the browser shrinks", async ({
   await expect
     .poll(async () => {
       const { x, y } = await desktop.box(/Notepad/);
-      return x <= 540 && y <= 334;
+      return x <= 540 && y <= 344;
     })
     .toBe(true);
 });
@@ -108,5 +109,67 @@ test("programs that don't exist yet are disabled", async ({
     await expect(
       page.getByRole("button", { name, exact: true }),
     ).toBeDisabled();
+  }
+});
+
+test("double-clicking the title bar maximizes and restores", async ({
+  desktop,
+  page,
+}) => {
+  await desktop.open("Notepad");
+  const start = await desktop.box(/Notepad/);
+  await page.mouse.dblclick(start.x + 200, start.y + 12);
+  await expect
+    .poll(async () => (await desktop.box(/Notepad/)).width)
+    .toBe(1280);
+  await page.mouse.dblclick(200, 9);
+  await expect.poll(() => desktop.box(/Notepad/)).toEqual(start);
+});
+
+test("changing your mind while a window is flying ends in the right place", async ({
+  desktop,
+  page,
+}) => {
+  await desktop.open("Notepad");
+  const start = await desktop.box(/Notepad/);
+  const task = desktop.taskbar.getByRole("button", { name: /Notepad/ });
+  await task.evaluate((button) => {
+    if (!(button instanceof HTMLElement)) return;
+    button.click();
+    setTimeout(() => button.click(), 80);
+  });
+  await page.waitForTimeout(500);
+  expect(await desktop.box(/Notepad/)).toEqual(start);
+  await page.keyboard.type("still focused");
+  await expect(desktop.text).toHaveValue("still focused");
+});
+
+test("windows don't fly for people who prefer less motion", async ({
+  desktop,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await desktop.open("Notepad");
+  await page.getByRole("button", { name: "Minimize" }).click();
+  await expect(desktop.window(/Notepad/)).toBeHidden({ timeout: 50 });
+  await desktop.taskbar.getByRole("button", { name: /Notepad/ }).click();
+  await expect(desktop.window(/Notepad/)).toBeVisible();
+});
+
+test("a window resizes from anywhere on its sides", async ({ desktop }) => {
+  await desktop.open("Notepad");
+  for (const part of [0.1, 0.5, 0.9]) {
+    const { x, y, width, height } = await desktop.box(/Notepad/);
+    await desktop.drag(
+      { x: x + width - 1, y: y + height * part },
+      { x: 30, y: 0 },
+    );
+    await desktop.drag(
+      { x: x + width * part, y: y + height - 1 },
+      { x: 0, y: 20 },
+    );
+    const after = await desktop.box(/Notepad/);
+    expect(after.width).toBeCloseTo(width + 30, 0);
+    expect(after.height).toBeCloseTo(height + 20, 0);
   }
 });

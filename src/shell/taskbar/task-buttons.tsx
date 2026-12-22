@@ -7,6 +7,7 @@ import {
   windows,
 } from "@/system/windows";
 import { Icon } from "@/ui";
+import { taskButtonId } from "./task-button-id";
 import styles from "./taskbar.module.scss";
 
 const TaskButton = ({ id }: { readonly id: WindowId }) => {
@@ -18,6 +19,7 @@ const TaskButton = ({ id }: { readonly id: WindowId }) => {
   return (
     <button
       type="button"
+      id={taskButtonId(id)}
       className={clsx(styles.task, isActive && styles.active)}
       aria-pressed={isActive}
       onClick={() => (isActive ? windows.minimize(id) : windows.focus(id))}

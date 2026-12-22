@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { openDatabase, type Settings } from "@/system/storage";
 
 const defaults: Settings = {
-  wallpaper: null,
+  wallpaper: "/wallpapers/official.webp",
   hour12: true,
   locale: "en-US",
   timeZone: "Africa/Casablanca",

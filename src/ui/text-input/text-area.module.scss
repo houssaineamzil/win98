@@ -20,7 +20,7 @@
 
   &:disabled {
     color: gray;
-    background: silver;
+    background: var(--face);
     text-shadow: 1px 1px 0 white;
     box-shadow:
       inset -1px -1px white,

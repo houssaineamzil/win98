@@ -5,4 +5,10 @@ export {
   defineApp,
   type InstalledApp,
 } from "./define-app";
-export { iconFor, installApps, openPath } from "./registry";
+export {
+  folderIcon,
+  iconFor,
+  installApps,
+  openApp,
+  openPath,
+} from "./registry";

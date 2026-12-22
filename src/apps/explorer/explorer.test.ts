@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SEARCH, toAddress } from "./address";
 import { findPage } from "./find-page";
 import {
   browse,
@@ -8,6 +7,7 @@ import {
   currentAddress,
   startHistory,
 } from "./history";
+import { parentAddress, SEARCH, toAddress } from "./web-address";
 
 describe("address bar", () => {
   it.each([
@@ -19,6 +19,18 @@ describe("address bar", () => {
     ["https://", null],
   ])("turns %j into %j", (input, address) => {
     expect(toAddress(input)).toBe(address);
+  });
+});
+
+describe("up one level", () => {
+  it.each([
+    ["http://old.com/a/b.html", "http://old.com/a/"],
+    ["http://old.com/a/", "http://old.com/"],
+    ["http://old.com/a?q=1", "http://old.com/a"],
+    ["http://old.com/", null],
+    ["http://old.com", null],
+  ])("from %s goes to %s", (from, to) => {
+    expect(parentAddress(from)).toBe(to);
   });
 });
 
@@ -71,7 +83,7 @@ describe("history", () => {
   it("goes back, forward, and forgets what was ahead on a new visit", () => {
     const visited = ["b", "c"].reduce(
       (history, address) => browse(history, { type: "visit", address }),
-      startHistory("a"),
+      startHistory<string>("a"),
     );
     const back = browse(visited, { type: "back" });
     expect(currentAddress(back)).toBe("b");

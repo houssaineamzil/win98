@@ -10,7 +10,7 @@ type Folder = Extract<StartMenuItem, { kind: "folder" }>;
 
 interface ItemProps<Item extends StartMenuItem> {
   readonly item: Item;
-  readonly iconSize: number;
+  readonly iconSize: 16 | 32;
   readonly onDone: () => void;
 }
 
@@ -99,7 +99,7 @@ const CommandItem = ({
 
 interface ItemsProps {
   readonly items: readonly StartMenuItem[];
-  readonly iconSize: number;
+  readonly iconSize: 16 | 32;
   readonly onDone: () => void;
 }
 
@@ -164,7 +164,7 @@ export const StartMenu = ({ containerRef, onClose }: StartMenuProps) => {
   return (
     <nav className={styles.startMenu} aria-label="Start menu">
       <div className={styles.startMenuContent}>
-        <Items items={startMenuItems} iconSize={20} onDone={onClose} />
+        <Items items={startMenuItems} iconSize={32} onDone={onClose} />
       </div>
     </nav>
   );

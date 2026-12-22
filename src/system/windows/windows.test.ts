@@ -14,7 +14,6 @@ const open = (maximizable = true) =>
       resizable: true,
       minimizable: true,
       maximizable,
-      statusBar: true,
     },
   });
 const active = () => activeWindowId(useWindows.getState());

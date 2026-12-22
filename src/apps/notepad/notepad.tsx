@@ -7,6 +7,7 @@ import {
   useWindowMenus,
   useWindowTitle,
 } from "@/system/windows";
+import { Viewport } from "@/ui";
 import { createTextDocument, documentName, hasChanges } from "./document";
 import type { NotepadArgs } from "./index";
 import { createNotepadMenus } from "./menus";
@@ -32,7 +33,7 @@ const Notepad = ({ args: { path } }: AppProps<NotepadArgs>) => {
   );
 
   return (
-    <div className={styles.root}>
+    <Viewport>
       <textarea
         ref={textAreaRef}
         className={styles.textarea}
@@ -43,7 +44,7 @@ const Notepad = ({ args: { path } }: AppProps<NotepadArgs>) => {
         spellCheck={false}
         autoFocus
       />
-    </div>
+    </Viewport>
   );
 };
 

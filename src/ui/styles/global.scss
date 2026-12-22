@@ -1,10 +1,19 @@
 :root {
-  --taskbar-height: 38px;
-}
+  // The "Windows Standard" colour scheme.
+  --face: #c0c0c0;
+  --highlight: #ffffff;
+  --light: #dfdfdf;
+  --shadow: #808080;
+  --dark-shadow: #000000;
+  --desktop: #008080;
+  --selection: #000080;
+  --title: linear-gradient(to right, #000080, #1084d0);
+  --title-inactive: linear-gradient(to right, #808080, #b5b5b5);
+  --title-text-inactive: #c0c0c0;
+  --info: #ffffe1;
 
-@font-face {
-  font-family: "MS Sans Serif";
-  src: url(/fonts/MSSansSerif.ttf);
+  --taskbar-height: 28px;
+  --font: "MS Sans Serif", "Microsoft Sans Serif", "Segoe UI", tahoma, sans-serif;
 }
 
 *,
@@ -46,7 +55,7 @@ ul {
 
 *::selection {
   color: white;
-  background: navy;
+  background: var(--selection);
 }
 
 ::-webkit-scrollbar {
@@ -101,12 +110,12 @@ body {
   width: 100dvw;
   height: 100dvh;
   color: white;
-  font-size: 14px;
+  font-size: 12px;
   overflow: hidden;
   user-select: none;
-  line-height: 20px;
-  background: teal;
-  font-family: "MS Sans Serif", "Segoe UI", sans-serif;
+  line-height: 16px;
+  background: var(--desktop);
+  font-family: var(--font);
 }
 
 img {

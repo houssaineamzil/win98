@@ -3,22 +3,16 @@
 .window {
   display: inline-flex;
   color: black;
-  padding: 2px 3px 4px;
-  background: silver;
+  padding: 4px;
+  background: var(--face);
   flex-direction: column;
-  box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset 1px 1px #dfdfdf,
-    inset -2px -2px grey,
-    inset 2px 2px #fff;
+  @include bevel.window;
 
-  &.active {
-    .titleBar {
-      background: linear-gradient(90deg, navy, #1084d0);
+  &.active .titleBar {
+    background: var(--title);
 
-      .icon {
-        filter: none;
-      }
+    .title {
+      color: white;
     }
   }
 
@@ -52,27 +46,6 @@
     bottom: 0;
     right: 0;
     cursor: se-resize;
-
-    // Windows 98 style resize handle (diagonal lines)
-    &::after {
-      content: "";
-      position: absolute;
-      right: 2px;
-      bottom: 2px;
-      width: 8px;
-      height: 8px;
-      background: linear-gradient(
-        135deg,
-        transparent 40%,
-        gray 40%,
-        gray 45%,
-        transparent 45%,
-        transparent 55%,
-        gray 55%,
-        gray 60%,
-        transparent 60%
-      );
-    }
   }
 
   :global(.react-resizable-handle-sw) {
@@ -95,8 +68,6 @@
 
   :global(.react-resizable-handle-n) {
     top: 0;
-    left: 50%;
-    transform: translateX(-50%);
     width: 100%;
     height: 4px;
     cursor: n-resize;
@@ -104,26 +75,20 @@
 
   :global(.react-resizable-handle-s) {
     bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
     width: 100%;
     height: 4px;
     cursor: s-resize;
   }
 
   :global(.react-resizable-handle-e) {
-    top: 50%;
     right: 0;
-    transform: translateY(-50%);
     width: 4px;
     height: 100%;
     cursor: e-resize;
   }
 
   :global(.react-resizable-handle-w) {
-    top: 50%;
     left: 0;
-    transform: translateY(-50%);
     width: 4px;
     height: 100%;
     cursor: w-resize;
@@ -133,87 +98,118 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    background: white;
     color: black;
     min-width: 0;
     min-height: 0;
-
     position: relative;
-    border-image: url("data:image/svg+xml,%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256px%22%20height%3D%22256px%22%20viewBox%3D%220%200%20256%20256%22%3E%0A%09%09%09%0A%09%09%3Cpath%20d%3D%22M0%200h224v32h-192v192h-32v-224z%22%20fill%3D%22%20rgb(0%2C%200%2C%200)%22%2F%3E%0A%09%09%3Cpath%20d%3D%22M224%200h32v256h-256v-32h224v-224z%22%20fill%3D%22%20rgb(255%2C%20255%2C%20255)%22%2F%3E%0A%09%09%3Cpath%20d%3D%22M32%2032h160v32h-128v128h-32v-160z%22%20fill%3D%22%20rgb(128%2C%20128%2C%20128)%22%2F%3E%0A%09%09%3Cpath%20d%3D%22M192%2032h32v192h-192v-32h160v-160z%22%20fill%3D%22%20rgb(223%2C%20223%2C%20223)%22%2F%3E%0A%09%09%3Cpath%20d%3D%22M64%2064h128v128h-128v-128z%22%20fill%3D%22%20rgb(192%2C%20192%2C%20192)%22%2F%3E%0A%09%0A%09%09%3C%2Fsvg%3E")
-      64 / 2px;
-    border-color: gray;
-    border-style: solid;
-    border-width: 2px;
   }
 }
 
+.viewport {
+  @include bevel.sunken;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  overflow: hidden;
+  background: white;
+}
+
 .titleBar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  padding: 3px 2px 3px 3px;
-  justify-content: space-between;
-  background: linear-gradient(90deg, grey, #b5b5b5);
+  height: 18px;
+  overflow: hidden;
+  background: var(--title-inactive);
 
-  .titleWrapper {
-    gap: 6px;
-    display: flex;
+  .icon {
+    flex-shrink: 0;
+  }
 
-    .icon {
-      width: 16px;
-      height: 16px;
-      filter: grayscale(1);
-    }
-
-    .title {
-      color: #fff;
-      line-height: 16px;
-      margin-right: 24px;
-    }
+  .title {
+    flex: 1;
+    padding-inline: 2px;
+    overflow: hidden;
+    color: var(--title-text-inactive);
+    font-weight: 700;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .controls {
-    gap: 2px;
+    flex-shrink: 0;
     display: flex;
+    padding-right: 2px;
 
     .button {
       width: 16px;
-      height: 16px;
+      min-height: 14px;
+      height: 14px;
+      padding: 0;
+
+      &:last-child:not(:first-child) {
+        margin-left: 2px;
+      }
+
+      &:active svg {
+        transform: translate(1px, 1px);
+      }
     }
+  }
+}
+
+// The title bar that flies between a window and its taskbar button.
+.flight {
+  position: absolute;
+  pointer-events: none;
+  background: var(--title);
+
+  .title {
+    color: white;
   }
 }
 
 .statusBar {
-  gap: 2px;
-  padding-top: 3px;
+  flex-shrink: 0;
   display: flex;
-  align-items: center;
+  gap: 2px;
+  height: 18px;
+  margin-top: 2px;
+  font-size: 13.33px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
 
   .field {
-    gap: 4px;
-    width: 100%;
-    height: 100%;
     display: flex;
-    padding-inline: 3px;
+    gap: 3px;
     align-items: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     overflow: hidden;
-    pointer-events: none;
-    user-select: none;
-
     border: 1px solid;
-    border-color: gray white white gray;
+    border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+  }
 
-    &.left {
-      width: 250px;
-    }
+  .left {
+    width: 252px;
+  }
 
-    &.middle {
-      width: 100%;
-    }
+  .middle {
+    flex: 1;
+  }
 
-    &.right {
-      width: 250px;
-    }
+  .right {
+    width: 172px;
+  }
+
+  .message {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding-left: 2px;
   }
 }

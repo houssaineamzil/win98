@@ -5,6 +5,10 @@ export type FilePath = `C:\\${string}`;
 
 export const ROOT: FilePath = "C:\\";
 export const DOCUMENTS: FilePath = "C:\\My Documents";
+export const PICTURES: FilePath = "C:\\My Pictures";
+export const NETWORK: FilePath = "C:\\Network Neighborhood";
+/** Where deleted files wait. */
+export const RECYCLED: FilePath = "C:\\Recycled";
 
 const MAX_NAME_LENGTH = 255;
 // Reserved by Windows, plus control, invisible and text-direction characters.
@@ -45,6 +49,22 @@ export const extensionOf = (name: string): string => {
   const dot = name.lastIndexOf(".");
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
 };
+
+/** Folders Windows itself needs: they can't be moved, renamed or deleted. */
+export const isSystemFolder = (path: FilePath): boolean =>
+  [ROOT, DOCUMENTS, PICTURES, NETWORK, RECYCLED].some((folder) =>
+    isSamePath(folder, path),
+  );
+
+/** How Windows shows a folder's name. */
+export const folderTitle = (path: FilePath): string => {
+  if (isSamePath(path, ROOT)) return "(C:)";
+  return isSamePath(path, RECYCLED) ? "Recycle Bin" : nameOf(path);
+};
+
+/** The same file, whatever the letter case. */
+export const isSamePath = (a: FilePath, b: FilePath): boolean =>
+  keyOf(a) === keyOf(b);
 
 /** Windows names ignore case, so storage looks files up by this key. */
 export const keyOf = (path: FilePath): string =>

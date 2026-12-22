@@ -2,7 +2,8 @@ import { create } from "zustand";
 import type { FilePath } from "@/system/files";
 import { useWindows, type WindowId, windows } from "@/system/windows";
 
-export type DialogButton = "ok" | "cancel" | "yes" | "no";
+export type DialogButton =
+  "ok" | "cancel" | "yes" | "no" | "connect" | "stay-offline";
 export type MessageIcon = "error" | "information" | "question" | "warning";
 
 export interface FileType {

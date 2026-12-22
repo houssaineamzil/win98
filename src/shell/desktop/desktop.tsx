@@ -1,14 +1,66 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { explorer, notepad } from "@/apps";
+import { explorer, internetExplorer, notepad } from "@/apps";
+import { folderIcon, type InstalledApp } from "@/system/apps";
+import {
+  DOCUMENTS,
+  type FilePath,
+  folderTitle,
+  NETWORK,
+  PICTURES,
+  RECYCLED,
+} from "@/system/files";
 import { useSettings } from "@/system/settings";
 import { useWindows, type WindowId, windows } from "@/system/windows";
+import { IconView, type IconViewItem, type Selection } from "@/ui";
 import { DialogHost } from "../dialogs/dialog-host";
 import styles from "./desktop.module.scss";
-import { DesktopIcon } from "./desktop-icon";
 import { WindowHost } from "./window-host";
 
-const desktopApps = [explorer, notepad];
+interface DesktopItem extends IconViewItem {
+  readonly open: () => WindowId;
+}
+
+const app = (
+  { id, name, icon, open }: InstalledApp,
+  options: Pick<IconViewItem, "isShortcut"> = {},
+): DesktopItem => ({ id, name, icon, open, ...options });
+
+const folder = (path: FilePath): DesktopItem => {
+  const name = folderTitle(path);
+  const icon = folderIcon(path);
+  return {
+    id: path,
+    name,
+    icon,
+    open: () => explorer.launch({ address: path }, { title: name, icon }),
+  };
+};
+
+/** In the order of the reference. Programs join as they are built. */
+const items: readonly DesktopItem[] = [
+  app(explorer),
+  folder(DOCUMENTS),
+  folder(NETWORK),
+  folder(RECYCLED),
+  folder(PICTURES),
+  app(internetExplorer),
+  app(notepad, { isShortcut: true }),
+];
+
+const DesktopIcons = () => {
+  const [selection, setSelection] = useState<Selection>(new Set());
+  return (
+    <IconView
+      label="Desktop"
+      mode="desktop"
+      items={items}
+      selection={selection}
+      onSelect={setSelection}
+      onOpen={(id) => items.find((item) => item.id === id)?.open()}
+    />
+  );
+};
 
 const useOpenWindowIds = (): readonly WindowId[] =>
   useWindows(
@@ -34,16 +86,7 @@ export const Desktop = () => {
   return (
     <main ref={rootRef} className={styles.root}>
       {wallpaper && <img className={styles.wallpaper} src={wallpaper} alt="" />}
-      <div className={styles.view}>
-        {desktopApps.map((app) => (
-          <DesktopIcon
-            key={app.id}
-            name={app.name}
-            icon={app.icon}
-            onOpen={app.open}
-          />
-        ))}
-      </div>
+      <DesktopIcons />
       {windowIds.map((id) => (
         <WindowHost key={id} id={id} />
       ))}

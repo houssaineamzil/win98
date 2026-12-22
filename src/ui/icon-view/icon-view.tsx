@@ -1,0 +1,270 @@
+import { clsx } from "clsx";
+import {
+  Fragment,
+  type KeyboardEvent,
+  type MouseEvent,
+  memo,
+  useEffect,
+  useRef,
+} from "react";
+import type { IconName } from "@/shared/icon-name";
+import { Icon, iconUrl } from "../icon/icon";
+import styles from "./icon-view.module.scss";
+import { NameField } from "./name-field";
+import { nearestItem } from "./nearest-item";
+import { useMarquee } from "./use-marquee";
+
+export type ViewMode = "desktop" | "large" | "small" | "list" | "details";
+
+export interface IconViewItem {
+  readonly id: string;
+  readonly name: string;
+  readonly icon: IconName;
+  readonly isShortcut?: boolean;
+  /** Shown pale, like a file that was cut. */
+  readonly isPale?: boolean;
+  /** One text per column after the name, shown in the details view. */
+  readonly details?: readonly string[];
+}
+
+export type Selection = ReadonlySet<string>;
+
+interface IconViewProps {
+  readonly label: string;
+  readonly mode: ViewMode;
+  readonly items: readonly IconViewItem[];
+  /** Headers of the details view. */
+  readonly columns?: readonly string[];
+  readonly selection: Selection;
+  readonly onSelect: (selection: Selection) => void;
+  readonly onOpen: (id: string) => void;
+  /** Takes the keyboard whenever nothing else has it. */
+  readonly wantsFocus?: boolean;
+  readonly renamingId?: string | null;
+  /** `null` when the person cancelled. */
+  readonly onRename?: (id: string, name: string | null) => void;
+}
+
+const Picture = ({
+  item,
+  size,
+  isSelected,
+}: {
+  readonly item: IconViewItem;
+  readonly size: 16 | 32;
+  readonly isSelected: boolean;
+}) => (
+  <span
+    className={clsx(styles.picture, item.isShortcut && styles.shortcut)}
+    style={{ width: size, height: size }}
+  >
+    <Icon name={item.icon} size={size} />
+    {isSelected && (
+      <span
+        className={styles.tint}
+        style={{ maskImage: `url("${iconUrl(item.icon, size)}")` }}
+      />
+    )}
+  </span>
+);
+
+const Item = memo(
+  ({
+    item,
+    size,
+    isSelected,
+    showDetails,
+  }: {
+    readonly item: IconViewItem;
+    readonly size: 16 | 32;
+    readonly isSelected: boolean;
+    readonly showDetails: boolean;
+  }) => (
+    <>
+      <button
+        type="button"
+        title={item.name}
+        data-item={item.id}
+        aria-pressed={isSelected}
+        className={clsx(
+          styles.item,
+          isSelected && styles.selected,
+          item.isPale && styles.pale,
+        )}
+      >
+        <Picture item={item} size={size} isSelected={isSelected} />
+        <span className={styles.name}>
+          <bdi>{item.name}</bdi>
+        </span>
+      </button>
+      {showDetails &&
+        item.details?.map((text, index) => (
+          <span key={detailKey(index)} className={styles.detail}>
+            {text}
+          </span>
+        ))}
+    </>
+  ),
+);
+
+const detailKey = (index: number) => `detail-${index}`;
+
+const itemIdAt = (target: EventTarget): string | null =>
+  target instanceof Element
+    ? (target.closest<HTMLElement>("[data-item]")?.dataset.item ?? null)
+    : null;
+
+/** Icons to select, open and rename: the desktop, or what's in a folder. */
+export const IconView = ({
+  label,
+  mode,
+  items,
+  columns = [],
+  selection,
+  onSelect,
+  onOpen,
+  wantsFocus = false,
+  renamingId = null,
+  onRename,
+}: IconViewProps) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const anchor = useRef<string | null>(null);
+  const { marquee, startMarquee } = useMarquee(rootRef, selection, onSelect);
+  const size = mode === "desktop" || mode === "large" ? 32 : 16;
+  const showDetails = mode === "details";
+
+  // Give the keyboard back to the item once its new name is typed.
+  const lastRenamed = useRef<string | null>(null);
+  useEffect(() => {
+    if (renamingId) lastRenamed.current = renamingId;
+    else if (lastRenamed.current) {
+      lastRenamed.current = null;
+      rootRef.current?.focus({ preventScroll: true });
+    }
+  }, [renamingId]);
+
+  // An icon that had the keyboard may just have been deleted.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: checks after every change of items.
+  useEffect(() => {
+    if (wantsFocus && document.activeElement === document.body) {
+      rootRef.current?.focus({ preventScroll: true });
+    }
+  }, [wantsFocus, items]);
+
+  const selectRange = (id: string) => {
+    const ids = items.map((item) => item.id);
+    const from = Math.max(0, ids.indexOf(anchor.current ?? ""));
+    const to = ids.indexOf(id);
+    onSelect(new Set(ids.slice(Math.min(from, to), Math.max(from, to) + 1)));
+  };
+
+  const press = (event: MouseEvent<HTMLElement>) => {
+    const id = itemIdAt(event.target);
+    if (!id) {
+      if (event.button === 0) startMarquee(event);
+      return;
+    }
+    if (event.shiftKey) {
+      selectRange(id);
+      return;
+    }
+    anchor.current = id;
+    if (event.ctrlKey || event.metaKey) {
+      const next = new Set(selection);
+      if (!next.delete(id)) next.add(id);
+      onSelect(next);
+    } else if (event.button === 0 || !selection.has(id)) {
+      onSelect(new Set([id]));
+    }
+  };
+
+  const handleKeys = (event: KeyboardEvent<HTMLElement>) => {
+    const root = rootRef.current;
+    if (!root || renamingId) return;
+    const focused = itemIdAt(event.target) ?? [...selection][0] ?? null;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      for (const id of selection) onOpen(id);
+      return;
+    }
+    if (!event.key.startsWith("Arrow") || event.altKey) return;
+    event.preventDefault();
+    const next = nearestItem(root, focused, event.key);
+    const id = next?.dataset.item;
+    if (!next || !id) return;
+    next.focus();
+    if (event.shiftKey) selectRange(id);
+    else {
+      anchor.current = id;
+      onSelect(new Set([id]));
+    }
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      role="group"
+      aria-label={label}
+      tabIndex={-1}
+      className={clsx(styles.view, styles[mode])}
+      style={
+        showDetails
+          ? {
+              gridTemplateColumns: `minmax(160px, max-content) repeat(${columns.length}, max-content) 1fr`,
+            }
+          : undefined
+      }
+      onMouseDown={press}
+      onDoubleClick={(event) => {
+        const id = itemIdAt(event.target);
+        if (id && id !== renamingId) onOpen(id);
+      }}
+      onKeyDown={handleKeys}
+    >
+      {showDetails &&
+        ["Name", ...columns, ""].map((column) => (
+          <span key={column} className={styles.header}>
+            {column}
+          </span>
+        ))}
+      {items.map((item) =>
+        item.id === renamingId && onRename ? (
+          <Fragment key={item.id}>
+            <div className={clsx(styles.item, styles.renaming)}>
+              <Picture item={item} size={size} isSelected={false} />
+              <NameField
+                name={item.name}
+                onDone={(name) => onRename(item.id, name)}
+              />
+            </div>
+            {showDetails &&
+              item.details?.map((text, index) => (
+                <span key={detailKey(index)} className={styles.detail}>
+                  {text}
+                </span>
+              ))}
+          </Fragment>
+        ) : (
+          <Item
+            key={item.id}
+            item={item}
+            size={size}
+            isSelected={selection.has(item.id)}
+            showDetails={showDetails}
+          />
+        ),
+      )}
+      {marquee && (
+        <div
+          className={styles.marquee}
+          style={{
+            left: marquee.x,
+            top: marquee.y,
+            width: marquee.width,
+            height: marquee.height,
+          }}
+        />
+      )}
+    </div>
+  );
+};

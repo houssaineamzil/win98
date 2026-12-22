@@ -17,11 +17,11 @@ const Glyph = ({ width, height, path }: GlyphProps) => (
 );
 
 export const MinimizeGlyph = () => (
-  <Glyph width={6} height={2} path="M0 0h6v2H0z" />
+  <Glyph width={8} height={9} path="M0 7h6v2H0z" />
 );
 
 export const MaximizeGlyph = () => (
-  <Glyph width={8} height={8} path="M9 0H0v9h9V0zM8 2H1v6h7V2z" />
+  <Glyph width={9} height={9} path="M9 0H0v9h9V0zM8 2H1v6h7V2z" />
 );
 
 export const RestoreGlyph = () => (

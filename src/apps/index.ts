@@ -1,6 +1,5 @@
 import type { InstalledApp } from "@/system/apps";
-import { explorer } from "./explorer";
-import { internetExplorer } from "./internet-explorer";
+import { explorer, internetExplorer } from "./explorer";
 import { notepad } from "./notepad";
 
 export { explorer, internetExplorer, notepad };

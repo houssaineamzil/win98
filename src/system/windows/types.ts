@@ -13,7 +13,6 @@ export interface WindowFeatures {
   readonly resizable: boolean;
   readonly minimizable: boolean;
   readonly maximizable: boolean;
-  readonly statusBar: boolean;
 }
 
 export interface WindowRecord {
@@ -28,6 +27,8 @@ export interface WindowRecord {
   readonly features: WindowFeatures;
   readonly content: ReactNode;
   readonly menus: readonly Menu[];
+  /** The app shows the menus itself, in a bar that can be moved. */
+  readonly drawsOwnMenus: boolean;
   readonly hasUnsavedChanges: boolean;
   readonly closeGuard: CloseGuard | null;
   /** How many dialogs are open on top of this window. */

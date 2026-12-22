@@ -9,9 +9,9 @@ export interface NotepadArgs {
 export const notepad = defineApp<NotepadArgs>({
   id: "notepad",
   name: "Notepad",
-  icon: "notepad-0",
+  icon: "notepad-3",
   defaultArgs: {},
-  window: { size: { width: 768, height: 340 } },
+  window: { size: { width: 480, height: 321 } },
   documents: {
     extensions: ["txt"],
     icon: "notepad_file-1",

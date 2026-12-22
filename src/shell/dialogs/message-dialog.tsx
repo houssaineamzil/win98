@@ -20,6 +20,8 @@ const labels: Record<DialogButton, string> = {
   cancel: "Cancel",
   yes: "Yes",
   no: "No",
+  connect: "Connect",
+  "stay-offline": "Stay Offline",
 };
 
 const WIDTH = 340;

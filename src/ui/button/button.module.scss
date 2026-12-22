@@ -8,14 +8,15 @@
   gap: 4px;
   display: flex;
   color: black;
-  padding: 4px 8px;
+  min-height: 23px;
+  padding: 3px 8px;
   align-items: center;
-  background: silver;
+  background: var(--face);
   justify-content: center;
   @include bevel.raised;
 
   &.icon {
-    padding: 4px;
+    padding: 3px;
   }
 
   &:focus {
@@ -28,17 +29,12 @@
   }
 
   &:active {
-    @include bevel.sunken;
+    @include bevel.pressed;
   }
 
   &:disabled {
     color: gray;
     cursor: default;
     text-shadow: 1px 1px 0 white;
-    box-shadow:
-      inset -1px -1px 0px black,
-      inset 1px 1px 0px white,
-      inset -2px -2px 0px dimgray,
-      inset 2px 2px 0px lightgrey;
   }
 }

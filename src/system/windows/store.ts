@@ -13,7 +13,13 @@ type NewWindow = Pick<
 type WindowChanges = Partial<
   Pick<
     WindowRecord,
-    "title" | "menus" | "hasUnsavedChanges" | "closeGuard" | "dialogCount"
+    | "title"
+    | "icon"
+    | "menus"
+    | "drawsOwnMenus"
+    | "hasUnsavedChanges"
+    | "closeGuard"
+    | "dialogCount"
   >
 >;
 
@@ -31,6 +37,7 @@ const open = ({ size, ...options }: NewWindow): WindowId => {
       isMaximized: false,
       isMinimized: false,
       menus: [],
+      drawsOwnMenus: false,
       hasUnsavedChanges: false,
       closeGuard: null,
       dialogCount: 0,

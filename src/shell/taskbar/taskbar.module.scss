@@ -1,171 +1,131 @@
 @use "../../ui/styles/bevel";
 
 .root {
-  left: 0;
+  position: fixed;
   right: 0;
   bottom: 0;
-  position: fixed;
-  height: var(--taskbar-height);
-
-  gap: 2px;
-  padding: 2px;
+  left: 0;
   display: flex;
-  color: black;
-  font-weight: 700;
+  gap: 2px;
   align-items: center;
-  background-color: silver;
-  box-shadow: inset 1px 0 white;
-  border-bottom: 1px solid dimgrey;
-  border-top: 1px solid whitesmoke;
+  height: var(--taskbar-height);
+  padding: 2px 2px 1px;
+  color: black;
+  background: var(--face);
+  border-top: 1px solid var(--highlight);
+  outline: 1px solid var(--light);
 
   .divider {
-    height: 28px;
-    margin-block: 2px;
-    border-left: 1px solid grey;
-    border-right: 1px solid white;
+    flex-shrink: 0;
+    width: 2px;
+    height: 23px;
+    margin-inline: 1px;
+    border-left: 1px solid var(--shadow);
+    border-right: 1px solid var(--highlight);
   }
+}
 
-  .startWrapper {
-    position: relative;
+.startWrapper {
+  position: relative;
+}
+
+.start {
+  height: 23px;
+  padding: 2px 5px 2px 4px;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 14px;
+
+  &[data-active="true"] {
+    @include bevel.pressed;
+
+    > * {
+      transform: translate(1px, 1px);
+    }
   }
+}
 
-  .start {
-    position: relative;
+.pinned {
+  display: flex;
 
-    &[data-active="true"] {
+  .pinnedApp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 22px;
+
+    &:hover {
+      @include bevel.raised-thin;
+    }
+
+    &:active {
+      @include bevel.pressed-thin;
+    }
+  }
+}
+
+.tasks {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+
+  .task {
+    flex: 0 1 200px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+    height: 23px;
+    padding: 3px 4px;
+    font-size: 13px;
+    line-height: 16px;
+    @include bevel.raised;
+
+    &:active {
+      @include bevel.pressed;
+    }
+
+    &.active {
+      font-weight: 700;
       @include bevel.pressed;
       @include bevel.checkered;
+
+      > * {
+        transform: translateY(1px);
+      }
+    }
+
+    .title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .icon {
-      height: 1.5rem;
+      flex-shrink: 0;
     }
   }
+}
 
-  .pinned {
-    // gap: 4px;
+.tray {
+  flex-shrink: 0;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 23px;
+  padding-inline: 4px 3px;
+  @include bevel.pressed-thin;
+
+  .icons {
     display: flex;
-    padding-inline: 4px;
-
-    .pinnedApp {
-      width: 24px;
-      height: 24px;
-      padding: 2px;
-      background: no-repeat center / auto 20px;
-      border: none;
-      background-color: transparent;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      &:hover {
-        background-color: #c0c0c0;
-        @include bevel.raised;
-      }
-
-      &:active {
-        background-color: #c0c0c0;
-        @include bevel.pressed;
-      }
-    }
+    gap: 2px;
   }
 
-  .tasks {
-    gap: 4px;
-    flex: 1 0;
-    display: flex;
-    overflow: scroll;
-    flex-wrap: nowrap;
-    padding-inline: 2px;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    .task {
-      border: none;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-
-      gap: 4px;
-      width: 50%;
-      padding: 4px;
-      display: flex;
-      min-width: 90px;
-      max-width: 200px;
-      position: relative;
-      align-items: center;
-      background: silver;
-      @include bevel.raised;
-
-      &:focus {
-        outline-offset: -4px;
-        outline: 1px dotted black;
-      }
-
-      &:focus-visible {
-        outline: none;
-      }
-
-      &:not(:disabled):active {
-        @include bevel.pressed;
-        text-shadow: 0.5px 0.5px dimgrey;
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAG0lEQVQYV2P8/////4MHDzIwHjhw4L+9vT0DAHAFCj6esq3FAAAAAElFTkSuQmCC");
-      }
-
-      &.active {
-        @include bevel.pressed;
-
-        @include bevel.checkered;
-
-        &:not(:disabled):active {
-          text-shadow: none;
-        }
-      }
-
-      .title {
-        text-align: left;
-        width: 100%;
-        overflow: hidden;
-        text-wrap: nowrap;
-        text-overflow: ellipsis;
-      }
-
-      .icon {
-        width: 18px;
-        height: 18px;
-      }
-    }
-  }
-
-  .tray {
-    padding: 4px;
-    display: flex;
-    padding-inline: 8px 4px;
-    box-shadow:
-      inset -1px -1px white,
-      inset 1px 1px #0a0a0a,
-      inset 2px 2px gray,
-      inset -2px -2px lightgrey;
-
-    .icons {
-      gap: 4px;
-      display: flex;
-      align-items: center;
-
-      .icon {
-        width: 16px;
-        height: 16px;
-      }
-    }
-
-    .time {
-      width: 60px;
-      font-size: 12px;
-      text-align: center;
-      font-family: "MS Sans Serif", "Segoe UI", sans-serif;
-    }
+  .time {
+    min-width: 58px;
+    text-align: center;
   }
 }

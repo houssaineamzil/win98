@@ -1,14 +1,28 @@
 import "fake-indexeddb/auto";
+import { openDB } from "idb";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createDatabase } from "@/system/storage";
 import { createFileSystem, type FileSystem } from "./file-system";
-import { DOCUMENTS, joinPath, parentOf, ROOT, resolvePath } from "./path";
+import {
+  DOCUMENTS,
+  isSystemFolder,
+  joinPath,
+  parentOf,
+  ROOT,
+  resolvePath,
+} from "./path";
 
 let files: FileSystem;
 let databases = 0;
 
 const names = async (folder = DOCUMENTS) =>
   (await files.list(folder)).map((entry) => entry.name);
+
+/** What's on the disk besides the folders Windows itself needs. */
+const ownNames = async () =>
+  (await files.list(ROOT))
+    .filter(({ path }) => !isSystemFolder(path))
+    .map((entry) => entry.name);
 
 beforeEach(() => {
   databases += 1;
@@ -62,13 +76,13 @@ describe("file system", () => {
   it("ignores case when replacing a file and keeps its name", async () => {
     await files.writeText("C:\\Notes.txt", "one");
     await files.writeText("C:\\NOTES.TXT", "two");
-    expect(await names(ROOT)).toEqual(["My Documents", "Notes.txt"]);
+    expect(await ownNames()).toEqual(["Notes.txt"]);
     expect(await files.readText("C:\\notes.txt")).toBe("two");
   });
 
   it("moves a folder with everything in it", async () => {
     await files.move("C:\\My Documents\\Lyrics", "C:\\Songs");
-    expect(await names(ROOT)).toEqual(["My Documents", "Songs"]);
+    expect(await ownNames()).toEqual(["Songs"]);
     expect(await files.readText("C:\\Songs\\sunscreen.txt")).toBe(
       "Wear sunscreen...",
     );
@@ -78,8 +92,76 @@ describe("file system", () => {
   it("renames a file when only the case changes", async () => {
     await files.writeText("C:\\a.txt", "x");
     await files.move("C:\\a.txt", "C:\\A.txt");
-    expect(await names(ROOT)).toEqual(["My Documents", "A.txt"]);
+    expect(await ownNames()).toEqual(["A.txt"]);
     expect(await files.readText("C:\\A.txt")).toBe("x");
+  });
+
+  it("copies a folder with everything in it", async () => {
+    await files.copy("C:\\My Documents\\Lyrics", "C:\\Songs");
+    expect(await names("C:\\Songs")).toEqual(
+      await names("C:\\My Documents\\Lyrics"),
+    );
+    expect(await files.readText("C:\\Songs\\sunscreen.txt")).toBe(
+      "Wear sunscreen...",
+    );
+    await expect(
+      files.copy("C:\\Songs", "C:\\Songs\\Again"),
+    ).rejects.toMatchObject({ code: "invalid-move" });
+    await expect(files.copy("C:\\Songs", DOCUMENTS)).rejects.toMatchObject({
+      code: "already-exists",
+    });
+  });
+
+  it("tells who is watching about changes, and only about changes", async () => {
+    let changes = 0;
+    const stop = files.onChange(() => {
+      changes += 1;
+    });
+    await files.writeText("C:\\a.txt", "x");
+    await files.readText("C:\\a.txt");
+    await files.remove("C:\\nope.txt").catch(() => {});
+    expect(changes).toBe(1);
+    stop();
+    await files.remove("C:\\a.txt");
+    expect(changes).toBe(1);
+  });
+
+  it("adds the new folders to a disk from before they existed", async () => {
+    const old = await openDB("old-disk", 1, {
+      upgrade(database) {
+        database
+          .createObjectStore("entries", { keyPath: "key" })
+          .createIndex("parent", "parentKey");
+        database.createObjectStore("contents");
+        database.createObjectStore("settings");
+      },
+    });
+    await old.put("entries", {
+      key: "c:\\",
+      parentKey: "",
+      path: "C:\\",
+      name: "C:",
+      kind: "folder",
+      size: 0,
+      modifiedAt: 0,
+    });
+    await old.put("entries", {
+      key: "c:\\mine.txt",
+      parentKey: "c:\\",
+      path: "C:\\mine.txt",
+      name: "mine.txt",
+      kind: "file",
+      size: 0,
+      modifiedAt: 0,
+    });
+    old.close();
+    files = createFileSystem(createDatabase("old-disk"));
+    expect(await names(ROOT)).toEqual([
+      "My Pictures",
+      "Network Neighborhood",
+      "Recycled",
+      "mine.txt",
+    ]);
   });
 
   it("reports what went wrong", async () => {

@@ -1,7 +1,7 @@
-import { clamp, type Rect, type Size } from "@/shared/geometry";
+import { centerOver, clamp, type Rect, type Size } from "@/shared/geometry";
 import type { WindowId, WindowRecord, WindowsState } from "./types";
 
-const CASCADE_OFFSET = 7;
+const CASCADE_OFFSET = 22;
 const FIRST_POSITION = { x: 150, y: 150 };
 /** Enough of the title bar to grab the window and drag it back. */
 const REACHABLE = { width: 60, height: 28 };
@@ -41,7 +41,7 @@ const keepReachable = (frame: Rect, area: Size | null): Rect =>
       }
     : frame;
 
-/** Places a new window slightly below and right of the active one. */
+/** Centres the first window, then steps down and right from the active one. */
 export const nextFrame = (state: WindowsState, size: Size): Rect => {
   const activeId = activeWindowId(state);
   const active = activeId ? state.windows[activeId] : undefined;
@@ -50,8 +50,10 @@ export const nextFrame = (state: WindowsState, size: Size): Rect => {
         x: active.frame.x + CASCADE_OFFSET,
         y: active.frame.y + CASCADE_OFFSET,
       }
-    : FIRST_POSITION;
-  if (!state.area) return { ...size, ...position };
+    : state.area
+      ? centerOver(size, { x: 0, y: 0, ...state.area })
+      : FIRST_POSITION;
+  if (!state.area) return { ...size, x: position.x, y: position.y };
 
   const width = Math.min(size.width, state.area.width);
   const height = Math.min(size.height, state.area.height);

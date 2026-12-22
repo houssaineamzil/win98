@@ -1,29 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  extensionOf,
-  type FileEntry,
-  FileError,
-  type FilePath,
-  files,
-  ROOT,
-} from "@/system/files";
-
-type Listing =
-  | { readonly status: "loading" }
-  | { readonly status: "failed"; readonly message: string }
-  | { readonly status: "ready"; readonly entries: readonly FileEntry[] };
-
-const LOADING: Listing = { status: "loading" };
-
-const readFolder = async (folder: FilePath): Promise<Listing | "missing"> => {
-  try {
-    return { status: "ready", entries: await files.list(folder) };
-  } catch (error) {
-    if (!(error instanceof FileError)) throw error;
-    if (error.code === "not-found" && folder !== ROOT) return "missing";
-    return { status: "failed", message: error.message };
-  }
-};
+import { extensionOf, type FilePath, ROOT, useListing } from "@/system/files";
 
 /** Lists a folder, showing only files with one of the given extensions. */
 export const useFolder = (
@@ -31,23 +7,13 @@ export const useFolder = (
   extensions: readonly string[],
 ) => {
   const [folder, setFolder] = useState(initialFolder);
-  const [listing, setListing] = useState<Listing>(LOADING);
+  const listing = useListing(folder);
 
+  // The folder may have been deleted since it was last used.
+  const isMissing = listing.status === "failed" && listing.code === "not-found";
   useEffect(() => {
-    let isCurrent = true;
-    const load = async () => {
-      setListing(LOADING);
-      const next = await readFolder(folder);
-      if (!isCurrent) return;
-      // The folder may have been deleted since it was last used.
-      if (next === "missing") setFolder(ROOT);
-      else setListing(next);
-    };
-    void load();
-    return () => {
-      isCurrent = false;
-    };
-  }, [folder]);
+    if (isMissing) setFolder(ROOT);
+  }, [isMissing]);
 
   const entries =
     listing.status === "ready"

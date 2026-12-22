@@ -5,9 +5,16 @@ export {
   DOCUMENTS,
   extensionOf,
   type FilePath,
+  folderTitle,
+  isSamePath,
+  isSystemFolder,
   joinPath,
+  NETWORK,
   nameOf,
+  PICTURES,
   parentOf,
+  RECYCLED,
   ROOT,
   resolvePath,
 } from "./path";
+export { type Listing, useListing } from "./use-listing";

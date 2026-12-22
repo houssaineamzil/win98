@@ -1,6 +1,6 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import { retryable } from "@/shared/retryable";
-import { sampleFiles } from "./sample-files";
+import { folderEntry, sampleFiles } from "./sample-files";
 
 export interface StoredEntry {
   readonly key: string;
@@ -28,21 +28,35 @@ interface Schema extends DBSchema {
 
 export type Database = IDBPDatabase<Schema>;
 
-const VERSION = 1;
+const VERSION = 2;
 
 const connect = (name: string): Promise<Database> =>
   openDB<Schema>(name, VERSION, {
-    async upgrade(database, _oldVersion, _newVersion, transaction) {
-      database
-        .createObjectStore("entries", { keyPath: "key" })
-        .createIndex("parent", "parentKey");
-      database.createObjectStore("contents");
-      database.createObjectStore("settings");
+    async upgrade(database, oldVersion, _newVersion, transaction) {
+      if (oldVersion < 1) {
+        database
+          .createObjectStore("entries", { keyPath: "key" })
+          .createIndex("parent", "parentKey");
+        database.createObjectStore("contents");
+        database.createObjectStore("settings");
 
-      // Part of creating the disk, so deleted samples never come back.
-      for (const { entry, bytes } of sampleFiles(Date.now())) {
-        transaction.objectStore("entries").put(entry);
-        if (bytes) transaction.objectStore("contents").put(bytes, entry.key);
+        // Part of creating the disk, so deleted samples never come back.
+        for (const { entry, bytes } of sampleFiles(Date.now())) {
+          transaction.objectStore("entries").put(entry);
+          if (bytes) transaction.objectStore("contents").put(bytes, entry.key);
+        }
+      }
+      if (oldVersion < 2) {
+        const entries = transaction.objectStore("entries");
+        for (const path of [
+          "C:\\My Pictures",
+          "C:\\Network Neighborhood",
+          "C:\\Recycled",
+        ] as const) {
+          const entry = folderEntry(path, Date.now());
+          // Someone may already have made a folder with this name.
+          if (!(await entries.get(entry.key))) await entries.put(entry);
+        }
       }
       await transaction.done;
     },

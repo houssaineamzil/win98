@@ -16,16 +16,16 @@ import {
 } from "@/system/windows";
 import {
   Button,
-  Icon,
   MenuBar,
   Message,
   playSound,
-  StatusBar,
+  TitleBarFlight,
   WindowContent,
   WindowFrame,
 } from "@/ui";
 import { AppErrorBoundary } from "./app-error-boundary";
-import { windowLayer } from "./layers";
+import { FLIGHT_LAYER, windowLayer } from "./layers";
+import { useTitleBarFlight } from "./use-title-bar-flight";
 
 interface AppCrashedProps {
   readonly title: string;
@@ -73,7 +73,10 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
   const stackIndex = useWindows((state) => state.stack.indexOf(id));
   const isActive = useIsActiveWindow(id);
   const isBlocked = (window?.dialogCount ?? 0) > 0;
-  const { contentRef, rememberFocus } = useContentFocus(isActive && !isBlocked);
+  const { isMinimized, isMaximized, flight } = useTitleBarFlight(window);
+  const { contentRef, rememberFocus } = useContentFocus(
+    isActive && !isBlocked && !isMinimized,
+  );
 
   if (!window) return null;
   const { title, icon, features, menus } = window;
@@ -87,49 +90,54 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
   };
 
   return (
-    <WindowFrame
-      title={title}
-      icon={icon}
-      frame={window.frame}
-      minSize={features.minSize}
-      zIndex={windowLayer(stackIndex)}
-      isActive={isActive}
-      isHidden={window.isMinimized}
-      isMaximized={window.isMaximized}
-      isResizable={features.resizable}
-      isBlocked={isBlocked}
-      onFocus={() => windows.focus(id)}
-      onFrameChange={(frame) => windows.setFrame(id, frame)}
-      onKeyDown={runShortcut}
-      onClose={close}
-      onMinimize={features.minimizable ? () => windows.minimize(id) : undefined}
-      onToggleMaximized={
-        features.maximizable ? () => windows.toggleMaximized(id) : undefined
-      }
-    >
-      {menus.length > 0 && <MenuBar menus={menus} />}
-      <WindowContent
-        ref={contentRef}
-        onFocus={(event) => rememberFocus(event.target)}
+    <>
+      <WindowFrame
+        title={title}
+        icon={icon}
+        frame={window.frame}
+        minSize={features.minSize}
+        zIndex={windowLayer(stackIndex)}
+        isActive={isActive}
+        isHidden={isMinimized}
+        isMaximized={isMaximized}
+        isResizable={features.resizable}
+        isBlocked={isBlocked}
+        onFocus={() => windows.focus(id)}
+        onFrameChange={(frame) => windows.setFrame(id, frame)}
+        onKeyDown={runShortcut}
+        onClose={close}
+        onMinimize={
+          features.minimizable ? () => windows.minimize(id) : undefined
+        }
+        onToggleMaximized={
+          features.maximizable ? () => windows.toggleMaximized(id) : undefined
+        }
       >
-        <AppErrorBoundary
-          fallback={<AppCrashed title={title} onClose={close} />}
+        {menus.length > 0 && !window.drawsOwnMenus && <MenuBar menus={menus} />}
+        <WindowContent
+          ref={contentRef}
+          onFocus={(event) => rememberFocus(event.target)}
         >
-          <Suspense>
-            <WindowIdContext value={id}>{window.content}</WindowIdContext>
-          </Suspense>
-        </AppErrorBoundary>
-      </WindowContent>
-      {features.statusBar && (
-        <StatusBar
-          right={
-            <>
-              <Icon size={16} name={icon} />
-              {title}
-            </>
-          }
+          <AppErrorBoundary
+            fallback={<AppCrashed title={title} onClose={close} />}
+          >
+            <Suspense>
+              <WindowIdContext value={id}>{window.content}</WindowIdContext>
+            </Suspense>
+          </AppErrorBoundary>
+        </WindowContent>
+      </WindowFrame>
+      {flight && (
+        <TitleBarFlight
+          key={flight.key}
+          from={flight.from}
+          to={flight.to}
+          onLanded={flight.onLanded}
+          title={title}
+          icon={icon}
+          zIndex={FLIGHT_LAYER}
         />
       )}
-    </WindowFrame>
+    </>
   );
 });

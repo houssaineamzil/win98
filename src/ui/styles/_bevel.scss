@@ -1,40 +1,56 @@
 // The 3D edges of Windows 98, in one place.
+
+// Buttons and floating panels.
 @mixin raised {
   box-shadow:
-    inset -1px -1px black,
-    inset 1px 1px white,
-    inset -2px -2px grey,
-    inset 2px 2px lightgrey;
+    inset -1px -1px var(--dark-shadow),
+    inset 1px 1px var(--highlight),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--light);
+}
+
+// Windows and menus: like `raised`, with the two light edges swapped.
+@mixin window {
+  box-shadow:
+    inset -1px -1px var(--dark-shadow),
+    inset 1px 1px var(--light),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--highlight);
 }
 
 @mixin pressed {
   box-shadow:
-    inset -1px -1px white,
-    inset 1px 1px black,
-    inset -2px -2px lightgrey,
-    inset 2px 2px grey;
+    inset -1px -1px var(--highlight),
+    inset 1px 1px var(--dark-shadow),
+    inset -2px -2px var(--light),
+    inset 2px 2px var(--shadow);
 }
 
+// Fields and other areas with content.
 @mixin sunken {
   box-shadow:
-    inset -1px -1px white,
-    inset 1px 1px black,
-    inset -2px -2px whitesmoke,
-    inset 2px 2px gray;
+    inset -1px -1px var(--highlight),
+    inset 1px 1px var(--shadow),
+    inset -2px -2px var(--light),
+    inset 2px 2px var(--dark-shadow);
 }
 
 @mixin raised-thin {
   box-shadow:
-    1px 1px 0 white inset,
-    -1px -1px 0 gray inset;
+    inset 1px 1px var(--highlight),
+    inset -1px -1px var(--shadow);
 }
 
 @mixin pressed-thin {
   box-shadow:
-    1px 1px 0 gray inset,
-    -1px -1px 0 white inset;
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--highlight);
 }
 
 @mixin checkered {
-  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAG0lEQVQYV2M8cODAf3t7ewbG/////z948CADAFuqCj64BtLKAAAAAElFTkSuQmCC");
+  background: repeating-conic-gradient(
+      var(--highlight) 0 25%,
+      var(--face) 0 50%
+    )
+    0 0 / 2px 2px;
 }

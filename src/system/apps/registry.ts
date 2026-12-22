@@ -1,29 +1,51 @@
 import type { IconName } from "@/shared/icon-name";
 import {
+  DOCUMENTS,
   extensionOf,
   type FileEntry,
   type FilePath,
+  isSamePath,
+  NETWORK,
   nameOf,
+  RECYCLED,
+  ROOT,
 } from "@/system/files";
 import type { WindowId } from "@/system/windows";
 import type { InstalledApp } from "./define-app";
 
+const appsById = new Map<string, InstalledApp>();
 const appsByExtension = new Map<string, InstalledApp>();
 
 /** Tells the system which app opens which kind of file. */
 export const installApps = (apps: readonly InstalledApp[]): void => {
   for (const app of apps) {
+    appsById.set(app.id, app);
     for (const extension of app.documentExtensions) {
       appsByExtension.set(extension, app);
     }
   }
 };
 
+/** Lets one app start another without knowing its code. */
+export const openApp = (id: string): WindowId | null =>
+  appsById.get(id)?.open() ?? null;
+
 /** Opens a file with its app. Returns `null` when no app can open it. */
 export const openPath = (path: FilePath): WindowId | null =>
   appsByExtension.get(extensionOf(nameOf(path)))?.openDocument(path) ?? null;
 
-export const iconFor = ({ kind, name }: FileEntry): IconName =>
+const folderIcons: readonly (readonly [FilePath, IconName])[] = [
+  [ROOT, "hard_disk_drive-1"],
+  [DOCUMENTS, "directory_open_file_mydocs-3"],
+  [NETWORK, "network_normal_two_pcs-3"],
+  [RECYCLED, "recycle_bin_empty-3"],
+];
+
+export const folderIcon = (path: FilePath): IconName =>
+  folderIcons.find(([folder]) => isSamePath(folder, path))?.[1] ??
+  "directory_closed-1";
+
+export const iconFor = ({ kind, name, path }: FileEntry): IconName =>
   kind === "folder"
-    ? "directory_closed-1"
+    ? folderIcon(path)
     : (appsByExtension.get(extensionOf(name))?.documentIcon ?? "file_lines-1");

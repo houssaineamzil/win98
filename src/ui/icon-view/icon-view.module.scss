@@ -1,0 +1,191 @@
+@use "../styles/bevel";
+
+.view {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  color: black;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-align: left;
+}
+
+.picture {
+  position: relative;
+  flex-shrink: 0;
+  display: block;
+
+  // The arrow that marks a shortcut.
+  &.shortcut::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v11H0z'/%3E%3Cpath fill='%23fff' d='M1 1h9v9H1z'/%3E%3Cpath d='M4 2h5v5H8V6H7V5H6v1H5v1H4v2H3V8H2V6h1V5h1V4h1V3H4z'/%3E%3C/svg%3E");
+  }
+}
+
+// Tints only the drawn part of the icon.
+.tint {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: var(--selection);
+  opacity: 0.5;
+  mask-size: 100% 100%;
+}
+
+.pale .picture {
+  opacity: 0.5;
+}
+
+// Selected, but the keyboard is somewhere else.
+.view:not(.desktop) .selected .name {
+  background: var(--face);
+}
+
+.view:focus-within .item.selected {
+  .tint {
+    display: block;
+  }
+
+  .name {
+    color: white;
+    background: var(--selection);
+  }
+
+  &:focus .name {
+    outline: 1px dotted white;
+    outline-offset: -1px;
+  }
+}
+
+.desktop,
+.large {
+  display: grid;
+  align-content: start;
+
+  .item {
+    flex-direction: column;
+    gap: 5px;
+    width: 75px;
+    height: 75px;
+  }
+
+  .name {
+    width: 75px;
+    max-height: 39px;
+    overflow: hidden;
+    font-size: 10.67px;
+    line-height: 13px;
+    text-align: center;
+  }
+}
+
+.desktop {
+  grid-template-rows: repeat(auto-fill, 75px);
+  grid-auto-columns: 75px;
+  grid-auto-flow: column;
+  height: 100%;
+  overflow: hidden;
+
+  .name {
+    color: white;
+    background: var(--desktop);
+  }
+}
+
+.large {
+  grid-template-columns: repeat(auto-fill, 75px);
+}
+
+.small,
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+
+  .item {
+    width: 150px;
+    height: 17px;
+  }
+}
+
+.list {
+  flex-direction: column;
+}
+
+.small,
+.list,
+.details {
+  .name {
+    overflow: hidden;
+    padding-inline: 3px 2px;
+    font-size: 11px;
+    line-height: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.details {
+  display: grid;
+  grid-auto-rows: 17px;
+  align-content: start;
+
+  .header {
+    @include bevel.raised;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-inline: 6px;
+    line-height: 17px;
+    background: var(--face);
+  }
+
+  .item {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .detail {
+    padding-inline: 6px 12px;
+    font-size: 11px;
+    line-height: 17px;
+    white-space: nowrap;
+  }
+}
+
+.nameField {
+  width: 75px;
+  height: 17px;
+  padding-inline: 1px;
+  color: black;
+  font-size: 11px;
+  text-align: center;
+  background: white;
+  border: 1px solid black;
+
+  .small &,
+  .list &,
+  .details & {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+}
+
+.marquee {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dotted black;
+}

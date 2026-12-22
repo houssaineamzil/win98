@@ -4,7 +4,7 @@ import {
   type StoredEntry,
 } from "@/system/storage";
 import { FileError, withFileErrors } from "./errors";
-import { type FilePath, keyOf, nameOf, parentOf } from "./path";
+import { type FilePath, keyOf, nameOf, parentOf, ROOT } from "./path";
 
 export type FileEntry = Omit<StoredEntry, "key" | "parentKey">;
 
@@ -24,8 +24,12 @@ export interface FileSystem {
   createFolder(path: FilePath): Promise<FileEntry>;
   /** Moves or renames. Never replaces something that already exists. */
   move(from: FilePath, to: FilePath): Promise<FileEntry>;
+  /** Copies a file, or a folder with everything in it. */
+  copy(from: FilePath, to: FilePath): Promise<void>;
   /** Deletes a file, or a folder with everything in it. */
   remove(path: FilePath): Promise<void>;
+  /** Calls `listener` after anything on the disk changes. */
+  onChange(listener: () => void): () => void;
 }
 
 const toEntry = ({ path, name, kind, size, modifiedAt }: StoredEntry) => ({
@@ -92,7 +96,20 @@ const requireParent = async ({ entries }: Stores, path: FilePath) => {
 const inside = (parent: StoredEntry, name: string): FilePath =>
   parent.path === "C:\\" ? `C:\\${name}` : `${parent.path}\\${name}`;
 
+/** The path of something inside `from` after `from` moved to `to`. */
+const rebase = (path: FilePath, from: FilePath, to: FilePath): FilePath =>
+  `C:\\${(to + path.slice(from.length)).slice(ROOT.length)}`;
+
 export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
+  const listeners = new Set<() => void>();
+  const changing = async <Result>(
+    work: () => Promise<Result>,
+  ): Promise<Result> => {
+    const result = await withFileErrors(work);
+    for (const listener of listeners) listener();
+    return result;
+  };
+
   const find: FileSystem["find"] = (path) =>
     withFileErrors(async () => {
       const entry = await (await open()).get("entries", keyOf(path));
@@ -125,7 +142,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
     });
 
   const writeBytes: FileSystem["writeBytes"] = (path, bytes) =>
-    withFileErrors(async () => {
+    changing(async () => {
       const stores = startWriting(await open());
       const parent = await requireParent(stores, path);
       const existing = await stores.entries.get(keyOf(path));
@@ -144,7 +161,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
     });
 
   const createFolder: FileSystem["createFolder"] = (path) =>
-    withFileErrors(async () => {
+    changing(async () => {
       const stores = startWriting(await open());
       const parent = await requireParent(stores, path);
       if (await stores.entries.get(keyOf(path))) {
@@ -156,7 +173,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
     });
 
   const move: FileSystem["move"] = (from, to) =>
-    withFileErrors(async () => {
+    changing(async () => {
       const stores = startWriting(await open());
       const source = await stores.entries.get(keyOf(from));
       if (!source) throw new FileError("not-found");
@@ -174,7 +191,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
         everythingInside(source.key),
       );
       for (const entry of [source, ...descendants]) {
-        const path: FilePath = `C:\\${(targetPath + entry.path.slice(source.path.length)).slice(3)}`;
+        const path = rebase(entry.path, source.path, targetPath);
         const bytes = await stores.contents.get(entry.key);
         await stores.entries.delete(entry.key);
         await stores.contents.delete(entry.key);
@@ -192,7 +209,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
     });
 
   const remove: FileSystem["remove"] = (path) =>
-    withFileErrors(async () => {
+    changing(async () => {
       const stores = startWriting(await open());
       const entry = await stores.entries.get(keyOf(path));
       if (!entry) throw new FileError("not-found");
@@ -206,6 +223,35 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
       ]);
     });
 
+  const copy: FileSystem["copy"] = (from, to) =>
+    changing(async () => {
+      const stores = startWriting(await open());
+      const source = await stores.entries.get(keyOf(from));
+      if (!source) throw new FileError("not-found");
+      const parent = await requireParent(stores, to);
+      const targetKey = keyOf(to);
+      if (source.parentKey === "" || targetKey.startsWith(`${source.key}\\`)) {
+        throw new FileError("invalid-move");
+      }
+      if (await stores.entries.get(targetKey)) {
+        throw new FileError("already-exists");
+      }
+      const targetPath = inside(parent, nameOf(to));
+      const descendants = await stores.entries.getAll(
+        everythingInside(source.key),
+      );
+      for (const entry of [source, ...descendants]) {
+        const path = rebase(entry.path, source.path, targetPath);
+        const bytes = await stores.contents.get(entry.key);
+        await stores.entries.put({
+          ...createEntry(path, entry.kind, entry.size),
+          modifiedAt: entry.modifiedAt,
+        });
+        if (bytes) await stores.contents.put(bytes, keyOf(path));
+      }
+      await stores.done;
+    });
+
   return {
     find,
     list,
@@ -215,7 +261,12 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
     writeText: (path, text) => writeBytes(path, new TextEncoder().encode(text)),
     createFolder,
     move,
+    copy,
     remove,
+    onChange: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
   };
 };
 

@@ -47,10 +47,8 @@ export const TitleBar = ({
   onClose,
 }: TitleBarProps) => (
   <div className={styles.titleBar}>
-    <div className={styles.titleWrapper}>
-      {icon && <Icon size={16} name={icon} className={styles.icon} />}
-      <div className={styles.title}>{title}</div>
-    </div>
+    {icon && <Icon size={16} name={icon} className={styles.icon} />}
+    <div className={styles.title}>{title}</div>
     <div className={styles.controls}>
       {onMinimize && (
         <Control

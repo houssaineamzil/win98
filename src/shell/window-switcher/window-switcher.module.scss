@@ -6,7 +6,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 99999;
-  background-color: silver;
+  background-color: var(--face);
   padding: 4px;
   @include bevel.raised;
 }
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: silver;
+  background: var(--face);
   @include bevel.raised;
   cursor: pointer;
 
@@ -43,7 +43,6 @@
 .windowName {
   padding: 4px 8px;
   font-size: 12px;
-  font-family: "MS Sans Serif", "Segoe UI", sans-serif;
   text-align: center;
   background: white;
   @include bevel.pressed;

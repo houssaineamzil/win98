@@ -52,7 +52,6 @@ const defaultFeatures: WindowFeatures = {
   resizable: true,
   minimizable: true,
   maximizable: true,
-  statusBar: true,
 };
 
 interface AppContentProps<Args> extends AppProps<Args> {

@@ -1,5 +1,10 @@
 import { clsx } from "clsx";
-import { type KeyboardEvent, type ReactNode, useState } from "react";
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  useState,
+} from "react";
 import { Rnd } from "react-rnd";
 import type { Rect, Size } from "@/shared/geometry";
 import { TitleBar, type TitleBarProps } from "./title-bar";
@@ -69,7 +74,8 @@ export const WindowFrame = ({
       {...(minSize && { minWidth: minSize.width, minHeight: minSize.height })}
       maxWidth="100%"
       maxHeight="100%"
-      bounds="parent"
+      // Windows may hang off the edge. Their title bar is kept in reach.
+      {...(role === "dialog" && { bounds: "parent" })}
       dragHandleClassName={styles.titleBar ?? ""}
       cancel={`.${styles.controls}`}
       disableDragging={isMaximized || isBlocked}
@@ -79,6 +85,14 @@ export const WindowFrame = ({
         // Keep keyboard focus in the dialog that is blocking this window.
         if (isBlocked) event.preventDefault();
         onFocus?.();
+      }}
+      onDoubleClick={(event: MouseEvent<HTMLElement>) => {
+        const { target } = event;
+        if (!(target instanceof Element) || isBlocked) return;
+        const isTitle =
+          target.closest(`.${styles.titleBar}`) &&
+          !target.closest(`.${styles.controls}`);
+        if (isTitle) titleBar.onToggleMaximized?.();
       }}
       onKeyDown={onKeyDown}
       onDragStart={() => setIsMoving(true)}

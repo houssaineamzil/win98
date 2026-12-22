@@ -1,7 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
 /** Drives the desktop the way a person would. */
-class Desktop {
+export class Desktop {
   constructor(readonly page: Page) {}
 
   window(name: string | RegExp) {
@@ -20,12 +20,11 @@ class Desktop {
     return this.page.getByRole("contentinfo");
   }
 
-  async open(name: string) {
+  /** `title` is for programs whose window isn't named after them. */
+  async open(name: string, title: string | RegExp = new RegExp(name)) {
     await this.page.getByTitle(name, { exact: true }).dblclick();
     // Programs download on first use. Their menus appear once they run.
-    await expect(
-      this.window(new RegExp(name)).getByRole("menubar"),
-    ).toBeVisible();
+    await expect(this.window(title).getByRole("menubar")).toBeVisible();
   }
 
   async start(...path: string[]) {

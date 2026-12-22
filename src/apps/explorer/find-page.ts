@@ -1,4 +1,4 @@
-import { HOME_PAGE, MSN, SEARCH } from "./address";
+import { HOME_PAGE, MSN, SEARCH, SEARCH_PAGE } from "./web-address";
 
 export interface Page {
   /** What the address bar shows. */
@@ -47,7 +47,8 @@ export const findPage = async (
   address: string,
   signal: AbortSignal,
 ): Promise<Page> => {
-  if (address.startsWith(SEARCH)) return livePage(address);
+  if (address.startsWith(SEARCH) || address === SEARCH_PAGE)
+    return livePage(address);
   try {
     return (await hasCopy(address, signal))
       ? { address, source: ARCHIVE + address }

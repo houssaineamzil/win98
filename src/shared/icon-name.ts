@@ -650,3 +650,31 @@ export type IconName =
   | "xml-3"
   | "xml_gear-1"
   | "xml_gear-3";
+
+/** Icons that also exist at 32 pixels, in public/icons/32. */
+export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
+  "computer_explorer-1",
+  "directory_closed-1",
+  "directory_favorites-1",
+  "directory_open_cool-1",
+  "directory_open_file_mydocs-3",
+  "executable-1",
+  "file_lines-1",
+  "file_program_group-1",
+  "hard_disk_drive-1",
+  "help_book_cool-1",
+  "html-4",
+  "msg_error-2",
+  "msg_information-2",
+  "msg_question-2",
+  "msg_warning-2",
+  "msie1-4",
+  "network_normal_two_pcs-3",
+  "notepad-3",
+  "notepad_file-1",
+  "recycle_bin_empty-3",
+  "recycle_bin_full-5",
+  "search_file-2",
+  "settings_gear-1",
+  "shut_down_normal-1",
+]);

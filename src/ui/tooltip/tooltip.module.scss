@@ -8,9 +8,9 @@
 
   .content {
     text-wrap: nowrap;
-    background: ivory;
+    color: black;
+    background: var(--info);
     border: 1px solid black;
     padding-inline: 4px;
-    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
   }
 }

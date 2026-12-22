@@ -59,7 +59,7 @@
 
   &.selected span {
     color: white;
-    background: navy;
+    background: var(--selection);
   }
 }
 
@@ -70,7 +70,7 @@
 
 .fields {
   display: grid;
-  grid-template-columns: 80px 1fr 80px;
+  grid-template-columns: max-content 1fr 80px;
   gap: 6px;
   align-items: center;
 }

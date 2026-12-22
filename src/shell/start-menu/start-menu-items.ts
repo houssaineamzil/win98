@@ -1,4 +1,4 @@
-import { internetExplorer, notepad } from "@/apps";
+import { explorer, internetExplorer, notepad } from "@/apps";
 import { openExternalLink } from "@/shared/external-link";
 import type { IconName } from "@/shared/icon-name";
 import { openPath } from "@/system/apps";
@@ -45,24 +45,32 @@ const document = (title: string, path: FilePath): StartMenuItem =>
 const separator: StartMenuItem = { kind: "separator" };
 
 export const startMenuItems: readonly StartMenuItem[] = [
-  folder("Programs", [
-    folder("Accessories", [
-      folder("Entertainment"),
-      folder("Internet Tools"),
-      folder("System Tools"),
-      program("Calculator", "calculator-1"),
-      program("Minesweeper", "game_mine_1-1"),
-      program("Notepad", notepad.icon, notepad.open),
-      program("Paint", "paint_old-1"),
-      program("SkiFree", "ms_dos_2-1"),
-    ]),
-    folder("Online Services"),
-    folder("StartUp"),
-    program("Internet Explorer", internetExplorer.icon, internetExplorer.open),
-    program("JS-DOS Prompt", "console_prompt-1"),
-    program("Outlook Express", "outlook_express-2"),
-    program("Windows Explorer", "computer_explorer-1"),
-  ]),
+  folder(
+    "Programs",
+    [
+      folder("Accessories", [
+        folder("Entertainment"),
+        folder("Internet Tools"),
+        folder("System Tools"),
+        program("Calculator", "calculator-1"),
+        program("Minesweeper", "game_mine_1-1"),
+        program("Notepad", notepad.icon, notepad.open),
+        program("Paint", "paint_old-1"),
+        program("SkiFree", "ms_dos_2-1"),
+      ]),
+      folder("Online Services"),
+      folder("StartUp"),
+      program(
+        "Internet Explorer",
+        internetExplorer.icon,
+        internetExplorer.open,
+      ),
+      program("JS-DOS Prompt", "console_prompt-1"),
+      program("Outlook Express", "outlook_express-2"),
+      program("Windows Explorer", "computer_explorer-1", explorer.open),
+    ],
+    "file_program_group-1",
+  ),
   folder(
     "Favorites",
     [

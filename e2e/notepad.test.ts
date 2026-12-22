@@ -142,7 +142,7 @@ test("an app that fails to load only affects its own window", async ({
   page,
   problems,
 }) => {
-  await desktop.open("File Explorer");
+  await desktop.open("My Computer", "(C:)");
   await page.route("**/_next/static/**", (route) => route.abort());
   await page.getByTitle("Notepad", { exact: true }).dblclick();
   await expect(page.getByText("illegal operation")).toBeVisible();
