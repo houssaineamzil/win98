@@ -40,6 +40,12 @@
         "noNonNullAssertion": "error",
         "useImportType": "error",
         "noDescendingSpecificity": "off"
+      },
+      "correctness": {
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedPrivateClassMembers": "error"
       }
     }
   },
