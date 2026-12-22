@@ -60,3 +60,26 @@ Losing a user's text; a loaded screen looking different without approval; adding
 ## Needs the owner's eye
 
 Message, Open and Save dialogs, shortcuts shown in menus.
+
+## Look and behaviour: match 98.js.org (decided 2026-12-22)
+
+- The target is a 1:1 match of https://98.js.org: desktop, folders, Internet Explorer and, one at a time, its programs. Measure the live site, then write our own code.
+- Its repository has no licence. Only original Windows icons may be taken from it (`public/icons/32`), never its code or its own artwork. Toolbar pictures are Microsoft's too (`public/toolbar.png`: a row each for colour, gray and disabled). Check the licence of each bundled program before reusing one.
+- Programs that don't exist yet stay off the desktop and are disabled in the Start menu. They join in the reference's order as they are built.
+- Where the reference only pretends (New, Rename, Undo, Paste), ours works on the real disk.
+
+## My Computer
+
+- Deleting moves to `C:\Recycled`. Deleting there is permanent. Both ask first. Undo works per window, and undoing a copy sends it to the Recycle Bin instead of destroying it.
+- `C:\`, My Documents, My Pictures, Network Neighborhood and Recycled can't be moved, renamed or deleted (`isSystemFolder`).
+- Folder windows and file dialogs follow changes through `files.onChange` (`useListing`). Changes made in another browser tab only show after a refresh.
+- Not built: dragging files, right-click menus, shortcuts, Restore in the Recycle Bin.
+
+## Explorer: folders and websites in one window
+
+- My Computer and Internet Explorer are one program (`src/apps/explorer`) with two starting points, as in Windows 98. The address bar takes a folder, a file or a website; `FolderPage` and `WebPage` share `ExplorerFrame`.
+- Bars (menus, buttons, address) are moved by their grip (`BarStack`). The order lasts as long as the window. Unlike the reference, bars of different heights don't flicker while trading places.
+- What doesn't fit in a bar moves behind a `»` button (`useOverflow`).
+- Menu entries carry a `description`, shown in the status bar.
+- Work Offline applies to every window (`connection.ts`).
+- Disabled because not built: Explorer bars, Links, Radio, Print, Channel Guide, Internet Call, Folder Options.
