@@ -1,30 +1,39 @@
 .root {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	padding: 32px;
-	gap: 16px;
-	text-align: center;
-	height: 100%;
-	background: #c0c0c0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 12px 10px;
+  color: black;
+  background: silver;
+}
 
-	.icon {
-		font-size: 32px;
-	}
+.body {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  user-select: text;
 
-	.message {
-		font-family: "MS Sans Serif", "Segoe UI", sans-serif;
-		font-size: 12px;
-		line-height: 1.5;
-		color: black;
+  p {
+    padding-top: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
 
-		p {
-			margin: 0 0 8px 0;
-		}
-	}
+.icon {
+  flex-shrink: 0;
+}
 
-	.actions {
-		margin-top: 8px;
-	}
+.actions {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+
+  button {
+    min-width: 75px;
+    font-size: 12px;
+    line-height: 16px;
+  }
 }

@@ -1,0 +1,65 @@
+import { type DBSchema, type IDBPDatabase, openDB } from "idb";
+import { retryable } from "@/shared/retryable";
+import { sampleFiles } from "./sample-files";
+
+export interface StoredEntry {
+  readonly key: string;
+  readonly parentKey: string;
+  readonly path: `C:\\${string}`;
+  readonly name: string;
+  readonly kind: "file" | "folder";
+  readonly size: number;
+  readonly modifiedAt: number;
+}
+
+export interface Settings {
+  readonly wallpaper: string | null;
+  readonly hour12: boolean;
+  readonly locale: string;
+  readonly timeZone: string;
+}
+
+interface Schema extends DBSchema {
+  entries: { key: string; value: StoredEntry; indexes: { parent: string } };
+  /** Kept apart from `entries` so listing a folder doesn't read its files. */
+  contents: { key: string; value: Uint8Array<ArrayBuffer> };
+  settings: { key: "current"; value: Settings };
+}
+
+export type Database = IDBPDatabase<Schema>;
+
+const VERSION = 1;
+
+const connect = (name: string): Promise<Database> =>
+  openDB<Schema>(name, VERSION, {
+    async upgrade(database, _oldVersion, _newVersion, transaction) {
+      database
+        .createObjectStore("entries", { keyPath: "key" })
+        .createIndex("parent", "parentKey");
+      database.createObjectStore("contents");
+      database.createObjectStore("settings");
+
+      // Part of creating the disk, so deleted samples never come back.
+      for (const { entry, bytes } of sampleFiles(Date.now())) {
+        transaction.objectStore("entries").put(entry);
+        if (bytes) transaction.objectStore("contents").put(bytes, entry.key);
+      }
+      await transaction.done;
+    },
+    blocking(_currentVersion, _blockedVersion, event) {
+      if (event.target instanceof IDBDatabase) event.target.close();
+    },
+  });
+
+/** Opens the database on first use and tries again if opening failed. */
+export const createDatabase = (name: string): (() => Promise<Database>) => {
+  let connection: Promise<Database> | null = null;
+  return () => {
+    connection ??= retryable(connect(name), () => {
+      connection = null;
+    });
+    return connection;
+  };
+};
+
+export const openDatabase = createDatabase("win98");

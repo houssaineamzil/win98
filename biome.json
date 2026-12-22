@@ -1,14 +1,17 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.13/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": {
-    "enabled": false,
+    "enabled": true,
     "clientKind": "git",
-    "useIgnoreFile": false
+    "useIgnoreFile": true
   },
   "files": {
-    "ignoreUnknown": false,
-    "includes": ["**", "!node_modules", "!.next", "!dist", "!build"]
+    "includes": ["**", "!public", "!src/shared/icon-name.ts"]
   },
+  "plugins": [
+    "./tools/lint/no-unknown.grit",
+    "./tools/lint/no-type-assertion.grit"
+  ],
   "formatter": {
     "enabled": true,
     "indentWidth": 2,
@@ -24,22 +27,164 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "a11y": "off",
       "performance": {
         "noImgElement": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noTsIgnore": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "error",
+        "useImportType": "error",
+        "noDescendingSpecificity": "off"
       }
     }
   },
   "css": {
     "parser": {
-      "cssModules": true,
-      "tailwindDirectives": true
+      "cssModules": true
     }
   },
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/**"],
+                    "message": "shared/ is the bottom layer and imports nothing from the project."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/system/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/ui",
+                      "@/ui/**",
+                      "@/apps/**",
+                      "@/shell",
+                      "@/shell/**"
+                    ],
+                    "message": "system/ is how the OS works. It must not know about its look or its apps."
+                  },
+                  {
+                    "group": ["@/system/*/*"],
+                    "message": "Import a module through its index file."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/system/**",
+                      "@/apps/**",
+                      "@/shell",
+                      "@/shell/**"
+                    ],
+                    "message": "ui/ only draws. Pass data in as props."
+                  },
+                  {
+                    "group": ["@/ui", "@/ui/**"],
+                    "message": "Use relative imports inside ui/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/apps/*/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/apps", "@/apps/**", "../*"],
+                    "message": "Apps never import each other. Move shared code to system/, ui/ or shared/."
+                  },
+                  {
+                    "group": ["@/shell", "@/shell/**"],
+                    "message": "Apps don't know about the shell."
+                  },
+                  {
+                    "group": ["@/system/*/*", "@/ui/*"],
+                    "message": "Import a module through its index file."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/shell/**", "src/app/**", "src/apps/index.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/system/*/*",
+                      "@/ui/*",
+                      "@/apps/*/*",
+                      "@/shell/*"
+                    ],
+                    "message": "Import a module through its index file."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

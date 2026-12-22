@@ -1,0 +1,222 @@
+import {
+  type Database,
+  openDatabase,
+  type StoredEntry,
+} from "@/system/storage";
+import { FileError, withFileErrors } from "./errors";
+import { type FilePath, keyOf, nameOf, parentOf } from "./path";
+
+export type FileEntry = Omit<StoredEntry, "key" | "parentKey">;
+
+export interface FileSystem {
+  /** Returns `null` when nothing exists at `path`. */
+  find(path: FilePath): Promise<FileEntry | null>;
+  /** Folders first, then files, each by name. */
+  list(folder: FilePath): Promise<readonly FileEntry[]>;
+  readBytes(path: FilePath): Promise<Uint8Array<ArrayBuffer>>;
+  readText(path: FilePath): Promise<string>;
+  /** Creates the file or replaces its contents. */
+  writeBytes(
+    path: FilePath,
+    bytes: Uint8Array<ArrayBuffer>,
+  ): Promise<FileEntry>;
+  writeText(path: FilePath, text: string): Promise<FileEntry>;
+  createFolder(path: FilePath): Promise<FileEntry>;
+  /** Moves or renames. Never replaces something that already exists. */
+  move(from: FilePath, to: FilePath): Promise<FileEntry>;
+  /** Deletes a file, or a folder with everything in it. */
+  remove(path: FilePath): Promise<void>;
+}
+
+const toEntry = ({ path, name, kind, size, modifiedAt }: StoredEntry) => ({
+  path,
+  name,
+  kind,
+  size,
+  modifiedAt,
+});
+
+const createEntry = (
+  path: FilePath,
+  kind: StoredEntry["kind"],
+  size: number,
+): StoredEntry => {
+  const parent = parentOf(path);
+  return {
+    key: keyOf(path),
+    parentKey: parent ? keyOf(parent) : "",
+    path,
+    name: nameOf(path),
+    kind,
+    size,
+    modifiedAt: Date.now(),
+  };
+};
+
+const byKindThenName = (a: StoredEntry, b: StoredEntry): number =>
+  a.kind === b.kind
+    ? a.name.localeCompare(b.name, undefined, { numeric: true })
+    : a.kind === "folder"
+      ? -1
+      : 1;
+
+const everythingInside = (key: string) =>
+  IDBKeyRange.bound(`${key}\\`, `${key}\\\uffff`);
+
+const startWriting = (database: Database) => {
+  const transaction = database.transaction(
+    ["entries", "contents"],
+    "readwrite",
+  );
+  // Failures are reported by the step that caused them.
+  transaction.done.catch(() => {});
+  return {
+    entries: transaction.objectStore("entries"),
+    contents: transaction.objectStore("contents"),
+    done: transaction.done,
+  };
+};
+
+type Stores = ReturnType<typeof startWriting>;
+
+/** The parent as stored, so new paths keep the folder's own spelling. */
+const requireParent = async ({ entries }: Stores, path: FilePath) => {
+  const parentPath = parentOf(path);
+  if (!parentPath) throw new FileError("already-exists");
+  const parent = await entries.get(keyOf(parentPath));
+  if (!parent) throw new FileError("not-found");
+  if (parent.kind !== "folder") throw new FileError("not-a-folder");
+  return parent;
+};
+
+const inside = (parent: StoredEntry, name: string): FilePath =>
+  parent.path === "C:\\" ? `C:\\${name}` : `${parent.path}\\${name}`;
+
+export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
+  const find: FileSystem["find"] = (path) =>
+    withFileErrors(async () => {
+      const entry = await (await open()).get("entries", keyOf(path));
+      return entry ? toEntry(entry) : null;
+    });
+
+  const list: FileSystem["list"] = (folder) =>
+    withFileErrors(async () => {
+      const database = await open();
+      const entry = await database.get("entries", keyOf(folder));
+      if (!entry) throw new FileError("not-found");
+      if (entry.kind !== "folder") throw new FileError("not-a-folder");
+      const children = await database.getAllFromIndex(
+        "entries",
+        "parent",
+        entry.key,
+      );
+      return children.sort(byKindThenName).map(toEntry);
+    });
+
+  const readBytes: FileSystem["readBytes"] = (path) =>
+    withFileErrors(async () => {
+      const database = await open();
+      const entry = await database.get("entries", keyOf(path));
+      if (!entry) throw new FileError("not-found");
+      if (entry.kind !== "file") throw new FileError("not-a-file");
+      const bytes = await database.get("contents", entry.key);
+      if (!bytes) throw new FileError("not-found");
+      return bytes;
+    });
+
+  const writeBytes: FileSystem["writeBytes"] = (path, bytes) =>
+    withFileErrors(async () => {
+      const stores = startWriting(await open());
+      const parent = await requireParent(stores, path);
+      const existing = await stores.entries.get(keyOf(path));
+      if (existing?.kind === "folder") throw new FileError("not-a-file");
+      const entry = createEntry(
+        existing?.path ?? inside(parent, nameOf(path)),
+        "file",
+        bytes.length,
+      );
+      await Promise.all([
+        stores.entries.put(entry),
+        stores.contents.put(bytes, entry.key),
+        stores.done,
+      ]);
+      return toEntry(entry);
+    });
+
+  const createFolder: FileSystem["createFolder"] = (path) =>
+    withFileErrors(async () => {
+      const stores = startWriting(await open());
+      const parent = await requireParent(stores, path);
+      if (await stores.entries.get(keyOf(path))) {
+        throw new FileError("already-exists");
+      }
+      const entry = createEntry(inside(parent, nameOf(path)), "folder", 0);
+      await Promise.all([stores.entries.put(entry), stores.done]);
+      return toEntry(entry);
+    });
+
+  const move: FileSystem["move"] = (from, to) =>
+    withFileErrors(async () => {
+      const stores = startWriting(await open());
+      const source = await stores.entries.get(keyOf(from));
+      if (!source) throw new FileError("not-found");
+      const parent = await requireParent(stores, to);
+      const targetKey = keyOf(to);
+      if (source.parentKey === "" || targetKey.startsWith(`${source.key}\\`)) {
+        throw new FileError("invalid-move");
+      }
+      if (targetKey !== source.key && (await stores.entries.get(targetKey))) {
+        throw new FileError("already-exists");
+      }
+
+      const targetPath = inside(parent, nameOf(to));
+      const descendants = await stores.entries.getAll(
+        everythingInside(source.key),
+      );
+      for (const entry of [source, ...descendants]) {
+        const path: FilePath = `C:\\${(targetPath + entry.path.slice(source.path.length)).slice(3)}`;
+        const bytes = await stores.contents.get(entry.key);
+        await stores.entries.delete(entry.key);
+        await stores.contents.delete(entry.key);
+        await stores.entries.put({
+          ...createEntry(path, entry.kind, entry.size),
+          modifiedAt: entry.modifiedAt,
+        });
+        if (bytes) await stores.contents.put(bytes, keyOf(path));
+      }
+      await stores.done;
+      return toEntry({
+        ...createEntry(targetPath, source.kind, source.size),
+        modifiedAt: source.modifiedAt,
+      });
+    });
+
+  const remove: FileSystem["remove"] = (path) =>
+    withFileErrors(async () => {
+      const stores = startWriting(await open());
+      const entry = await stores.entries.get(keyOf(path));
+      if (!entry) throw new FileError("not-found");
+      if (entry.parentKey === "") throw new FileError("invalid-move");
+      await Promise.all([
+        stores.entries.delete(entry.key),
+        stores.contents.delete(entry.key),
+        stores.entries.delete(everythingInside(entry.key)),
+        stores.contents.delete(everythingInside(entry.key)),
+        stores.done,
+      ]);
+    });
+
+  return {
+    find,
+    list,
+    readBytes,
+    readText: async (path) => new TextDecoder().decode(await readBytes(path)),
+    writeBytes,
+    writeText: (path, text) => writeBytes(path, new TextEncoder().encode(text)),
+    createFolder,
+    move,
+    remove,
+  };
+};
+
+export const files = createFileSystem(openDatabase);

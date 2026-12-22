@@ -1,0 +1,7 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+TsAsExpression() as $cast where {
+  $cast <: not `$value as const`,
+  register_diagnostic(span=$cast, message="Don't cast types with `as`. Narrow the value or fix the type at its source.", severity="error")
+}

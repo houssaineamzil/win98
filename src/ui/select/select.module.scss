@@ -1,0 +1,8 @@
+@use "../styles/bevel";
+
+.root {
+  @include bevel.sunken;
+  padding: 3px 4px;
+  color: black;
+  background: white;
+}

@@ -1,0 +1,133 @@
+@use "../styles/bevel";
+
+.windowMenu {
+  padding: 1px;
+  margin-block: 1px 5px;
+  background: silver;
+  color: black;
+}
+
+.menuBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.menuContainer {
+  position: relative;
+}
+
+.menuButton {
+  box-sizing: border-box;
+  height: 18px;
+  line-height: 1;
+  margin-block: 1px;
+  padding: 2px 8px;
+  outline: 0;
+  background: silver;
+  border: 1px solid transparent;
+  font-family: "MS Sans Serif", "Segoe UI", sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  color: black;
+
+  &:hover,
+  &.active {
+    @include bevel.raised-thin;
+  }
+
+  &:active {
+    @include bevel.pressed-thin;
+
+    > span {
+      position: relative;
+      top: 1px;
+      left: 1px;
+    }
+  }
+
+  .hotkey {
+    text-decoration: underline;
+  }
+}
+
+.menuDropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10000;
+  display: block;
+  padding: 2px;
+  min-width: 150px;
+  background: silver;
+  color: black;
+  // outset-deep-2 style
+  background-color: silver;
+  border-top: 1px solid silver;
+  border-left: 1px solid silver;
+  border-right: 1px solid black;
+  border-bottom: 1px solid black;
+  @include bevel.raised-thin;
+}
+
+.menuItem {
+  width: calc(100% - 4px);
+  padding: 1px 20px 1px 20px;
+  margin: 2px;
+  height: 17px;
+  background: transparent;
+  border: none;
+  font-family: "MS Sans Serif", "Segoe UI", sans-serif;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: black;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+
+  &:hover:not(:disabled),
+  &.active:not(:disabled) {
+    background: navy;
+    color: white;
+    text-shadow: none;
+    outline: 0;
+
+    .hotkey {
+      color: white;
+    }
+  }
+
+  &:disabled,
+  &.disabled {
+    color: gray;
+    text-shadow: 0.8px 0.8px 0px white;
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+      color: gray;
+    }
+  }
+
+  .hotkey {
+    text-decoration: underline;
+    color: inherit;
+  }
+
+  .shortcut {
+    margin-left: 24px;
+  }
+}
+
+.menuItemLabel {
+  flex: 1;
+}
+
+.menuDivider {
+  border: 0;
+  border-top: 1px solid gray;
+  border-bottom: 1px solid white;
+  margin: 3px 0 4px 0;
+}

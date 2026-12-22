@@ -1,0 +1,50 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useStore } from "zustand";
+import type { AppProps } from "@/system/apps";
+import {
+  useCloseGuard,
+  useWindowId,
+  useWindowMenus,
+  useWindowTitle,
+} from "@/system/windows";
+import { createTextDocument, documentName, hasChanges } from "./document";
+import type { NotepadArgs } from "./index";
+import { createNotepadMenus } from "./menus";
+import styles from "./notepad.module.scss";
+
+const Notepad = ({ args: { path } }: AppProps<NotepadArgs>) => {
+  const windowId = useWindowId();
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
+  const [textDocument] = useState(() => createTextDocument(windowId));
+  const state = useStore(textDocument.store);
+
+  useEffect(() => {
+    if (path) void textDocument.load(path);
+  }, [textDocument, path]);
+
+  useWindowTitle(`${documentName(state)} - Notepad`);
+  useCloseGuard(hasChanges(state), textDocument.confirmDiscard);
+  useWindowMenus(
+    useMemo(
+      () => createNotepadMenus(windowId, textDocument, textAreaRef),
+      [windowId, textDocument],
+    ),
+  );
+
+  return (
+    <div className={styles.root}>
+      <textarea
+        ref={textAreaRef}
+        className={styles.textarea}
+        aria-label="Text"
+        value={state.text}
+        readOnly={state.isLoading}
+        onChange={(event) => textDocument.setText(event.target.value)}
+        spellCheck={false}
+        autoFocus
+      />
+    </div>
+  );
+};
+
+export default Notepad;

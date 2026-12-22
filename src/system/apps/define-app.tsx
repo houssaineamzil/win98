@@ -1,0 +1,104 @@
+import { type ComponentType, use } from "react";
+import type { Size } from "@/shared/geometry";
+import type { IconName } from "@/shared/icon-name";
+import { retryable } from "@/shared/retryable";
+import type { FilePath } from "@/system/files";
+import { type WindowFeatures, type WindowId, windows } from "@/system/windows";
+
+export interface AppProps<Args> {
+  readonly args: Args;
+}
+
+interface AppModule<Args> {
+  readonly default: ComponentType<AppProps<Args>>;
+}
+
+export interface AppDefinition<Args> {
+  readonly id: string;
+  readonly name: string;
+  readonly icon: IconName;
+  /** What the app starts with when nothing specific is opened. */
+  readonly defaultArgs: Args;
+  readonly window: Partial<WindowFeatures> & { readonly size: Size };
+  /** Downloaded the first time the app is opened. */
+  readonly load: () => Promise<AppModule<Args>>;
+  readonly documents?: {
+    readonly extensions: readonly string[];
+    readonly icon: IconName;
+    readonly toArgs: (path: FilePath) => Args;
+  };
+}
+
+/** What the rest of the system needs to know about any app. */
+export interface InstalledApp {
+  readonly id: string;
+  readonly name: string;
+  readonly icon: IconName;
+  readonly documentExtensions: readonly string[];
+  readonly documentIcon: IconName | null;
+  open(): WindowId;
+  openDocument(path: FilePath): WindowId;
+}
+
+export interface App<Args> extends InstalledApp {
+  launch(
+    args: Args,
+    overrides?: { readonly title?: string; readonly icon?: IconName },
+  ): WindowId;
+}
+
+const defaultFeatures: WindowFeatures = {
+  minSize: { width: 200, height: 120 },
+  resizable: true,
+  minimizable: true,
+  maximizable: true,
+  statusBar: true,
+};
+
+interface AppContentProps<Args> extends AppProps<Args> {
+  /** One download per window: a new promise on each render would never end. */
+  readonly module: Promise<AppModule<Args>>;
+}
+
+function AppContent<Args>({ module, args }: AppContentProps<Args>) {
+  const { default: Component } = use(module);
+  return <Component args={args} />;
+}
+
+export const defineApp = <Args,>(
+  definition: AppDefinition<Args>,
+): App<Args> => {
+  const { id, name, icon, defaultArgs, documents } = definition;
+  const { size, ...features } = definition.window;
+
+  let module: Promise<AppModule<Args>> | null = null;
+  const loadOnce = () => {
+    // After a failed download, the next launch tries again.
+    module ??= retryable(definition.load(), () => {
+      module = null;
+    });
+    return module;
+  };
+
+  const launch: App<Args>["launch"] = (args, overrides) =>
+    windows.open({
+      appId: id,
+      title: overrides?.title ?? name,
+      icon: overrides?.icon ?? icon,
+      size,
+      features: { ...defaultFeatures, ...features },
+      content: <AppContent module={loadOnce()} args={args} />,
+    });
+
+  return {
+    id,
+    name,
+    icon,
+    documentExtensions: documents?.extensions ?? [],
+    documentIcon: documents?.icon ?? null,
+    launch,
+    open: () => launch(defaultArgs),
+    openDocument: (path) =>
+      launch(documents ? documents.toArgs(path) : defaultArgs),
+  };
+};

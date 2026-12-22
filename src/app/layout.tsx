@@ -1,22 +1,17 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
-import "@/styles/globals.css";
+import "@/ui/styles/global.scss";
 
 export const metadata: Metadata = {
   title: "Windows 98",
   description: "Created by Houssaine Amzil",
 };
 
-const RootLayout = async ({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) => {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
-};
+const RootLayout = ({ children }: { readonly children: ReactNode }) => (
+  <html lang="en">
+    <body>{children}</body>
+  </html>
+);
 
 export default RootLayout;

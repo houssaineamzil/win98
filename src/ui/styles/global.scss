@@ -1,5 +1,6 @@
-@import "tailwindcss";
-@import "./variables.css";
+:root {
+  --taskbar-height: 38px;
+}
 
 @font-face {
   font-family: "MS Sans Serif";
@@ -11,7 +12,30 @@
 *::after {
   margin: 0;
   padding: 0;
+  border: 0 solid;
   box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: transparent;
+  border-radius: 0;
+}
+
+img,
+svg,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+ul {
+  list-style: none;
 }
 
 *:focus,
@@ -78,7 +102,6 @@ body {
   height: 100dvh;
   color: white;
   font-size: 14px;
-  /* font-weight: 600; */
   overflow: hidden;
   user-select: none;
   line-height: 20px;

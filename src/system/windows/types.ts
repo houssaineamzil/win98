@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import type { Rect, Size } from "@/shared/geometry";
+import type { IconName } from "@/shared/icon-name";
+import type { Menu } from "@/shared/menu";
+
+export type WindowId = `window-${number}`;
+
+/** Resolves to `false` to keep the window open. */
+export type CloseGuard = () => Promise<boolean>;
+
+export interface WindowFeatures {
+  readonly minSize: Size;
+  readonly resizable: boolean;
+  readonly minimizable: boolean;
+  readonly maximizable: boolean;
+  readonly statusBar: boolean;
+}
+
+export interface WindowRecord {
+  readonly id: WindowId;
+  readonly appId: string;
+  readonly title: string;
+  readonly icon: IconName;
+  /** Where the window sits when it isn't maximized. */
+  readonly frame: Rect;
+  readonly isMaximized: boolean;
+  readonly isMinimized: boolean;
+  readonly features: WindowFeatures;
+  readonly content: ReactNode;
+  readonly menus: readonly Menu[];
+  readonly hasUnsavedChanges: boolean;
+  readonly closeGuard: CloseGuard | null;
+  /** How many dialogs are open on top of this window. */
+  readonly dialogCount: number;
+}
+
+export interface WindowsState {
+  readonly windows: Readonly<Record<WindowId, WindowRecord>>;
+  /** Bottom to top. The only source of truth for stacking and focus. */
+  readonly stack: readonly WindowId[];
+  /** The space windows can use: the screen without the taskbar. */
+  readonly area: Size | null;
+}

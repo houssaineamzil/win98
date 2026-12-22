@@ -1,0 +1,40 @@
+// The 3D edges of Windows 98, in one place.
+@mixin raised {
+  box-shadow:
+    inset -1px -1px black,
+    inset 1px 1px white,
+    inset -2px -2px grey,
+    inset 2px 2px lightgrey;
+}
+
+@mixin pressed {
+  box-shadow:
+    inset -1px -1px white,
+    inset 1px 1px black,
+    inset -2px -2px lightgrey,
+    inset 2px 2px grey;
+}
+
+@mixin sunken {
+  box-shadow:
+    inset -1px -1px white,
+    inset 1px 1px black,
+    inset -2px -2px whitesmoke,
+    inset 2px 2px gray;
+}
+
+@mixin raised-thin {
+  box-shadow:
+    1px 1px 0 white inset,
+    -1px -1px 0 gray inset;
+}
+
+@mixin pressed-thin {
+  box-shadow:
+    1px 1px 0 gray inset,
+    -1px -1px 0 white inset;
+}
+
+@mixin checkered {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAG0lEQVQYV2M8cODAf3t7ewbG/////z948CADAFuqCj64BtLKAAAAAElFTkSuQmCC");
+}

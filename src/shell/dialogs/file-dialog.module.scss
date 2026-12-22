@@ -1,0 +1,76 @@
+@use "../../ui/styles/bevel";
+
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px;
+  color: black;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.location {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+
+  .folder {
+    @include bevel.sunken;
+    flex: 1;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+    height: 24px;
+    padding: 4px;
+    background: white;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+.list {
+  @include bevel.sunken;
+  flex: 1;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  min-height: 0;
+  padding: 4px;
+  background: white;
+  overflow: auto hidden;
+}
+
+.entry {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 200px;
+  padding: 1px 4px 1px 2px;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &.selected span {
+    color: white;
+    background: navy;
+  }
+}
+
+.empty {
+  color: gray;
+  padding: 2px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 80px 1fr 80px;
+  gap: 6px;
+  align-items: center;
+}

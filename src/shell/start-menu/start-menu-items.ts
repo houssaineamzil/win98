@@ -1,0 +1,128 @@
+import { internetExplorer, notepad } from "@/apps";
+import { openExternalLink } from "@/shared/external-link";
+import type { IconName } from "@/shared/icon-name";
+import { openPath } from "@/system/apps";
+import type { FilePath } from "@/system/files";
+import { shutDown } from "@/system/session";
+
+export type StartMenuItem =
+  | { readonly kind: "separator" }
+  | {
+      readonly kind: "folder";
+      readonly title: string;
+      readonly icon: IconName;
+      readonly items: readonly StartMenuItem[];
+    }
+  | {
+      readonly kind: "command";
+      readonly title: string;
+      readonly icon: IconName;
+      /** Left out while the program doesn't exist yet: shown disabled. */
+      readonly run?: () => void;
+    };
+
+const folder = (
+  title: string,
+  items: readonly StartMenuItem[] = [],
+  icon: IconName = "directory_closed-1",
+): StartMenuItem => ({ kind: "folder", title, icon, items });
+
+const program = (
+  title: string,
+  icon: IconName,
+  run?: () => void,
+): StartMenuItem => ({ kind: "command", title, icon, ...(run && { run }) });
+
+const link = (
+  title: string,
+  url: string,
+  icon: IconName = "html-0",
+): StartMenuItem => program(title, icon, () => openExternalLink(url));
+
+const document = (title: string, path: FilePath): StartMenuItem =>
+  program(title, "notepad_file-1", () => openPath(path));
+
+const separator: StartMenuItem = { kind: "separator" };
+
+export const startMenuItems: readonly StartMenuItem[] = [
+  folder("Programs", [
+    folder("Accessories", [
+      folder("Entertainment"),
+      folder("Internet Tools"),
+      folder("System Tools"),
+      program("Calculator", "calculator-1"),
+      program("Minesweeper", "game_mine_1-1"),
+      program("Notepad", notepad.icon, notepad.open),
+      program("Paint", "paint_old-1"),
+      program("SkiFree", "ms_dos_2-1"),
+    ]),
+    folder("Online Services"),
+    folder("StartUp"),
+    program("Internet Explorer", internetExplorer.icon, internetExplorer.open),
+    program("JS-DOS Prompt", "console_prompt-1"),
+    program("Outlook Express", "outlook_express-2"),
+    program("Windows Explorer", "computer_explorer-1"),
+  ]),
+  folder(
+    "Favorites",
+    [
+      folder("Channels"),
+      folder("Links", [
+        link(
+          "MySpace",
+          "https://web.archive.org/web/20080320075546/www.myspace.com/my_address",
+        ),
+      ]),
+      folder("Media", [
+        link("My Big List of Films", "https://letterboxd.com/"),
+      ]),
+      link(
+        "My Github",
+        "https://web.archive.org/web/1998/https://www.github.com/",
+      ),
+    ],
+    "directory_favorites-1",
+  ),
+  folder(
+    "Documents",
+    [
+      folder("ASCII Art", [
+        document("facepalm", "C:\\My Documents\\ASCII Art\\facepalm.txt"),
+        document("squirtel", "C:\\My Documents\\ASCII Art\\squirtel.txt"),
+      ]),
+      folder("Lyrics", [
+        document("sunscreen", "C:\\My Documents\\Lyrics\\sunscreen.txt"),
+        document(
+          "all star lyrics",
+          "C:\\My Documents\\Lyrics\\all star lyrics.txt",
+        ),
+      ]),
+    ],
+    "directory_open_cool-1",
+  ),
+  folder(
+    "Settings",
+    [
+      program("Control Panel", "directory_control_panel-1"),
+      program("Printers", "printer-1"),
+      program("Taskbar", "start_menu_xp-1"),
+      separator,
+      program("Folder Options", "directory_folder_options-1"),
+    ],
+    "settings_gear-1",
+  ),
+  folder(
+    "Find",
+    [
+      program("Files or Folders...", "search_file-2"),
+      program("Computer...", "computer-1"),
+      link("On the Internet...", "https://google.com", "internet_options-2"),
+      link("People...", "https://facebook.com", "users-1"),
+    ],
+    "search_file-2",
+  ),
+  program("Help", "help_book_cool-1"),
+  program("Run...", "executable-1"),
+  separator,
+  program("Shut Down...", "shut_down_normal-1", () => void shutDown()),
+];

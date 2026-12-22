@@ -2,35 +2,46 @@
   "name": "win98",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
-    "check": "biome check",
     "build": "next build",
     "start": "next start",
-    "lint": "biome lint",
-    "format": "biome format --fix",
-    "clean": "rm -r .next && bun run check"
+    "icons": "bun scripts/generate-icon-names.ts",
+    "format": "biome check --write",
+    "lint": "biome check",
+    "types": "next typegen && tsc --noEmit && type-coverage --strict --at-least 100",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "budget": "bun scripts/check-bundle-size.ts",
+    "verify": "bun run lint && bun run types && bun run test && bun run build && bun run budget && bun run test:e2e"
   },
   "dependencies": {
     "clsx": "^2.1.1",
-    "next": "16.2.4",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5",
-    "react-rnd": "^10.5.3",
+    "idb": "^8.0.4",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-rnd": "^10.5.6",
     "sass": "^1.99.0",
-    "tailwind-merge": "^3.5.0",
-    "zustand": "^5.0.12"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.2.4",
-    "@biomejs/biome": "^2.4.13",
-    "@types/node": "^25.6.0",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "eslint": "^10.2.1",
-    "eslint-config-next": "16.2.4",
-    "postcss": "^8.5.10",
-    "tailwindcss": "^4.2.4",
-    "typescript": "^6.0.3"
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "fake-indexeddb": "^6.2.9",
+    "type-coverage": "^2.31.3",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "typeCoverage": {
+    "ignoreFiles": [
+      "next-env.d.ts",
+      ".next/**"
+    ]
   }
 }

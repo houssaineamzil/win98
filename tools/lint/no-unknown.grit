@@ -1,0 +1,6 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+TsUnknownType() as $type where {
+  register_diagnostic(span=$type, message="Don't use `unknown`. Give the value a real type, or parse it into one where it enters the app.", severity="error")
+}
