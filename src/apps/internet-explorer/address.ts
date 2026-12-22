@@ -1,7 +1,7 @@
-const ARCHIVE = "https://web.archive.org/web/1998/";
-
-export const HOME_PAGE = `${ARCHIVE}https://www.google.com/`;
-export const MSN = `${ARCHIVE}https://www.msn.com/`;
+export const HOME_PAGE = "http://www.google.com/";
+export const MSN = "http://www.msn.com/";
+/** Live: a saved page can't search, and Bing allows being embedded. */
+export const SEARCH = "https://www.bing.com/search?q=";
 
 /** Turns what someone typed into an address: a website, or else a search. */
 export const toAddress = (input: string): string | null => {
@@ -10,8 +10,8 @@ export const toAddress = (input: string): string | null => {
   if (/^https?:\/\//i.test(text)) return URL.canParse(text) ? text : null;
 
   const looksLikeWebsite = text.includes(".") && !/\s/.test(text);
-  const website = `https://${text}`;
+  const website = `http://${text}`;
   return looksLikeWebsite && URL.canParse(website)
     ? website
-    : `${HOME_PAGE}?q=${encodeURIComponent(text)}`;
+    : SEARCH + encodeURIComponent(text);
 };

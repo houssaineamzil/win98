@@ -73,10 +73,19 @@ export const test = base.extend<{ desktop: Desktop; problems: string[] }>({
     { auto: true },
   ],
   desktop: async ({ page }, use) => {
-    await page.route(/archive\.org|live\.com|example\.com/, (route) =>
+    await page.route(/web\.archive\.org|live\.com|example\.com/, (route) =>
       route.fulfill({
         contentType: "text/html",
-        body: `<h1>${new URL(route.request().url()).hostname}</h1>`,
+        body: `<h1>${route.request().url()}</h1>`,
+      }),
+    );
+    // Only old.com was saved in 1998.
+    await page.route("https://archive.org/wayback/available?**", (route) =>
+      route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json: route.request().url().includes("old.com")
+          ? { closest: { timestamp: "19980615101112" } }
+          : {},
       }),
     );
     await page.goto("/");

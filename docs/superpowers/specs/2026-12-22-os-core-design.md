@@ -12,6 +12,7 @@ This repo is only ever Windows 98. A macOS or Windows 7 version would be a **sep
 - Anything used in more than one place is centralised. Apps never import each other.
 - All styles and controls live in one UI module, separate from behaviour.
 - No `any`, no `unknown`.
+- Internet Explorer opens a site's 1998 copy from the Internet Archive if there is one, otherwise the live site. The address bar shows the original address, never the archive's.
 - Later apps are separate pieces of work, one at a time.
 
 ## Our calls

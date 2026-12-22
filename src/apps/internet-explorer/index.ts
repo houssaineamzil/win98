@@ -2,6 +2,7 @@ import { defineApp } from "@/system/apps";
 import { HOME_PAGE } from "./address";
 
 export interface InternetExplorerArgs {
+  /** As shown in the address bar. Opens the 1998 copy if there is one. */
   readonly url: string;
 }
 

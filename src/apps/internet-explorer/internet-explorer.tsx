@@ -4,6 +4,7 @@ import { command, type Menu, separator } from "@/shared/menu";
 import type { AppProps } from "@/system/apps";
 import { useWindowId, useWindowMenus, windows } from "@/system/windows";
 import { HOME_PAGE, MSN, toAddress } from "./address";
+import { findPage, type Page } from "./find-page";
 import {
   browse,
   canGoBack,
@@ -24,12 +25,30 @@ const InternetExplorer = ({ args }: AppProps<InternetExplorerArgs>) => {
   const hasForward = canGoForward(history);
   const isLoading = history.status === "loading";
 
-  useEffect(() => setTyped(address), [address]);
+  const { visit: visitId } = history;
+  const [found, setFound] = useState<(Page & { visitId: number }) | null>(null);
+  const page = found?.visitId === visitId ? found : null;
+
+  useEffect(() => {
+    const lookup = new AbortController();
+    setTyped(address);
+    const open = async () => {
+      const next = await findPage(address, lookup.signal);
+      if (lookup.signal.aborted) return;
+      setFound({ ...next, visitId });
+      // Unless something else was typed in the meantime.
+      setTyped((current) => (current === address ? next.address : current));
+    };
+    void open();
+    return () => lookup.abort();
+  }, [address, visitId]);
 
   const visit = () => {
     const next = toAddress(typed);
     if (next) dispatch({ type: "visit", address: next });
   };
+
+  const source = page?.source ?? address;
 
   const menus = useMemo<readonly Menu[]>(() => {
     const open = (label: string, url: string) =>
@@ -44,7 +63,7 @@ const InternetExplorer = ({ args }: AppProps<InternetExplorerArgs>) => {
           command("&Open...", () => addressBarRef.current?.select(), {
             shortcut: "Ctrl+L",
           }),
-          command("Open in New &Tab", () => openExternalLink(address)),
+          command("Open in New &Tab", () => openExternalLink(source)),
           separator,
           command("&Close", () => void windows.requestClose(windowId)),
         ],
@@ -95,7 +114,7 @@ const InternetExplorer = ({ args }: AppProps<InternetExplorerArgs>) => {
         ],
       },
     ];
-  }, [windowId, address, hasBack, hasForward, isLoading]);
+  }, [windowId, source, hasBack, hasForward, isLoading]);
   useWindowMenus(menus);
 
   return (
@@ -160,10 +179,10 @@ const InternetExplorer = ({ args }: AppProps<InternetExplorerArgs>) => {
         </form>
       </div>
       <div className={styles.content}>
-        {history.status !== "stopped" && (
+        {page && history.status !== "stopped" && (
           <iframe
-            key={history.visit}
-            src={address}
+            key={visitId}
+            src={page.source}
             className={styles.iframe}
             onLoad={() => dispatch({ type: "loaded" })}
             title="Internet Explorer"

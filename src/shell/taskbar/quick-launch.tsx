@@ -19,17 +19,9 @@ const website = (name: string, icon: IconName, url: string) => ({
 });
 
 const items: readonly QuickLaunchItem[] = [
-  website(
-    "Navigator",
-    "msie1-4",
-    "https://web.archive.org/web/1998/https://www.google.com/",
-  ),
+  website("Navigator", "msie1-4", "http://www.google.com/"),
   website("Outlook", "outlook_express-3", "https://outlook.live.com"),
-  website(
-    "Channels",
-    "channels-5",
-    "https://web.archive.org/web/1998/https://www.msn.com/",
-  ),
+  website("Channels", "channels-5", "http://www.msn.com/"),
   { name: "Show Desktop", icon: "desktop_old-4", run: windows.minimizeAll },
 ];
 
