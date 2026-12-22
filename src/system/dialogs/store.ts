@@ -34,7 +34,15 @@ export interface FileDialogRequest extends DialogBase {
   readonly fileTypes: readonly FileType[];
   readonly folder: FilePath;
   readonly fileName: string;
-  readonly choose: (path: FilePath) => void;
+  /** The file type that is chosen at first. */
+  readonly typeIndex: number;
+  readonly choose: (file: ChosenFile) => void;
+}
+
+export interface ChosenFile {
+  readonly path: FilePath;
+  /** Which of the file types was chosen. */
+  readonly typeIndex: number;
 }
 
 export type DialogRequest = MessageDialogRequest | FileDialogRequest;
@@ -116,13 +124,18 @@ export const showError = async (
   });
 };
 
-type FileOptions = Pick<FileDialogRequest, "fileTypes" | "folder" | "fileName">;
+type FileOptions = Pick<
+  FileDialogRequest,
+  "fileTypes" | "folder" | "fileName"
+> &
+  Partial<Pick<FileDialogRequest, "typeIndex">>;
 
 const askForFile =
   (kind: FileDialogRequest["kind"], title: string) =>
-  (ownerId: WindowId, options: FileOptions): Promise<FilePath | null> =>
-    ask<FilePath | null>(ownerId, (base, answer) => ({
+  (ownerId: WindowId, options: FileOptions): Promise<ChosenFile | null> =>
+    ask<ChosenFile | null>(ownerId, (base, answer) => ({
       ...base,
+      typeIndex: 0,
       ...options,
       kind,
       title,
@@ -130,7 +143,13 @@ const askForFile =
       dismiss: () => answer(null),
     }));
 
+const askForFileToOpen = askForFile("open-file", "Open");
+
 /** Resolves to `null` when cancelled. */
-export const chooseFileToOpen = askForFile("open-file", "Open");
+export const chooseFileToOpen = async (
+  ownerId: WindowId,
+  options: FileOptions,
+): Promise<FilePath | null> =>
+  (await askForFileToOpen(ownerId, options))?.path ?? null;
 /** Resolves to `null` when cancelled. Asks before replacing a file. */
 export const chooseFileToSave = askForFile("save-file", "Save As");

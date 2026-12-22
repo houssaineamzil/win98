@@ -13,7 +13,9 @@ export interface StoredEntry {
 }
 
 export interface Settings {
+  /** The address of an image, or the image itself as a `data:` address. */
   readonly wallpaper: string | null;
+  readonly wallpaperStyle: "stretch" | "center" | "tile";
   readonly hour12: boolean;
   readonly locale: string;
   readonly timeZone: string;

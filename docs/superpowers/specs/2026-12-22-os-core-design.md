@@ -83,3 +83,17 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Menu entries carry a `description`, shown in the status bar.
 - Work Offline applies to every window (`connection.ts`).
 - Disabled because not built: Explorer bars, Links, Radio, Print, Channel Guide, Internet Call, Folder Options.
+
+## Paint
+
+- The user chose to reuse JS Paint (MIT) instead of writing our own. It is plain JavaScript, so it stays in its own page (`public/programs/paint`), downloads when Paint opens, and never enters our bundle.
+- `tools/jspaint/import.ts` copies one pinned version and edits it. Each edit must match exactly once.
+- `src/apps/paint/jspaint.ts` is the typed contract; `tools/jspaint/page/src/connect.js` is the other side.
+- Windows does the menus, title, Open and Save dialogs, simple messages, closing and wallpaper. JS Paint does the drawing and its own dialogs (Attributes, Edit Colors, Stretch/Skew).
+- Left out because Windows 98 had none of it: Extras menu, history window, multi-user, Imgur, loading from a URL, speech, head tracking, themes, news. Its page may only contact this site.
+- Opens at 960x540 (16:9, the user's choice) so the whole canvas shows; 98.js.org opens it at 275x400.
+- Always the classic look: the original turns wintry in December and renames itself in June.
+- Sessions are off. Drawings are saved as files, and unsaved work asks before closing.
+- Fixed in our copy: thin outlines had a hole on some graphics cards, so fills leaked out of circles.
+- Saves BMP (1, 4, 8, 24 bit), JPEG, PNG and TIFF. Browsers can't write GIF or WebP, so those open and are saved as another type.
+- Not built: Help Topics, Recent File, and a way back to the original wallpaper (needs Display Properties).

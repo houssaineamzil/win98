@@ -14,6 +14,8 @@ export interface MenuCommand {
   readonly shortcut?: Shortcut;
   /** The browser already handles this shortcut (copy, paste...): only show it. */
   readonly isNativeShortcut?: boolean;
+  /** Only shown: the program itself listens for it. */
+  readonly shortcutLabel?: string;
   readonly disabled?: boolean;
   /** Draws a checkmark, or a bullet for one choice out of several. */
   readonly mark?: "check" | "bullet" | undefined;

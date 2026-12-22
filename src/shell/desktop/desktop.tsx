@@ -1,6 +1,7 @@
+import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { explorer, internetExplorer, notepad } from "@/apps";
+import { explorer, internetExplorer, notepad, paint } from "@/apps";
 import { folderIcon, type InstalledApp } from "@/system/apps";
 import {
   DOCUMENTS,
@@ -45,6 +46,7 @@ const items: readonly DesktopItem[] = [
   folder(RECYCLED),
   folder(PICTURES),
   app(internetExplorer),
+  app(paint, { isShortcut: true }),
   app(notepad, { isShortcut: true }),
 ];
 
@@ -72,6 +74,7 @@ export const Desktop = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const windowIds = useOpenWindowIds();
   const wallpaper = useSettings((settings) => settings.wallpaper);
+  const wallpaperStyle = useSettings((settings) => settings.wallpaperStyle);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -85,7 +88,15 @@ export const Desktop = () => {
 
   return (
     <main ref={rootRef} className={styles.root}>
-      {wallpaper && <img className={styles.wallpaper} src={wallpaper} alt="" />}
+      {wallpaper && wallpaperStyle === "stretch" && (
+        <img className={styles.wallpaper} src={wallpaper} alt="" />
+      )}
+      {wallpaper && wallpaperStyle !== "stretch" && (
+        <div
+          className={clsx(styles.wallpaper, styles[wallpaperStyle])}
+          style={{ backgroundImage: `url("${wallpaper}")` }}
+        />
+      )}
       <DesktopIcons />
       {windowIds.map((id) => (
         <WindowHost key={id} id={id} />

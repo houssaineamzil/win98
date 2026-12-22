@@ -37,7 +37,7 @@ export const FileDialog = ({
 }: DialogPlacement & { readonly dialog: FileDialogRequest }) => {
   const { kind, title, ownerId, fileTypes } = dialog;
   const isSaving = kind === "save-file";
-  const [typeIndex, setTypeIndex] = useState(0);
+  const [typeIndex, setTypeIndex] = useState(dialog.typeIndex);
   const extensions = fileTypes[typeIndex]?.extensions ?? [];
   const { folder, setFolder, listing, entries } = useFolder(
     dialog.folder,
@@ -58,7 +58,7 @@ export const FileDialog = ({
       });
       if (answer === "no") return;
     }
-    dialog.choose(path);
+    dialog.choose({ path, typeIndex });
   };
 
   const choose = async (typedName: string) => {
@@ -72,7 +72,7 @@ export const FileDialog = ({
         return;
       }
       if (typedEntry && !isSaving) {
-        dialog.choose(typedEntry.path);
+        dialog.choose({ path: typedEntry.path, typeIndex });
         return;
       }
 
@@ -83,10 +83,25 @@ export const FileDialog = ({
       }
       const entry = await files.find(path);
       if (entry?.kind !== "file") throw new FileError("not-found");
-      dialog.choose(entry.path);
+      dialog.choose({ path: entry.path, typeIndex });
     } catch (error) {
       if (!(error instanceof FileError)) throw error;
       await showError(ownerId, title, `${typedName}\n${error.message}`);
+    }
+  };
+
+  const chooseType = (index: number) => {
+    setTypeIndex(index);
+    const [extension] = fileTypes[index]?.extensions ?? [];
+    const current = extensionOf(fileName);
+    // The name follows the type, unless it ends in something else entirely.
+    if (
+      isSaving &&
+      extension &&
+      fileTypes.some((type) => type.extensions.includes(current)) &&
+      !fileTypes[index]?.extensions.includes(current)
+    ) {
+      setFileName(fileName.slice(0, -current.length) + extension);
     }
   };
 
@@ -168,7 +183,7 @@ export const FileDialog = ({
           <Select
             id={`${dialog.id}-type`}
             value={typeIndex}
-            onChange={(event) => setTypeIndex(Number(event.target.value))}
+            onChange={(event) => chooseType(Number(event.target.value))}
           >
             {fileTypes.map(({ label }, index) => (
               <option key={label} value={index}>

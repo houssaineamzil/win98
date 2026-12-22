@@ -3,6 +3,7 @@ import { openDatabase, type Settings } from "@/system/storage";
 
 const defaults: Settings = {
   wallpaper: "/wallpapers/official.webp",
+  wallpaperStyle: "stretch",
   hour12: true,
   locale: "en-US",
   timeZone: "Africa/Casablanca",

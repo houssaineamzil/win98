@@ -1,4 +1,5 @@
 export {
+  type ChosenFile,
   chooseFileToOpen,
   chooseFileToSave,
   type DialogButton,

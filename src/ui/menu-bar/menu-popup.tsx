@@ -43,7 +43,9 @@ const CommandItem = ({
     }}
   >
     <AccessLabel label={entry.label} />
-    {entry.shortcut && <span>{entry.shortcut}</span>}
+    {(entry.shortcut ?? entry.shortcutLabel) && (
+      <span>{entry.shortcut ?? entry.shortcutLabel}</span>
+    )}
   </button>
 );
 

@@ -12,5 +12,13 @@
     height: 100%;
     position: absolute;
     pointer-events: none;
+
+    &.center {
+      background: center no-repeat;
+    }
+
+    &.tile {
+      background: repeat;
+    }
   }
 }

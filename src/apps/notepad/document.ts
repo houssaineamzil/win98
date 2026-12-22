@@ -84,12 +84,12 @@ export const createTextDocument = (ownerId: WindowId) => {
   };
 
   const saveAs = async (): Promise<boolean> => {
-    const path = await chooseFileToSave(ownerId, {
+    const chosen = await chooseFileToSave(ownerId, {
       fileTypes,
       folder: currentFolder(),
       fileName: documentName(store.getState()),
     });
-    return path ? saveTo(path) : false;
+    return chosen ? saveTo(chosen.path) : false;
   };
 
   const save = (): Promise<boolean> => {

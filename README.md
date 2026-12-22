@@ -37,7 +37,7 @@ Lint enforces the last column. It also rejects `any`, `unknown` and `as` casts. 
    export const paint = defineApp<PaintArgs>({
      id: "paint",
      name: "Paint",
-     icon: "paint_old-1",
+     icon: "paint-1",
      defaultArgs: {},
      window: { size: { width: 640, height: 480 } },
      documents: {
@@ -52,7 +52,7 @@ Lint enforces the last column. It also rejects `any`, `unknown` and `as` casts. 
 2. Default-export the component from `paint.tsx`. It receives `{ args }`, fully typed.
 3. Add it to the list in `src/apps/index.ts`, and to the Start menu in `src/shell/start-menu/start-menu-items.ts`.
 
-For a game, use `window: { size, resizable: false, maximizable: false, statusBar: false }`.
+For a game, use `window: { size, resizable: false, maximizable: false }`.
 
 Inside an app:
 
@@ -64,3 +64,7 @@ Inside an app:
 | Show dialogs           | `showMessage`, `chooseFileToOpen`, `chooseFileToSave`   |
 
 Notepad (`src/apps/notepad`) uses all of these and is a good example to copy.
+
+## Paint
+
+Paint is [JS Paint](https://github.com/1j01/jspaint) by Isaiah Odhner (MIT). `public/programs/paint` is a trimmed copy made by `tools/jspaint/import.ts`: change that script, or the files in `tools/jspaint/page`, and never the copy. `src/apps/paint` connects it to the system.
