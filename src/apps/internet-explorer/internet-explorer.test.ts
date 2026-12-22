@@ -35,7 +35,7 @@ describe("finding a page", () => {
     vi.stubGlobal("fetch", lookUp);
     const page = {
       address: "http://old.com",
-      source: "https://web.archive.org/web/19980615101112if_/http://old.com",
+      source: "https://web.archive.org/web/1998/http://old.com",
     };
     expect(await find("http://old.com")).toEqual(page);
     expect(await find("http://old.com")).toEqual(page);

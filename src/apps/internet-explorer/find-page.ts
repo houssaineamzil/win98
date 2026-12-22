@@ -7,23 +7,20 @@ export interface Page {
   readonly source: string;
 }
 
+const ARCHIVE = "https://web.archive.org/web/1998/";
 const LOOKUP_TIMEOUT_MS = 6000;
 
-/** When each address was saved in 1998, or `null` if it wasn't. */
-const copies = new Map<string, string | null>([
+/** Whether each address was saved in 1998. */
+const copies = new Map<string, boolean>([
   // Known ones open without waiting for a lookup.
-  [HOME_PAGE, "19981111184551"],
-  [MSN, "19980126192413"],
+  [HOME_PAGE, true],
+  [MSN, true],
 ]);
 
-/** Finds the saved copy in the archive's answer, if it is from 1998. */
-export const readCopyDate = (answer: string): string | null =>
-  /"timestamp":\s*"(1998\d{10})"/.exec(answer)?.[1] ?? null;
-
-const findCopyDate = async (
+const hasCopy = async (
   address: string,
   signal: AbortSignal,
-): Promise<string | null> => {
+): Promise<boolean> => {
   const known = copies.get(address);
   if (known !== undefined) return known;
 
@@ -34,10 +31,10 @@ const findCopyDate = async (
       signal: AbortSignal.any([signal, AbortSignal.timeout(LOOKUP_TIMEOUT_MS)]),
     },
   );
-  if (!response.ok) return null;
-  const date = readCopyDate(await response.text());
-  copies.set(address, date);
-  return date;
+  if (!response.ok) return false;
+  const isFrom1998 = /"timestamp":\s*"1998\d{10}"/.test(await response.text());
+  copies.set(address, isFrom1998);
+  return isFrom1998;
 };
 
 const livePage = (address: string): Page => {
@@ -52,11 +49,9 @@ export const findPage = async (
 ): Promise<Page> => {
   if (address.startsWith(SEARCH)) return livePage(address);
   try {
-    const date = await findCopyDate(address, signal);
-    if (!date) return livePage(address);
-    // `if_` asks for the page without the archive's own toolbar.
-    const source = `https://web.archive.org/web/${date}if_/${address}`;
-    return { address, source };
+    return (await hasCopy(address, signal))
+      ? { address, source: ARCHIVE + address }
+      : livePage(address);
   } catch {
     // The archive is slow, down or offline.
     return livePage(address);

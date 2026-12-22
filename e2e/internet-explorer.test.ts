@@ -9,13 +9,13 @@ test("opens the 1998 copy, or the live site without one", async ({
   const view = page.frameLocator("iframe").locator("h1");
   await expect(address).toHaveValue("http://www.google.com/");
   await expect(view).toHaveText(
-    /web\/1998\d+if_\/http:\/\/www\.google\.com\/$/,
+    "https://web.archive.org/web/1998/http://www.google.com/",
   );
 
   await address.fill("old.com");
   await page.keyboard.press("Enter");
   await expect(view).toHaveText(
-    "https://web.archive.org/web/19980615101112if_/http://old.com",
+    "https://web.archive.org/web/1998/http://old.com",
   );
   await expect(address).toHaveValue("http://old.com");
 
