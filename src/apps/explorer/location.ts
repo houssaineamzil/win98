@@ -39,8 +39,8 @@ export const isFolder = (address: string): address is FilePath =>
 export const titleOf = (address: string): string =>
   isFolder(address) ? folderTitle(address) : (pagePath(address) ?? address);
 
-export const iconOf = (address: string): IconName =>
-  isFolder(address) ? folderIcon(address) : "html-4";
+export const iconOf = (address: string, isFull = false): IconName =>
+  isFolder(address) ? folderIcon(address, isFull) : "html-4";
 
 /** One level up. A website is, like everything, somewhere below the disk. */
 export const parentLocation = (address: string): string | null => {

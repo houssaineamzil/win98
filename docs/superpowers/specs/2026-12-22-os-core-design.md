@@ -176,7 +176,7 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - The browser's own menu never opens. `contextMenu.open(event, entries)` shows ours; the innermost one wins. Text fields get theirs by themselves (`src/shell/context-menu`).
 - Embedded pages of ours stop the browser's menu themselves. Websites in Internet Explorer can't be reached, so those still show it.
 - In Pinball the right button is the right flipper, and shows no menu.
-- What isn't built is greyed: Move and Size, Send To, Restore in the Recycle Bin.
+- What isn't built is greyed: Move and Size, Send To.
 
 ## Taskbar menu, toolbars and Properties
 
@@ -233,4 +233,12 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Programs and Windows' own folders on the desktop aren't files: they can only be opened. While one is selected, Cut, Copy, Delete, Rename and Properties are off.
 - Clicking the desktop makes it active (`windows.activateDesktop`): no window has the keyboard then, as in Windows.
 - Arrange Icons keeps Windows' own icons in front and sorts the rest. The choice is saved under the registry key `desktop`.
-- Not built: dragging icons, shortcuts, Send To, Restore in the Recycle Bin.
+- Not built: dragging icons, shortcuts, Send To.
+
+## Recycle Bin
+
+- `files.move` writes `deleted` (from where, and when) on whatever enters `C:\Recycled` and drops it when it leaves, so every way in and out counts. The entries inside a deleted folder don't have it.
+- Restore never replaces anything: when the name is taken, the restored file gets a number. Folders that are gone are made again. Files from before this was recorded go to the desktop.
+- In the bin, double-click shows Properties, and New, Rename and Copy are off. Details shows Original Location and Date Deleted.
+- Empty Recycle Bin is in the icon's menu, in the window's menus and in its left panel, beside Restore All. It asks first and can't be undone.
+- MS-DOS `del` deletes for good, as in Windows.

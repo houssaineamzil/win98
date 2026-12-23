@@ -4,6 +4,7 @@ import { contextMenu } from "@/system/context-menu";
 import {
   arrange,
   dateOf,
+  deletionOf,
   type FileCommands,
   itemEntries,
   sizeOf,
@@ -36,6 +37,12 @@ import { historyTools } from "./tools";
 import type { Browser } from "./use-browser";
 
 const COLUMNS = ["Size", "Type", "Modified"];
+const BIN_COLUMNS = ["Original Location", "Date Deleted", "Type", "Size"];
+
+const binDetails = (entry: FileEntry): readonly string[] => {
+  const { from, date } = deletionOf(entry);
+  return [from, date, typeOf(entry), sizeOf(entry)];
+};
 const NOTHING: readonly FileEntry[] = [];
 
 const createTools = (
@@ -115,9 +122,11 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
         name: entry.name,
         icon: iconFor(entry),
         isPale: clipboard.isCut && clipboard.paths.includes(entry.path),
-        details: [sizeOf(entry), typeOf(entry), dateOf(entry)],
+        details: commands.isInBin
+          ? binDetails(entry)
+          : [sizeOf(entry), typeOf(entry), dateOf(entry)],
       })),
-    [entries, clipboard],
+    [entries, clipboard, commands.isInBin],
   );
   const isOnThisComputer = ![NETWORK, RECYCLED].some((other) =>
     isSamePath(folder, other),
@@ -150,7 +159,13 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
           if (event.key === "Backspace" && parent) visit(parent);
         }}
       >
-        {view.webPage && <FolderPanel folder={folder} selected={selected} />}
+        {view.webPage && (
+          <FolderPanel
+            folder={folder}
+            selected={selected}
+            commands={commands}
+          />
+        )}
         {listing.status === "failed" ? (
           <p className={styles.message}>{listing.message}</p>
         ) : (
@@ -159,7 +174,7 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
             label={folderTitle(folder)}
             mode={view.mode}
             items={items}
-            columns={COLUMNS}
+            columns={commands.isInBin ? BIN_COLUMNS : COLUMNS}
             selection={selection}
             onSelect={setSelection}
             onOpen={open}
@@ -167,11 +182,7 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
               contextMenu.open(
                 event,
                 id
-                  ? itemEntries(
-                      commands,
-                      () => open(id),
-                      isSamePath(folder, RECYCLED),
-                    )
+                  ? itemEntries(commands, () => open(id))
                   : folderEntries(browser, commands),
               )
             }

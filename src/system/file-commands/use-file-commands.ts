@@ -10,17 +10,22 @@ import {
   typeOf,
 } from "@/system/files";
 import type { WindowId } from "@/system/windows";
-import { dateOf, sizeOf } from "./arrange";
+import { dateOf, deletionOf, sizeOf } from "./arrange";
 import { emptyClipboard, useClipboard } from "./clipboard";
+import { confirmDelete, emptyRecycleBin } from "./delete-forever";
 import type { Undo } from "./file-actions";
-
-/** Downloaded when someone first changes something. */
-const loadActions = () => import("./file-actions");
+import { loadActions } from "./load-actions";
 
 type Command = (() => void) | undefined;
 
 /** A command is missing when it can't be used right now. */
 export interface FileCommands {
+  /** The Recycle Bin has other commands than a folder. */
+  readonly isInBin: boolean;
+  /** Puts what is selected back where it was. */
+  readonly restore: Command;
+  readonly restoreAll: Command;
+  readonly emptyBin: Command;
   readonly newFolder: Command;
   readonly newTextDocument: Command;
   readonly remove: Command;
@@ -47,11 +52,6 @@ interface FileCommandOptions {
   readonly fixedIds?: Selection;
   readonly onOpenFolder: (folder: FilePath) => void;
 }
-
-const countOf = (entries: readonly FileEntry[]): string =>
-  entries.length === 1
-    ? `'${entries[0]?.name}'`
-    : `these ${entries.length} items`;
 
 /** Everything one can do with the files in a folder. */
 export const useFileCommands = ({
@@ -97,32 +97,39 @@ export const useFileCommands = ({
       });
 
     const remove = async () => {
-      const answer = await showMessage(ownerId, {
-        title:
-          selected.length === 1
-            ? "Confirm File Delete"
-            : "Confirm Multiple File Delete",
-        message: isInBin
-          ? `Are you sure you want to delete ${countOf(selected)}?`
-          : `Are you sure you want to send ${countOf(selected)} to the Recycle Bin?`,
-        icon: isInBin ? "warning" : "question",
-        buttons: ["yes", "no"],
-        dismissButton: "no",
-      });
-      if (answer === "no") return;
+      if (!(await confirmDelete(ownerId, selected, isInBin))) return;
       const { deleteForever, recycle } = await loadActions();
       if (isInBin) await deleteForever(paths);
       else remember(await recycle(paths));
     };
 
+    const restoring = (chosen: readonly FileEntry[]) =>
+      isInBin && chosen.length > 0
+        ? () =>
+            void attempt("Restore", async () => {
+              const { restore } = await loadActions();
+              remember(await restore(chosen));
+            })
+        : undefined;
+
     const lastUndo = undos.at(-1);
     return {
-      newFolder: createWith("createFolder"),
-      newTextDocument: createWith("createTextDocument"),
+      isInBin,
+      restore: restoring(selected),
+      restoreAll: restoring(entries),
+      emptyBin:
+        isInBin && entries.length > 0
+          ? () => void emptyRecycleBin(ownerId)
+          : undefined,
+      newFolder: isInBin ? undefined : createWith("createFolder"),
+      newTextDocument: isInBin ? undefined : createWith("createTextDocument"),
       remove: isMovable
         ? () => void attempt("Error Deleting File", remove)
         : undefined,
-      rename: isMovable && first ? () => setRenamingId(first.path) : undefined,
+      rename:
+        isMovable && first && !isInBin
+          ? () => setRenamingId(first.path)
+          : undefined,
       showProperties: first
         ? () =>
             void showMessage(ownerId, {
@@ -134,6 +141,12 @@ export const useFileCommands = ({
                 `Location: ${parentOf(first.path) ?? first.path}`,
                 ...(first.kind === "file" ? [`Size: ${sizeOf(first)}`] : []),
                 `Modified: ${dateOf(first)}`,
+                ...(first.deleted
+                  ? [
+                      `Origin: ${deletionOf(first).from}`,
+                      `Deleted: ${deletionOf(first).date}`,
+                    ]
+                  : []),
               ].join("\n"),
               icon: "information",
               buttons: ["ok"],
@@ -149,11 +162,12 @@ export const useFileCommands = ({
       cut: isMovable
         ? () => useClipboard.setState({ paths, isCut: true })
         : undefined,
-      copy: first
-        ? () => useClipboard.setState({ paths, isCut: false })
-        : undefined,
+      copy:
+        first && !isInBin
+          ? () => useClipboard.setState({ paths, isCut: false })
+          : undefined,
       paste:
-        clipboard.paths.length > 0
+        clipboard.paths.length > 0 && (clipboard.isCut || !isInBin)
           ? () =>
               void attempt("Paste", async () => {
                 const { paste } = await loadActions();
@@ -202,7 +216,9 @@ export const useFileCommands = ({
   const open = (id: string) => {
     const entry = entries.find(({ path }) => path === id);
     if (!entry) return;
-    if (entry.kind === "folder") onOpenFolder(entry.path);
+    // Deleted things have to be restored before they open.
+    if (commands.isInBin) commands.showProperties?.();
+    else if (entry.kind === "folder") onOpenFolder(entry.path);
     else openFile(ownerId, entry.path);
   };
 

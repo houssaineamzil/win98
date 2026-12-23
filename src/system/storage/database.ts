@@ -10,6 +10,11 @@ export interface StoredEntry {
   readonly kind: "file" | "folder";
   readonly size: number;
   readonly modifiedAt: number;
+  /** Only in the Recycle Bin: where it was, and when it was deleted. */
+  readonly deleted?: {
+    readonly from: `C:\\${string}`;
+    readonly at: number;
+  };
 }
 
 export interface Settings {

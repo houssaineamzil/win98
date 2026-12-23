@@ -4,7 +4,7 @@ import {
   type StoredEntry,
 } from "@/system/storage";
 import { FileError, withFileErrors } from "./errors";
-import { type FilePath, keyOf, nameOf, parentOf, ROOT } from "./path";
+import { type FilePath, keyOf, nameOf, parentOf, RECYCLED, ROOT } from "./path";
 
 export type FileEntry = Omit<StoredEntry, "key" | "parentKey">;
 
@@ -32,12 +32,20 @@ export interface FileSystem {
   onChange(listener: () => void): () => void;
 }
 
-const toEntry = ({ path, name, kind, size, modifiedAt }: StoredEntry) => ({
+const toEntry = ({
   path,
   name,
   kind,
   size,
   modifiedAt,
+  deleted,
+}: StoredEntry): FileEntry => ({
+  path,
+  name,
+  kind,
+  size,
+  modifiedAt,
+  ...(deleted && { deleted }),
 });
 
 const createEntry = (
@@ -95,6 +103,18 @@ const requireParent = async ({ entries }: Stores, path: FilePath) => {
 
 const inside = (parent: StoredEntry, name: string): FilePath =>
   parent.path === "C:\\" ? `C:\\${name}` : `${parent.path}\\${name}`;
+
+/** Whatever enters the Recycle Bin remembers its place, until it leaves. */
+const deletionOf = (
+  source: StoredEntry,
+  parent: StoredEntry,
+): Pick<StoredEntry, "deleted"> => {
+  if (parent.key !== keyOf(RECYCLED)) return {};
+  if (source.parentKey !== parent.key) {
+    return { deleted: { from: source.path, at: Date.now() } };
+  }
+  return source.deleted ? { deleted: source.deleted } : {};
+};
 
 /** The path of something inside `from` after `from` moved to `to`. */
 const rebase = (path: FilePath, from: FilePath, to: FilePath): FilePath =>
@@ -187,6 +207,11 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
       }
 
       const targetPath = inside(parent, nameOf(to));
+      const moved: StoredEntry = {
+        ...createEntry(targetPath, source.kind, source.size),
+        modifiedAt: source.modifiedAt,
+        ...deletionOf(source, parent),
+      };
       const descendants = await stores.entries.getAll(
         everythingInside(source.key),
       );
@@ -201,11 +226,9 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
         });
         if (bytes) await stores.contents.put(bytes, keyOf(path));
       }
+      await stores.entries.put(moved);
       await stores.done;
-      return toEntry({
-        ...createEntry(targetPath, source.kind, source.size),
-        modifiedAt: source.modifiedAt,
-      });
+      return toEntry(moved);
     });
 
   const remove: FileSystem["remove"] = (path) =>

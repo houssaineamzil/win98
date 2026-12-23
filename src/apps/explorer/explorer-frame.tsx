@@ -78,7 +78,7 @@ export const ExplorerFrame = ({
     source: source ?? null,
   });
   useWindowTitle(title);
-  useWindowIcon(iconOf(address));
+  useWindowIcon(iconOf(address, commands?.emptyBin !== undefined));
   useWindowMenus(menus, { drawsOwnMenus: true });
 
   const openTyped = async () => {
@@ -101,7 +101,7 @@ export const ExplorerFrame = ({
     ),
     address: view.addressBar && (
       <AddressBar
-        icon={iconOf(address)}
+        icon={iconOf(address, commands?.emptyBin !== undefined)}
         value={typed}
         onChange={setTyped}
         onSubmit={() => void openTyped()}

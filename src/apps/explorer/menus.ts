@@ -73,6 +73,9 @@ export const folderEntries = (
   browser: Browser,
   commands: FileCommands,
 ): readonly MenuEntry[] => [
+  ...(commands.isInBin
+    ? [command("Empty Recycle &Bin", commands.emptyBin), separator]
+    : []),
   submenu("&View", folderViewEntries(browser)),
   separator,
   command("&Customize this Folder..."),
@@ -119,6 +122,17 @@ const newEntries = ({
 const fileMenu = (context: MenuContext): Menu => ({
   label: "&File",
   entries: [
+    ...(context.commands?.isInBin
+      ? [
+          command("R&estore", context.commands.restore, {
+            description: "Moves the selected items back to where they were.",
+          }),
+          command("Empty Recycle &Bin", context.commands.emptyBin, {
+            description: "Permanently deletes everything in the Recycle Bin.",
+          }),
+          separator,
+        ]
+      : []),
     submenu("&New", newEntries(context)),
     separator,
     command("Create &Shortcut", undefined, {

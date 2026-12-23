@@ -1,4 +1,7 @@
 import {
+  DESKTOP,
+  type FileEntry,
+  FileError,
   type FilePath,
   files,
   freePath,
@@ -67,6 +70,33 @@ export const deleteForever = async (
   for (const path of paths) await files.remove(path);
 };
 
+/** Makes a folder that is gone again, with the ones around it. */
+const ensureFolder = async (folder: FilePath): Promise<void> => {
+  const entry = await files.find(folder);
+  if (entry?.kind === "folder") return;
+  if (entry) throw new FileError("not-a-folder");
+  const parent = parentOf(folder);
+  if (parent) await ensureFolder(parent);
+  await files.createFolder(folder);
+};
+
+/**
+ * Puts deleted files back where they were. Next to what has their name by now,
+ * and on the desktop if nobody knows where they came from.
+ */
+export const restore = async (entries: readonly FileEntry[]): Promise<Undo> => {
+  const restored: FilePath[] = [];
+  for (const { path, name, deleted } of entries) {
+    const from = deleted?.from ?? joinPath(DESKTOP, name);
+    const folder = parentOf(from) ?? DESKTOP;
+    await ensureFolder(folder);
+    const to = await freePath(folder, numbered(nameOf(from)));
+    await files.move(path, to);
+    restored.push(to);
+  }
+  return async () => void (await recycle(restored));
+};
+
 const isIn = (folder: FilePath, path: FilePath): boolean => {
   const parent = parentOf(path);
   return parent !== null && isSamePath(parent, folder);
@@ -76,6 +106,9 @@ export const paste = async (
   { paths, isCut }: Clipboard,
   folder: FilePath,
 ): Promise<Undo> => {
+  if (isCut && isSamePath(folder, RECYCLED)) {
+    return recycle(paths.filter((path) => !isIn(folder, path)));
+  }
   if (isCut) {
     const moves: Move[] = [];
     for (const from of paths) {

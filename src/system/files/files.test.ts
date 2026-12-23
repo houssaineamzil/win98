@@ -126,6 +126,23 @@ describe("file system", () => {
     expect(changes).toBe(1);
   });
 
+  it("remembers where something was while it's in the Recycle Bin", async () => {
+    const from = "C:\\My Documents\\Lyrics";
+    await files.move(from, "C:\\Recycled\\Lyrics");
+    const [deleted] = await files.list("C:\\Recycled");
+    expect(deleted?.deleted?.from).toBe(from);
+    // Another name in there changes nothing.
+    const renamed = await files.move(
+      "C:\\Recycled\\Lyrics",
+      "C:\\Recycled\\Songs",
+    );
+    expect(renamed.deleted).toEqual(deleted?.deleted);
+    const back = await files.move("C:\\Recycled\\Songs", from);
+    expect(back.deleted).toBeUndefined();
+    expect((await files.find(from))?.deleted).toBeUndefined();
+    expect(await files.list(from)).toHaveLength(2);
+  });
+
   it("adds the new folders to a disk from before they existed", async () => {
     const old = await openDB("old-disk", 1, {
       upgrade(database) {

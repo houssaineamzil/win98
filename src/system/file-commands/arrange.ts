@@ -1,4 +1,4 @@
-import { type FileEntry, typeOf } from "@/system/files";
+import { type FileEntry, parentOf, typeOf } from "@/system/files";
 
 export const orders = ["name", "type", "size", "date"] as const;
 export type Order = (typeof orders)[number];
@@ -14,8 +14,17 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
+const formatDate = (time: number): string =>
+  dateFormat.format(time).replace(",", "");
+
 export const dateOf = ({ modifiedAt }: FileEntry): string =>
-  dateFormat.format(modifiedAt).replace(",", "");
+  formatDate(modifiedAt);
+
+/** For something in the Recycle Bin. */
+export const deletionOf = ({ deleted }: FileEntry) => ({
+  from: deleted ? (parentOf(deleted.from) ?? deleted.from) : "",
+  date: deleted ? formatDate(deleted.at) : "",
+});
 
 const comparers: Record<Order, (a: FileEntry, b: FileEntry) => number> = {
   // The disk already lists names in order, and sorting keeps that order.

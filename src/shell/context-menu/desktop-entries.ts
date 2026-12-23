@@ -1,11 +1,15 @@
 import { displayProperties } from "@/apps";
 import { command, type MenuEntry, separator, submenu } from "@/shared/menu";
+import { folderIcon } from "@/system/apps";
 import {
   arrangeEntries,
+  emptyRecycleBin,
   type FileCommands,
   newFileEntries,
   type Order,
 } from "@/system/file-commands";
+import { RECYCLED } from "@/system/files";
+import type { DesktopItem } from "../desktop/desktop-items";
 
 interface DesktopMenu {
   readonly commands: FileCommands;
@@ -42,18 +46,34 @@ export const desktopEntries = ({
 
 /** Programs and Windows' own folders on the desktop are always there. */
 export const desktopIconEntries = (
+  { id, icon, isShortcut }: DesktopItem,
   onOpen: () => void,
-  isShortcut: boolean,
-): readonly MenuEntry[] => [
-  command("&Open", onOpen, { isDefault: true }),
-  ...(isShortcut ? [] : [command("&Explore", onOpen), command("&Find...")]),
-  separator,
-  command("Cu&t"),
-  command("&Copy"),
-  separator,
-  command("Create &Shortcut"),
-  command("&Delete"),
-  command("Rena&me"),
-  separator,
-  command("P&roperties"),
-];
+): readonly MenuEntry[] => {
+  if (id === RECYCLED) {
+    const isEmpty = icon === folderIcon(RECYCLED);
+    return [
+      command("&Open", onOpen, { isDefault: true }),
+      command("&Explore", onOpen),
+      separator,
+      command(
+        "Empty Recycle &Bin",
+        isEmpty ? undefined : () => void emptyRecycleBin(null),
+      ),
+      separator,
+      command("P&roperties"),
+    ];
+  }
+  return [
+    command("&Open", onOpen, { isDefault: true }),
+    ...(isShortcut ? [] : [command("&Explore", onOpen), command("&Find...")]),
+    separator,
+    command("Cu&t"),
+    command("&Copy"),
+    separator,
+    command("Create &Shortcut"),
+    command("&Delete"),
+    command("Rena&me"),
+    separator,
+    command("P&roperties"),
+  ];
+};

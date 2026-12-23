@@ -24,7 +24,11 @@ import {
   desktopIconEntries,
 } from "../context-menu/desktop-entries";
 import styles from "./desktop.module.scss";
-import { type DesktopItem, desktopItems } from "./desktop-items";
+import {
+  type DesktopItem,
+  desktopItemIds,
+  useDesktopItems,
+} from "./desktop-items";
 import {
   loadDesktopOrder,
   setDesktopOrder,
@@ -32,7 +36,6 @@ import {
 } from "./desktop-order";
 
 const NOTHING: readonly FileEntry[] = [];
-const fixedIds = new Set(desktopItems.map(({ id }) => id));
 
 /** What a shortcut would be as a file, to arrange it between the others. */
 const shortcutEntry = ({ name }: DesktopItem): FileEntry => ({
@@ -45,6 +48,7 @@ const shortcutEntry = ({ name }: DesktopItem): FileEntry => ({
 
 /** Windows' own icons stay in front, whatever the order. */
 const arrangeIcons = (
+  desktopItems: readonly DesktopItem[],
   files: ReadonlyMap<FileEntry, IconViewItem>,
   order: Order | null,
 ): readonly IconViewItem[] => {
@@ -77,6 +81,7 @@ const keyMenu = (commands: FileCommands, onRefresh: () => void): Menu => {
 
 /** Programs, Windows' own folders, and what people keep on the desktop. */
 export const DesktopIcons = () => {
+  const desktopItems = useDesktopItems();
   const listing = useListing(DESKTOP);
   const listed = listing.status === "ready" ? listing.entries : NOTHING;
   const entries = useMemo(() => arrange(listed, "name"), [listed]);
@@ -98,7 +103,7 @@ export const DesktopIcons = () => {
     ownerId: null,
     folder: DESKTOP,
     entries,
-    fixedIds,
+    fixedIds: desktopItemIds,
     onOpenFolder: (folder) => explorer.launch({ address: folder }),
   });
 
@@ -116,8 +121,8 @@ export const DesktopIcons = () => {
         },
       ]),
     );
-    return arrangeIcons(files, order);
-  }, [entries, clipboard, order]);
+    return arrangeIcons(desktopItems, files, order);
+  }, [desktopItems, entries, clipboard, order]);
 
   const openItem = (id: string) => {
     const item = desktopItems.find((other) => other.id === id);
@@ -153,9 +158,9 @@ export const DesktopIcons = () => {
           contextMenu.open(
             event,
             item
-              ? desktopIconEntries(showItem, item.isShortcut ?? false)
+              ? desktopIconEntries(item, showItem)
               : id
-                ? itemEntries(commands, showItem, false)
+                ? itemEntries(commands, showItem)
                 : desktopEntries({
                     commands,
                     order,

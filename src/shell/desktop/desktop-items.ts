@@ -23,6 +23,7 @@ import {
   NETWORK,
   PICTURES,
   RECYCLED,
+  useListing,
 } from "@/system/files";
 import type { WindowId } from "@/system/windows";
 import type { IconViewItem } from "@/ui";
@@ -36,9 +37,9 @@ const app = (
   options: Pick<IconViewItem, "isShortcut"> = {},
 ): DesktopItem => ({ id, name, icon, open, ...options });
 
-const folder = (path: FilePath): DesktopItem => {
+const folder = (path: FilePath, isFull = false): DesktopItem => {
   const name = folderTitle(path);
-  const icon = folderIcon(path);
+  const icon = folderIcon(path, isFull);
   return {
     id: path,
     name,
@@ -48,7 +49,7 @@ const folder = (path: FilePath): DesktopItem => {
 };
 
 /** In the order of the reference. Programs join as they are built. */
-export const desktopItems: readonly DesktopItem[] = [
+const desktopItems: readonly DesktopItem[] = [
   app(explorer),
   folder(DOCUMENTS),
   folder(NETWORK),
@@ -69,3 +70,19 @@ export const desktopItems: readonly DesktopItem[] = [
   app(pacman, { isShortcut: true }),
   app(snake, { isShortcut: true }),
 ];
+
+export const desktopItemIds: ReadonlySet<string> = new Set(
+  desktopItems.map(({ id }) => id),
+);
+
+const itemsWithFullBin = desktopItems.map((item) =>
+  item.id === RECYCLED ? folder(RECYCLED, true) : item,
+);
+
+/** What is always on the desktop. The Recycle Bin shows if it's empty. */
+export const useDesktopItems = (): readonly DesktopItem[] => {
+  const bin = useListing(RECYCLED);
+  return bin.status === "ready" && bin.entries.length > 0
+    ? itemsWithFullBin
+    : desktopItems;
+};

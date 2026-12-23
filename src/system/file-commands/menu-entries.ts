@@ -31,11 +31,10 @@ export const arrangeEntries = (
 export const itemEntries = (
   commands: FileCommands,
   onOpen: () => void,
-  isInBin: boolean,
 ): readonly MenuEntry[] =>
-  isInBin
+  commands.isInBin
     ? [
-        command("R&estore"),
+        command("R&estore", commands.restore),
         separator,
         command("Cu&t", commands.cut),
         separator,

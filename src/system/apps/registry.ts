@@ -66,9 +66,12 @@ const folderIcons: readonly (readonly [FilePath, IconName])[] = [
   [DESKTOP, "desktop_old-4"],
 ];
 
-export const folderIcon = (path: FilePath): IconName =>
-  folderIcons.find(([folder]) => isSamePath(folder, path))?.[1] ??
-  "directory_closed-1";
+/** `isFull` only matters for the Recycle Bin. */
+export const folderIcon = (path: FilePath, isFull = false): IconName =>
+  isFull && isSamePath(path, RECYCLED)
+    ? "recycle_bin_full-5"
+    : (folderIcons.find(([folder]) => isSamePath(folder, path))?.[1] ??
+      "directory_closed-1");
 
 export const iconFor = ({
   kind,

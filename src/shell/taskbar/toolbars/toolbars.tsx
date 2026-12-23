@@ -9,7 +9,7 @@ import {
   useListing,
 } from "@/system/files";
 import { useTaskbar } from "@/system/taskbar";
-import { desktopItems } from "../../desktop/desktop-items";
+import { useDesktopItems } from "../../desktop/desktop-items";
 import { AddressToolbar } from "./address-toolbar";
 import { ButtonToolbar, type ToolbarButton } from "./toolbar";
 import styles from "./toolbars.module.scss";
@@ -27,10 +27,6 @@ const links: readonly ToolbarButton[] = [
   link("Microsoft", "http://www.microsoft.com/"),
   link("Windows", "http://www.microsoft.com/windows/"),
 ];
-
-const programs: readonly ToolbarButton[] = desktopItems.map(
-  ({ id, name, icon, open }) => ({ id, name, icon, run: () => void open() }),
-);
 
 const open = ({ kind, path }: FileEntry): void => {
   if (kind === "folder") explorer.launch({ address: path });
@@ -61,6 +57,17 @@ const FolderToolbar = ({ folder, first = [] }: FolderToolbarProps) => {
   );
 };
 
+const DesktopToolbar = () => {
+  const items = useDesktopItems();
+  const first = items.map(({ id, name, icon, open: openItem }) => ({
+    id,
+    name,
+    icon,
+    run: () => void openItem(),
+  }));
+  return <FolderToolbar folder={DESKTOP} first={first} />;
+};
+
 /** The toolbars that can be added to the taskbar. */
 const Toolbars = () => {
   const { toolbars, folders } = useTaskbar();
@@ -68,7 +75,7 @@ const Toolbars = () => {
     <div className={styles.root}>
       {toolbars.address && <AddressToolbar />}
       {toolbars.links && <ButtonToolbar title="Links" buttons={links} />}
-      {toolbars.desktop && <FolderToolbar folder={DESKTOP} first={programs} />}
+      {toolbars.desktop && <DesktopToolbar />}
       {folders.map((folder) => (
         <FolderToolbar key={folder} folder={folder} />
       ))}

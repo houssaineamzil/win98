@@ -1,5 +1,10 @@
 import { folderIcon } from "@/system/apps";
-import { dateOf, sizeOf } from "@/system/file-commands";
+import {
+  dateOf,
+  deletionOf,
+  type FileCommands,
+  sizeOf,
+} from "@/system/file-commands";
 import {
   type FileEntry,
   type FilePath,
@@ -9,7 +14,7 @@ import {
   RECYCLED,
   typeOf,
 } from "@/system/files";
-import { Icon } from "@/ui";
+import { Button, Icon } from "@/ui";
 import styles from "./explorer.module.scss";
 
 const about = (folder: FilePath): readonly string[] => {
@@ -21,7 +26,6 @@ const about = (folder: FilePath): readonly string[] => {
   if (isSamePath(folder, RECYCLED)) {
     return [
       "This folder contains files and folders that you have deleted from your computer.",
-      "To get something back, cut it here and paste it in another folder.",
     ];
   }
   return [];
@@ -42,20 +46,64 @@ const EntryDetails = ({ entry }: { readonly entry: FileEntry }) => (
       {dateOf(entry)}
     </p>
     {entry.kind === "file" && <p>Size: {sizeOf(entry)}</p>}
+    {entry.deleted && (
+      <>
+        <p>
+          Original Location:
+          <br />
+          <bdi>{deletionOf(entry).from}</bdi>
+        </p>
+        <p>
+          Deleted:
+          <br />
+          {deletionOf(entry).date}
+        </p>
+      </>
+    )}
+  </>
+);
+
+const BinButtons = ({
+  commands: { emptyBin, restoreAll },
+}: {
+  readonly commands: FileCommands;
+}) => (
+  <>
+    <p>To permanently remove all items and reclaim disk space, click:</p>
+    <Button
+      className={styles.binButton}
+      disabled={!emptyBin}
+      onClick={emptyBin}
+    >
+      Empty Recycle Bin
+    </Button>
+    <p>To move all items back to their original locations, click:</p>
+    <Button
+      className={styles.binButton}
+      disabled={!restoreAll}
+      onClick={restoreAll}
+    >
+      Restore All
+    </Button>
   </>
 );
 
 interface FolderPanelProps {
   readonly folder: FilePath;
   readonly selected: readonly FileEntry[];
+  readonly commands: FileCommands;
 }
 
 /** The left side of a folder shown as a web page. */
-export const FolderPanel = ({ folder, selected }: FolderPanelProps) => {
+export const FolderPanel = ({
+  folder,
+  selected,
+  commands,
+}: FolderPanelProps) => {
   const [first, ...others] = selected;
   return (
     <aside className={styles.panel}>
-      <Icon name={folderIcon(folder)} />
+      <Icon name={folderIcon(folder, commands.emptyBin !== undefined)} />
       <h2>
         <bdi>{folderTitle(folder)}</bdi>
       </h2>
@@ -65,6 +113,7 @@ export const FolderPanel = ({ folder, selected }: FolderPanelProps) => {
           {about(folder).map((text) => (
             <p key={text}>{text}</p>
           ))}
+          {commands.isInBin && <BinButtons commands={commands} />}
           <p>Select an item to view its description.</p>
         </>
       )}
