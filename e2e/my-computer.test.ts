@@ -126,7 +126,7 @@ test("selects with a rectangle and the arrow keys", async ({
 }) => {
   const icons = page.getByRole("group", { name: "Desktop" });
   // Tall enough for all icons in one column, however many programs there are.
-  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.setViewportSize({ width: 1280, height: 1600 });
   await desktop.drag({ x: 300, y: 60 }, { x: -280, y: 240 });
   await expect(icons.locator('[aria-pressed="true"]')).toHaveCount(4);
   await icons.getByTitle("My Documents").click();

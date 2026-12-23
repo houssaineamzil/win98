@@ -1,8 +1,11 @@
 export {
   useCloseGuard,
   useContentSize,
+  useFrames,
   useIsActiveWindow,
+  useIsInFront,
   useIsMinimized,
+  usePause,
   useWindowIcon,
   useWindowId,
   useWindowKeys,

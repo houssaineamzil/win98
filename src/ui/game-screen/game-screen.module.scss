@@ -1,0 +1,44 @@
+@use "../styles/bevel";
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 2px;
+}
+
+.board {
+  @include bevel.sunken;
+  position: relative;
+  padding: 2px;
+
+  canvas {
+    display: block;
+  }
+}
+
+.message {
+  @include bevel.window;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 8px 14px;
+  color: black;
+  white-space: nowrap;
+  background: var(--face);
+  translate: -50% -50%;
+}
+
+.scores {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+
+  span {
+    @include bevel.pressed-thin;
+    flex: 1;
+    padding: 2px 5px;
+    white-space: nowrap;
+  }
+}

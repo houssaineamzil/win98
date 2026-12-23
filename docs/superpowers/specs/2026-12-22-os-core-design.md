@@ -217,3 +217,10 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Screen Saver lists every program made with `defineScreenSaver` and runs the chosen one inside the little monitor. The choice and the wait (1 to 99 minutes, 14 at first) are in the registry under `screen-saver`. Nothing is chosen at first, as in Windows.
 - `use-idle-start.ts` starts it. The mouse, wheel and keyboard count, also inside programs with a page of their own (Paint, Pinball). Websites can't be observed, so it doesn't start while the mouse is over one or it has the keyboard. Nor in a hidden browser tab.
 - Not built: Pattern, the settings and the password of a screen saver, energy saving, and the pages Appearance, Effects, Web and Settings.
+
+## Snake
+
+- Not part of Windows 98: the user asked for it. All of it is ours, also the icon and the sounds.
+- `game.ts` holds the rules as pure functions, `drawing.ts` paints a canvas. Shared: `direction.ts`, `playNotes` (square-wave beeps), `GameScreen`, and `usePause` and `useFrames` in the windows module. It pauses when another window is in front, and waits while a menu is open.
+- Snake: three speeds with a best score each, walls or no walls, two quick turns are remembered.
+- Not built: playing by touch.

@@ -546,6 +546,7 @@ export type IconName =
   | "signature-0"
   | "signature_excl-0"
   | "signature_no-0"
+  | "snake-1"
   | "sndvol32_input-0"
   | "sndvol32_main-1"
   | "sndvol32_output-1"
@@ -700,6 +701,7 @@ export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
   "search_file-2",
   "settings_gear-1",
   "shut_down_normal-1",
+  "snake-1",
   "sound_file-1",
   "winamp-1",
 ]);

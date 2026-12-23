@@ -9,6 +9,7 @@ import {
   paint,
   pinball,
   pipes,
+  snake,
   solitaire,
   soundRecorder,
   winamp,
@@ -64,4 +65,5 @@ export const desktopItems: readonly DesktopItem[] = [
   app(msDosPrompt, { isShortcut: true }),
   app(calculator, { isShortcut: true }),
   app(pinball, { isShortcut: true }),
+  app(snake, { isShortcut: true }),
 ];

@@ -10,6 +10,7 @@ import { notepad } from "./notepad";
 import { paint } from "./paint";
 import { pinball } from "./pinball";
 import { pipes } from "./pipes";
+import { snake } from "./snake";
 import { solitaire } from "./solitaire";
 import { soundRecorder } from "./sound-recorder";
 import { taskbarProperties } from "./taskbar-properties";
@@ -29,6 +30,7 @@ export {
   paint,
   pinball,
   pipes,
+  snake,
   solitaire,
   soundRecorder,
   taskbarProperties,
@@ -49,6 +51,7 @@ export const apps: readonly InstalledApp[] = [
   msDosPrompt,
   calculator,
   pinball,
+  snake,
   internetExplorer,
   taskbarProperties,
   newToolbar,
