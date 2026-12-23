@@ -1,6 +1,12 @@
-import { useEffect, useMemo } from "react";
-import type { Order } from "@/system/file-commands";
-import type { FilePath } from "@/system/files";
+import { useEffect, useEffectEvent, useMemo } from "react";
+import { type Order, useDropped } from "@/system/file-commands";
+import {
+  DESKTOP,
+  type FilePath,
+  isFilePath,
+  isSamePath,
+  parentOf,
+} from "@/system/files";
 import { useWindows } from "@/system/windows";
 import type { IconViewItem } from "@/ui";
 import {
@@ -16,6 +22,7 @@ import {
   lineUp,
   type Positions,
   placeIcons,
+  placeNew,
   sortByPosition,
 } from "./icon-layout";
 
@@ -65,6 +72,21 @@ export const useIconLayout = ({ itemsBy, isComplete }: IconLayoutOptions) => {
       saveArrangement({ positions: new Map([...positions, ...added]) });
     }
   }, [places, positions, isComplete]);
+
+  // The desktop starts at the corner of the screen, so places are the same.
+  const receive = useEffectEvent((dropped: Positions) => {
+    const added = [...dropped].filter(([path]) => {
+      const parent = isFilePath(path) ? parentOf(path) : null;
+      return parent && isSamePath(parent, DESKTOP);
+    });
+    if (places && added.length > 0) {
+      save(placeNew(places, new Map(added), area));
+    }
+  });
+  useEffect(
+    () => useDropped.subscribe((dropped) => receive(dropped.places)),
+    [],
+  );
 
   return {
     items,

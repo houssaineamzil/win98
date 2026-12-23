@@ -109,26 +109,23 @@ export const paste = async (
   if (isCut && isSamePath(folder, RECYCLED)) {
     return recycle(paths.filter((path) => !isIn(folder, path)));
   }
-  if (isCut) {
-    const moves: Move[] = [];
-    for (const from of paths) {
-      if (isIn(folder, from)) continue;
-      const to = joinPath(folder, nameOf(from));
-      await files.move(from, to);
-      moves.push({ from, to });
-    }
-    return moveBack(moves);
-  }
-
-  const copies: FilePath[] = [];
+  const targets: Move[] = [];
   for (const from of paths) {
     const name = nameOf(from);
-    const to = isIn(folder, from)
-      ? await freePath(folder, copyName(name))
-      : joinPath(folder, name);
-    await files.copy(from, to);
-    copies.push(to);
+    if (!isIn(folder, from)) {
+      const to = joinPath(folder, name);
+      // Before anything changes, so it's all of them or none.
+      if (await files.find(to)) throw new FileError("already-exists");
+      targets.push({ from, to });
+    } else if (!isCut) {
+      targets.push({ from, to: await freePath(folder, copyName(name)) });
+    }
   }
+  if (isCut) {
+    for (const { from, to } of targets) await files.move(from, to);
+    return moveBack(targets);
+  }
+  for (const { from, to } of targets) await files.copy(from, to);
   // A copy may have been edited since, so it isn't destroyed.
-  return async () => void (await recycle(copies));
+  return async () => void (await recycle(targets.map(({ to }) => to)));
 };

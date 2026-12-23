@@ -65,6 +65,9 @@ export const folderTitle = (path: FilePath): string => {
   return isSamePath(path, RECYCLED) ? "Recycle Bin" : nameOf(path);
 };
 
+export const isFilePath = (text: string): text is FilePath =>
+  text.startsWith(ROOT);
+
 /** The same file, whatever the letter case. */
 export const isSamePath = (a: FilePath, b: FilePath): boolean =>
   keyOf(a) === keyOf(b);

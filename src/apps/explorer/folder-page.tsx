@@ -15,6 +15,7 @@ import {
   type FilePath,
   folderTitle,
   isSamePath,
+  isSystemFolder,
   NETWORK,
   parentOf,
   RECYCLED,
@@ -98,6 +99,7 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
   const {
     clipboard,
     commands,
+    drop,
     finishRename,
     open,
     renamingId,
@@ -121,6 +123,9 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
         id: entry.path,
         name: entry.name,
         icon: iconFor(entry),
+        isFixed: isSystemFolder(entry.path),
+        ...(entry.kind === "folder" &&
+          !commands.isInBin && { dropTarget: entry.path }),
         isPale: clipboard.isCut && clipboard.paths.includes(entry.path),
         details: commands.isInBin
           ? binDetails(entry)
@@ -178,6 +183,8 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
             selection={selection}
             onSelect={setSelection}
             onOpen={open}
+            dropTarget={folder}
+            onDrop={drop}
             onMenu={(event, id) =>
               contextMenu.open(
                 event,

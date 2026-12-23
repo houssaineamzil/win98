@@ -235,7 +235,10 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Arrange Icons keeps Windows' own icons in front and sorts the rest.
 - Icons can be dragged around the desktop. With Auto Arrange they go between the others; without it they stay where they are dropped, or in the closest free cell when that is on another icon. Line Up Icons moves them to the grid.
 - `icon-layout.ts` works out every position, `arrangement.ts` saves them (registry keys `desktop` and `desktop-positions`). With Auto Arrange, positions only give the order. Icons that are gone keep their place for when they come back.
-- Not built: dragging files into folders, windows or the Recycle Bin, shortcuts, Send To, and Auto Arrange in folder windows.
+- Files can be dragged between the desktop, folder windows and onto folder icons: this moves them, and copies them with Ctrl. On the Recycle Bin it deletes them without asking, as Undo and Restore bring them back. Programs and Windows' own folders only move around the desktop.
+- `use-item-drag.ts` knows nothing about files: a view and its items have a `dropTarget`, and the one under the mouse is what the drag reports. Pasting and dropping check every name first, so either all files move or none.
+- Undo is shared by the desktop and every folder window.
+- Not built: dropping a file on a program or its window to open it, shortcuts, Send To, and Auto Arrange in folder windows.
 - The code for windows and dialogs is downloaded right after the desktop shows. `sideEffects` in `package.json` lets the bundler leave out what an index file exports but nobody uses: a file that must run just by being imported needs an entry there.
 
 ## Recycle Bin

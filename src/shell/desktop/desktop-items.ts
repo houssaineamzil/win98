@@ -35,13 +35,15 @@ export interface DesktopItem extends IconViewItem {
 const app = (
   { id, name, icon, open }: InstalledApp,
   options: Pick<IconViewItem, "isShortcut"> = {},
-): DesktopItem => ({ id, name, icon, open, ...options });
+): DesktopItem => ({ id, name, icon, open, isFixed: true, ...options });
 
 const folder = (path: FilePath, isFull = false): DesktopItem => {
   const name = folderTitle(path);
   const icon = folderIcon(path, isFull);
   return {
     id: path,
+    isFixed: true,
+    dropTarget: path,
     name,
     icon,
     open: () => explorer.launch({ address: path }, { title: name, icon }),

@@ -121,3 +121,17 @@ body {
 img {
   object-fit: cover;
 }
+
+// While icons are dragged: what would happen here.
+body[data-drag="copy"] * {
+  cursor: copy;
+}
+
+body[data-drag="none"] * {
+  cursor: no-drop;
+}
+
+// A page inside an iframe would keep the mouse for itself.
+body[data-drag] iframe {
+  pointer-events: none;
+}

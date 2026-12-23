@@ -88,6 +88,7 @@ export const DesktopIcons = () => {
   const {
     clipboard,
     commands,
+    drop,
     finishRename,
     open,
     renamingId,
@@ -112,6 +113,7 @@ export const DesktopIcons = () => {
             id: entry.path,
             name: entry.name,
             icon: iconFor(entry),
+            ...(entry.kind === "folder" && { dropTarget: entry.path }),
             isPale: clipboard.isCut && clipboard.paths.includes(entry.path),
           },
         ]),
@@ -153,7 +155,12 @@ export const DesktopIcons = () => {
         mode="desktop"
         items={layout.items}
         places={layout.places}
-        onDrop={layout.move}
+        dropTarget={DESKTOP}
+        onDrop={(dropped) => {
+          if (dropped.target === DESKTOP && !dropped.isCopy) {
+            layout.move(dropped);
+          } else drop(dropped);
+        }}
         selection={selection}
         onSelect={setSelection}
         onOpen={openItem}

@@ -13,6 +13,7 @@ export {
   extensionOf,
   type FilePath,
   folderTitle,
+  isFilePath,
   isSamePath,
   isSystemFolder,
   joinPath,

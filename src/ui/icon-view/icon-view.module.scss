@@ -34,14 +34,6 @@
   }
 }
 
-// Follows the mouse, while the icon itself waits.
-.item.dragged {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.5;
-}
-
 // Tints only the drawn part of the icon.
 .tint {
   display: none;
@@ -193,6 +185,29 @@
     flex: 1;
     min-width: 0;
     text-align: left;
+  }
+}
+
+// Follows the mouse over everything, while the icons themselves wait.
+.view.dragged {
+  position: fixed;
+  inset: 0;
+  z-index: 1900000;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+// Something would be dropped into it.
+.item[data-drop-over] {
+  .tint {
+    display: block;
+  }
+
+  .name {
+    color: white;
+    background: var(--selection);
   }
 }
 

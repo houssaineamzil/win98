@@ -1,10 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
+import type { Point } from "@/shared/geometry";
 import { openFile, reportFileErrors, showMessage } from "@/system/dialogs";
 import {
   type FileEntry,
   type FilePath,
+  isFilePath,
   isSamePath,
   isSystemFolder,
+  joinPath,
+  nameOf,
   parentOf,
   RECYCLED,
   typeOf,
@@ -13,8 +17,9 @@ import type { WindowId } from "@/system/windows";
 import { dateOf, deletionOf, sizeOf } from "./arrange";
 import { emptyClipboard, useClipboard } from "./clipboard";
 import { confirmDelete, emptyRecycleBin } from "./delete-forever";
-import type { Undo } from "./file-actions";
+import { useDropped } from "./dropped";
 import { loadActions } from "./load-actions";
+import { rememberUndo, takeUndo, useUndos } from "./undos";
 
 type Command = (() => void) | undefined;
 
@@ -37,6 +42,13 @@ export interface FileCommands {
   readonly paste: Command;
   readonly selectAll: Command;
   readonly invertSelection: Command;
+}
+
+export interface FileDrop {
+  readonly ids: readonly string[];
+  readonly target: string;
+  readonly isCopy: boolean;
+  readonly places: ReadonlyMap<string, Point>;
 }
 
 type Selection = ReadonlySet<string>;
@@ -66,7 +78,7 @@ export const useFileCommands = ({
   const clipboard = useClipboard();
   const [selection, setSelection] = useState<Selection>(new Set());
   const [renamingId, setRenamingId] = useState<string | null>(null);
-  const [undos, setUndos] = useState<readonly Undo[]>([]);
+  const lastUndo = useUndos(({ undos }) => undos.at(-1));
 
   const selected = useMemo(
     () =>
@@ -90,7 +102,6 @@ export const useFileCommands = ({
     const [first] = selected;
     const isInBin = isSamePath(folder, RECYCLED);
 
-    const remember = (undo: Undo) => setUndos((all) => [...all, undo]);
     const createWith = (kind: "createFolder" | "createTextDocument") => () =>
       void attempt("New", async () => {
         const path = await (await loadActions())[kind](folder);
@@ -102,7 +113,7 @@ export const useFileCommands = ({
       if (!(await confirmDelete(ownerId, selected, isInBin))) return;
       const { deleteForever, recycle } = await loadActions();
       if (isInBin) await deleteForever(paths);
-      else remember(await recycle(paths));
+      else rememberUndo(await recycle(paths));
     };
 
     const restoring = (chosen: readonly FileEntry[]) =>
@@ -110,11 +121,10 @@ export const useFileCommands = ({
         ? () =>
             void attempt("Restore", async () => {
               const { restore } = await loadActions();
-              remember(await restore(chosen));
+              rememberUndo(await restore(chosen));
             })
         : undefined;
 
-    const lastUndo = undos.at(-1);
     return {
       isInBin,
       restore: restoring(selected),
@@ -157,7 +167,7 @@ export const useFileCommands = ({
         : undefined,
       undo: lastUndo
         ? () => {
-            setUndos((all) => all.filter((undo) => undo !== lastUndo));
+            takeUndo(lastUndo);
             void attempt("Undo", lastUndo);
           }
         : undefined,
@@ -175,7 +185,7 @@ export const useFileCommands = ({
                 const { paste } = await loadActions();
                 // Cut files can only be pasted once.
                 if (clipboard.isCut) useClipboard.setState(emptyClipboard);
-                remember(await paste(clipboard, folder));
+                rememberUndo(await paste(clipboard, folder));
               })
           : undefined,
       selectAll: () =>
@@ -199,7 +209,7 @@ export const useFileCommands = ({
     folder,
     selected,
     selection,
-    undos,
+    lastUndo,
     ownerId,
   ]);
 
@@ -212,8 +222,40 @@ export const useFileCommands = ({
       const move = await rename(entry.path, name);
       onRenamed?.(move.from, move.to);
       setSelection(new Set([move.to]));
-      setUndos((all) => [...all, undoRename(move)]);
+      rememberUndo(undoRename(move));
     });
+  };
+
+  /** Moves or copies dragged files into another folder. */
+  const drop = ({ ids, target, isCopy, places }: FileDrop) => {
+    if (!isFilePath(target)) return;
+    const paths = entries
+      .map(({ path }) => path)
+      .filter((path) => ids.includes(path));
+    const isElsewhere = !isSamePath(target, folder);
+    // Nothing is copied out of the Recycle Bin, or into it.
+    const isCut = !isCopy || commands.isInBin || isSamePath(target, RECYCLED);
+    if (paths.length === 0 || (isCut && !isElsewhere)) return;
+    if (paths.some(isSystemFolder)) return;
+    void attempt(
+      isCut ? "Error Moving File" : "Error Copying File",
+      async () => {
+        const { paste } = await loadActions();
+        if (isElsewhere) {
+          useDropped.setState({
+            places: new Map(
+              paths.flatMap((path) => {
+                const at = places.get(path);
+                return at
+                  ? [[joinPath(target, nameOf(path)), at] as const]
+                  : [];
+              }),
+            ),
+          });
+        }
+        rememberUndo(await paste({ paths, isCut }, target));
+      },
+    );
   };
 
   const open = (id: string) => {
@@ -233,6 +275,7 @@ export const useFileCommands = ({
   return {
     clipboard,
     commands,
+    drop,
     finishRename,
     open,
     renamingId,

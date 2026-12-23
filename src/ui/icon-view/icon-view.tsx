@@ -8,6 +8,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { createPortal } from "react-dom";
 import type { Point } from "@/shared/geometry";
 import type { IconName } from "@/shared/icon-name";
 import { Icon, iconUrl } from "../icon/icon";
@@ -29,6 +30,10 @@ export interface IconViewItem {
   readonly isShortcut?: boolean;
   /** Shown pale, like a file that was cut. */
   readonly isPale?: boolean;
+  /** What it stands for when something is dropped on it, like a folder. */
+  readonly dropTarget?: string;
+  /** Can be moved around, but never into something else. */
+  readonly isFixed?: boolean;
   /** One text per column after the name, shown in the details view. */
   readonly details?: readonly string[];
 }
@@ -48,7 +53,9 @@ interface IconViewProps {
   readonly onMenu?: (event: MouseEvent, id: string | null) => void;
   /** Where each item is, instead of one after the other. */
   readonly places?: ReadonlyMap<string, Point> | undefined;
-  /** Lets people drag the selected items. */
+  /** What the space between the items stands for. */
+  readonly dropTarget?: string;
+  /** Lets people drag the selected items, also into another view. */
   readonly onDrop?: (drop: ItemDrop) => void;
   /** Takes the keyboard whenever nothing else has it. */
   readonly wantsFocus?: boolean;
@@ -71,7 +78,7 @@ const Picture = ({
     style={{ width: size, height: size }}
   >
     <Icon name={item.icon} size={size} />
-    {isSelected && (
+    {(isSelected || item.dropTarget !== undefined) && (
       <span
         className={styles.tint}
         style={{ maskImage: `url("${iconUrl(item.icon, size)}")` }}
@@ -102,6 +109,7 @@ const Item = memo(
         type="button"
         title={item.name}
         data-item={item.id}
+        data-drop-target={item.dropTarget}
         aria-pressed={isSelected}
         className={clsx(
           styles.item,
@@ -148,6 +156,7 @@ export const IconView = ({
   onOpen,
   onMenu,
   places,
+  dropTarget,
   onDrop,
   wantsFocus = false,
   renamingId = null,
@@ -185,6 +194,15 @@ export const IconView = ({
     onSelect(new Set(ids.slice(Math.min(from, to), Math.max(from, to) + 1)));
   };
 
+  const dragItems = (
+    event: MouseEvent<HTMLElement>,
+    ids: Selection,
+    onClick: () => void,
+  ) => {
+    const isFixed = items.some((item) => item.isFixed && ids.has(item.id));
+    startDrag(event, { ids, isFixed }, onClick);
+  };
+
   const press = (event: MouseEvent<HTMLElement>) => {
     const id = itemIdAt(event.target);
     if (!id) {
@@ -196,18 +214,17 @@ export const IconView = ({
       return;
     }
     anchor.current = id;
-    if (event.ctrlKey || event.metaKey) {
-      const next = new Set(selection);
-      if (!next.delete(id)) next.add(id);
+    const isAdding = event.ctrlKey || event.metaKey;
+    if (!selection.has(id)) {
+      const next = new Set(isAdding ? [...selection, id] : [id]);
       onSelect(next);
-    } else if (!selection.has(id)) {
-      onSelect(new Set([id]));
-      if (event.button === 0) startDrag(event, new Set([id]), () => {});
-    } else if (event.button === 0) {
+      if (event.button === 0) dragItems(event, next, () => {});
+    } else if (isAdding || event.button === 0) {
       // Pressing one of several may be the start of dragging them all.
-      const selectOne = () => onSelect(new Set([id]));
-      if (onDrop) startDrag(event, selection, selectOne);
-      else selectOne();
+      const others = [...selection].filter((other) => other !== id);
+      const narrow = () => onSelect(new Set(isAdding ? others : [id]));
+      if (onDrop && event.button === 0) dragItems(event, selection, narrow);
+      else narrow();
     }
   };
 
@@ -239,6 +256,7 @@ export const IconView = ({
       role="group"
       aria-label={label}
       tabIndex={-1}
+      data-drop-target={dropTarget}
       className={clsx(styles.view, styles[mode])}
       style={
         showDetails
@@ -298,23 +316,31 @@ export const IconView = ({
         ),
       )}
       {drag &&
-        items.map((item) => {
-          const from = drag.from.get(item.id);
-          return (
-            from && (
-              <div
-                key={item.id}
-                className={clsx(styles.item, styles.dragged)}
-                style={{ left: from.x + drag.by.x, top: from.y + drag.by.y }}
-              >
-                <Picture item={item} size={size} isSelected={false} />
-                <span className={styles.name}>
-                  <bdi>{item.name}</bdi>
-                </span>
-              </div>
-            )
-          );
-        })}
+        createPortal(
+          <div className={clsx(styles.view, styles[mode], styles.dragged)}>
+            {items.map((item) => {
+              const from = drag.from.get(item.id);
+              return (
+                from && (
+                  <div
+                    key={item.id}
+                    className={styles.item}
+                    style={styleAt({
+                      x: from.x + drag.by.x,
+                      y: from.y + drag.by.y,
+                    })}
+                  >
+                    <Picture item={item} size={size} isSelected={false} />
+                    <span className={styles.name}>
+                      <bdi>{item.name}</bdi>
+                    </span>
+                  </div>
+                )
+              );
+            })}
+          </div>,
+          document.body,
+        )}
       {marquee && (
         <div
           className={styles.marquee}

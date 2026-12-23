@@ -5,6 +5,7 @@ import {
   gridOf,
   lineUp,
   placeIcons,
+  placeNew,
   sortByPosition,
 } from "./icon-layout";
 
@@ -61,6 +62,17 @@ describe("without Auto Arrange", () => {
     const placed = placeIcons(["a", "b", "c"], positions, area);
     expect(placed.get("b")).toEqual({ x: 10, y: 100 });
     expect(placed.get("c")).toEqual({ x: 75, y: 0 });
+  });
+
+  it("puts files from elsewhere where they were let go, never stacked", () => {
+    const grid = gridOf(["a", "b"], area);
+    const added = new Map([
+      ["free", { x: 160, y: 20 }],
+      ["taken", { x: 5, y: 10 }],
+    ]);
+    const placed = placeNew(grid, added, area);
+    expect(placed.get("free")).toEqual({ x: 160, y: 20 });
+    expect(placed.get("taken")).toEqual({ x: 75, y: 0 });
   });
 
   it("keeps every icon in sight on a small or full desktop", () => {

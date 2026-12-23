@@ -119,6 +119,22 @@ export const dropFreely = (
   return next;
 };
 
+/** For icons from elsewhere: where they were let go, but never stacked. */
+export const placeNew = (
+  positions: Positions,
+  added: Positions,
+  area: Size,
+): Positions => {
+  const next = new Map(positions);
+  for (const [id, wanted] of added) {
+    const at = keepInside(wanted, area);
+    const others = [...next.values()];
+    const isTaken = others.some((other) => isSamePlace(other, at));
+    next.set(id, isTaken ? freeCell(others, area, at) : at);
+  }
+  return next;
+};
+
 /** With Auto Arrange: between the icons where they were dropped. */
 export const dropInOrder = (
   order: readonly string[],
