@@ -147,7 +147,7 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - `defineScreenSaver` and `src/system/screen-saver` run one over everything until the mouse or a key moves. It has no window, so opening one returns `null`.
 - 3D Pipes is the original page of 98.js.org (MIT), imported by `tools/pipes/import.ts`, which also fixes a memory leak.
 - 3D Flower Box is our own WebGL: `motion.ts` for the shape, `drawing.ts` for the picture.
-- Not built: starting by itself after some minutes.
+- One can start by itself: see Display Properties.
 
 ## MS-DOS Prompt
 
@@ -208,10 +208,12 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 
 ## Display Properties
 
-- Only the Background page: a list, the little monitor, Browse, Upload, and Center, Tile or Stretch. Opened from the desktop's menu and from Start > Settings > Active Desktop.
+- Two pages, Background and Screen Saver. Opened from the desktop's menu and from Start > Settings > Active Desktop.
 - The list holds Windows' own pictures (`wallpapers.ts`), every picture in My Pictures, and what Browse found elsewhere.
 - "Upload..." is ours: Windows 98 had no other computer to take pictures from. It puts the file in My Pictures, so nothing leaves the browser. At most 25 MB, and it must be a picture the browser can read.
 - The wallpaper is a copy inside the settings, at most 2560 pixels on its longest side, so deleting the file doesn't remove it. `wallpaperFile` only says which line of the list to select.
 - `Wallpaper` in `ui` draws both the desktop and the preview, which is a desktop of the real width made smaller.
 - `blue.webp` is a small copy of the unused `blue.jpg` (17 MB).
-- Not built: Pattern, and the pages Screen Saver, Appearance, Effects, Web and Settings.
+- Screen Saver lists every program made with `defineScreenSaver` and runs the chosen one inside the little monitor. The choice and the wait (1 to 99 minutes, 14 at first) are in the registry under `screen-saver`. Nothing is chosen at first, as in Windows.
+- `use-idle-start.ts` starts it. The mouse, wheel and keyboard count, also inside programs with a page of their own (Paint, Pinball). Websites can't be observed, so it doesn't start while the mouse is over one or it has the keyboard. Nor in a hidden browser tab.
+- Not built: Pattern, the settings and the password of a screen saver, energy saving, and the pages Appearance, Effects, Web and Settings.

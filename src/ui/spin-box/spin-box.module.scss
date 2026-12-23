@@ -1,0 +1,58 @@
+@use "../styles/bevel";
+
+.root {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+
+  input[type] {
+    padding-right: 18px;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+      display: none;
+    }
+
+    &:disabled {
+      color: var(--shadow);
+    }
+  }
+}
+
+.arrows {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  display: flex;
+  flex-direction: column;
+  width: 16px;
+
+  button {
+    @include bevel.raised;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    background: var(--face);
+
+    &:active:enabled {
+      @include bevel.pressed;
+    }
+
+    &::before {
+      content: "";
+      border: 3px solid transparent;
+      border-top-width: 0;
+      border-bottom-color: black;
+    }
+
+    &:last-child::before {
+      border-top: 3px solid black;
+      border-bottom-width: 0;
+    }
+
+    &:disabled::before {
+      opacity: 0.5;
+    }
+  }
+}

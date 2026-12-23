@@ -33,6 +33,12 @@ export const installApps = (apps: readonly InstalledApp[]): void => {
   }
 };
 
+/** Every installed screen saver, by name. */
+export const listScreenSavers = (): readonly InstalledApp[] =>
+  [...appsById.values()]
+    .filter(({ renderScreenSaver }) => renderScreenSaver)
+    .sort((a, b) => a.name.localeCompare(b.name));
+
 /** Lets one app start another without knowing its code. */
 export const openApp = (id: string): WindowId | null =>
   appsById.get(id)?.open() ?? null;

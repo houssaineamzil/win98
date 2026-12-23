@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { apps } from "@/apps";
 import { installApps } from "@/system/apps";
+import { loadScreenSaver } from "@/system/screen-saver";
 import { warnAboutUnsavedWork } from "@/system/session";
 import { loadSettings } from "@/system/settings";
 import { loadTaskbar } from "@/system/taskbar";
@@ -19,6 +20,7 @@ export const Shell = () => {
   useEffect(() => {
     void loadSettings();
     void loadTaskbar();
+    void loadScreenSaver();
     return warnAboutUnsavedWork();
   }, []);
 

@@ -1,4 +1,4 @@
-import { type ComponentType, use } from "react";
+import { type ComponentType, type ReactNode, use } from "react";
 import type { Size } from "@/shared/geometry";
 import type { IconName } from "@/shared/icon-name";
 import { retryable } from "@/shared/retryable";
@@ -51,6 +51,8 @@ export interface InstalledApp {
   readonly icon: IconName;
   readonly commands: readonly string[];
   readonly documentTypes: readonly DocumentType[];
+  /** What it shows on any screen, when it is a screen saver. */
+  readonly renderScreenSaver: (() => ReactNode) | null;
   /** `null` when it runs without a window, like a screen saver. */
   open(): WindowId | null;
   openDocument(path: FilePath): WindowId | null;
@@ -123,6 +125,7 @@ export const defineApp = <Args,>(
     icon,
     commands: definition.commands ?? [],
     documentTypes: documents?.types ?? [],
+    renderScreenSaver: null,
     launch,
     open: () => launch(defaultArgs),
     openDocument: (path) =>

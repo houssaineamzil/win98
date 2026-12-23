@@ -1,5 +1,3 @@
-@use "../../ui/styles/bevel";
-
 .root {
   flex: 1;
   display: flex;
@@ -8,73 +6,6 @@
   min-height: 0;
   padding: 7px;
   font-size: 11px;
-}
-
-.wallpaper {
-  display: grid;
-  grid-template-columns: 1fr 88px;
-  gap: 6px 14px;
-  margin-top: 8px;
-
-  p {
-    grid-column: 1 / -1;
-  }
-}
-
-.list {
-  @include bevel.sunken;
-  height: 112px;
-  padding: 2px;
-  overflow: hidden auto;
-  color: black;
-  background: white;
-
-  label {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    height: 17px;
-    padding-left: 2px;
-  }
-
-  // The line itself shows what is chosen.
-  input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  bdi {
-    padding: 0 2px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  input:checked ~ bdi {
-    color: white;
-    background: var(--selection);
-  }
-
-  input:focus-visible ~ bdi {
-    outline: 1px dotted #ffff7f;
-    outline-offset: -1px;
-  }
-}
-
-.column {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-
-  button {
-    justify-content: center;
-    height: 23px;
-  }
-
-  label {
-    margin: 12px 0 -4px;
-  }
 }
 
 .buttons {

@@ -21,19 +21,13 @@
   width: 152px;
   height: 112px;
   overflow: hidden;
-  background: var(--desktop);
+  background: black;
+  // Pages inside it would keep the mouse to themselves.
+  pointer-events: none;
   outline: 1px solid black;
   box-shadow:
     -2px -2px var(--shadow),
     2px 2px var(--highlight);
-}
-
-.desktop {
-  position: absolute;
-  top: 0;
-  left: 0;
-  aspect-ratio: 152 / 112;
-  transform-origin: 0 0;
 }
 
 .light {

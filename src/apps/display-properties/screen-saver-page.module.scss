@@ -1,0 +1,55 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+
+  button {
+    justify-content: center;
+    height: 23px;
+  }
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+
+  > button {
+    flex: none;
+    width: 72px;
+  }
+
+  p {
+    flex: 1;
+    line-height: 14px;
+  }
+}
+
+.savers {
+  flex: 1;
+  min-width: 0;
+}
+
+.password,
+.wait {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.password {
+  // Leaves room for the wait beside it.
+  + button {
+    width: 58px;
+    padding-inline: 0;
+  }
+
+  color: var(--shadow);
+  text-shadow: 1px 1px var(--highlight);
+}
+
+.wait {
+  margin-left: auto;
+}

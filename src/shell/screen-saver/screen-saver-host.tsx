@@ -2,6 +2,7 @@ import { Suspense, useEffect, useEffectEvent, useRef } from "react";
 import { screenSaver, useScreenSaver } from "@/system/screen-saver";
 import { AppErrorBoundary } from "../desktop/app-error-boundary";
 import styles from "./screen-saver.module.scss";
+import { useIdleStart } from "./use-idle-start";
 
 /** A table that shakes a little is not a person. */
 const SMALLEST_MOVE = 15;
@@ -55,8 +56,9 @@ const ScreenSaver = () => {
   );
 };
 
-/** Shows the running screen saver over everything else. */
+/** Shows the running screen saver over everything else, and starts it. */
 export const ScreenSaverHost = () => {
   const isRunning = useScreenSaver((state) => state.content !== null);
+  useIdleStart();
   return isRunning && <ScreenSaver />;
 };

@@ -16,6 +16,7 @@ export { Radio } from "./radio/radio";
 export { Range } from "./range/range";
 export { Select } from "./select/select";
 export { playSound } from "./sound/play-sound";
+export { SpinBox } from "./spin-box/spin-box";
 export { Tabs } from "./tabs/tabs";
 export { TextArea } from "./text-input/text-area";
 export { TextInput } from "./text-input/text-input";

@@ -11,6 +11,7 @@ export {
   folderIcon,
   iconFor,
   installApps,
+  listScreenSavers,
   openApp,
   openPath,
   runCommand,

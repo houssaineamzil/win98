@@ -20,10 +20,13 @@ export const defineScreenSaver = ({
   commands = [],
   load,
 }: ScreenSaverDefinition): InstalledApp => {
-  const open = () => {
+  const renderScreenSaver = () => {
     // A new one each time, so a failed download is tried again.
     const Content = lazy(load);
-    screenSaver.start(<Content />);
+    return <Content />;
+  };
+  const open = () => {
+    screenSaver.start(renderScreenSaver());
     return null;
   };
   return {
@@ -32,6 +35,7 @@ export const defineScreenSaver = ({
     icon,
     commands,
     documentTypes: [],
+    renderScreenSaver,
     open,
     openDocument: open,
   };
