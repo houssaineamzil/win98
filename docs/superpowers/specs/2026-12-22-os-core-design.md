@@ -188,6 +188,11 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - A dialog may belong to no window (`ownerId: null`): the taskbar's own error messages.
 - Not built: the "Start Menu Programs" page's buttons (Add, Remove, Advanced, Clear).
 
+## Websites younger than Windows 98
+
+- `firstCopies` in `find-page.ts` pins a few to their first archived copy (Facebook: 12 February 2004), from the Start menu and when typed.
+- Start menu websites open in Internet Explorer. Only Letterboxd opens a browser tab: it refuses to be embedded.
+
 ## File types
 
 - Each program lists its `documents.types` (extensions and an icon). Pairs follow 98.js.org: text and code in Notepad, pictures in Paint, `wav` in Sound Recorder, music and skins in Winamp, `html`/`htm` in Internet Explorer.

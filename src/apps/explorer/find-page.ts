@@ -26,7 +26,40 @@ export const readPage = async (
   html: (await files.readText(path)) + NO_BROWSER_MENU,
 });
 
-const ARCHIVE = "https://web.archive.org/web/1998/";
+const ARCHIVE = "https://web.archive.org/web/";
+
+const THE_FACEBOOK = {
+  address: "http://www.thefacebook.com/",
+  savedAt: "20040212031928",
+};
+
+/** Websites younger than Windows 98, as they were at first. */
+const firstCopies = new Map([
+  ["facebook.com/", THE_FACEBOOK],
+  ["thefacebook.com/", THE_FACEBOOK],
+  ["github.com/", { address: "http://github.com/", savedAt: "20080514210148" }],
+  [
+    "myspace.com/my_address",
+    {
+      address: "http://www.myspace.com/my_address",
+      savedAt: "20080320075546",
+    },
+  ],
+]);
+
+const firstCopy = (address: string): Page | null => {
+  if (!URL.canParse(address)) return null;
+  const { hostname, pathname, search } = new URL(address);
+  const copy = firstCopies.get(
+    hostname.replace(/^www\./, "") + pathname + search,
+  );
+  return copy
+    ? {
+        address: copy.address,
+        source: `${ARCHIVE}${copy.savedAt}/${copy.address}`,
+      }
+    : null;
+};
 const LOOKUP_TIMEOUT_MS = 6000;
 
 /** Whether each address was saved in 1998. */
@@ -61,16 +94,18 @@ const livePage = (address: string): Page => {
   return { address: live, source: live };
 };
 
-/** The website as it was in 1998 if a copy exists, otherwise the live one. */
+/** The website as it was in 1998 or at first, otherwise the live one. */
 export const findPage = async (
   address: string,
   signal: AbortSignal,
 ): Promise<Page> => {
   if (address.startsWith(SEARCH) || address === SEARCH_PAGE)
     return livePage(address);
+  const first = firstCopy(address);
+  if (first) return first;
   try {
     return (await hasCopy(address, signal))
-      ? { address, source: ARCHIVE + address }
+      ? { address, source: `${ARCHIVE}1998/${address}` }
       : livePage(address);
   } catch {
     // The archive is slow, down or offline.

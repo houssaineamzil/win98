@@ -46,6 +46,15 @@ const program = (
   run?: () => void,
 ): StartMenuItem => ({ kind: "command", title, icon, ...(run && { run }) });
 
+/** A website inside the desktop. */
+const page = (
+  title: string,
+  address: string,
+  icon: IconName = "html-0",
+): StartMenuItem =>
+  program(title, icon, () => void internetExplorer.launch({ address }));
+
+/** For websites that refuse to be shown in Internet Explorer. */
 const link = (
   title: string,
   url: string,
@@ -93,19 +102,11 @@ export const startMenuItems: readonly StartMenuItem[] = [
     "Favorites",
     [
       folder("Channels"),
-      folder("Links", [
-        link(
-          "MySpace",
-          "https://web.archive.org/web/20080320075546/www.myspace.com/my_address",
-        ),
-      ]),
+      folder("Links", [page("MySpace", "http://www.myspace.com/my_address")]),
       folder("Media", [
         link("My Big List of Films", "https://letterboxd.com/"),
       ]),
-      link(
-        "My Github",
-        "https://web.archive.org/web/1998/https://www.github.com/",
-      ),
+      page("My Github", "http://github.com/"),
     ],
     "directory_favorites-1",
   ),
@@ -146,8 +147,12 @@ export const startMenuItems: readonly StartMenuItem[] = [
     [
       program("Files or Folders...", "search_file-2"),
       program("Computer...", "computer-1"),
-      link("On the Internet...", "https://google.com", "internet_options-2"),
-      link("People...", "https://facebook.com", "users-1"),
+      page(
+        "On the Internet...",
+        "http://www.google.com/",
+        "internet_options-2",
+      ),
+      page("People...", "http://www.thefacebook.com/", "users-1"),
     ],
     "search_file-2",
   ),

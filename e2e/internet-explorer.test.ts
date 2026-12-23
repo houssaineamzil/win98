@@ -231,3 +231,22 @@ test("working offline asks before opening a website", async ({ desktop }) => {
   await dialog.getByRole("button", { name: "Connect" }).click();
   await expect(desktop.window("http://old.com")).toBeVisible();
 });
+
+test("Facebook opens inside the desktop, as it was at first", async ({
+  desktop,
+  page,
+}) => {
+  await desktop.start("Find", "People...");
+  const browser = desktop.window(/thefacebook/);
+  const view = browser.frameLocator("iframe").locator("h1");
+  const first =
+    "https://web.archive.org/web/20040212031928/http://www.thefacebook.com/";
+  await expect(view).toHaveText(first);
+  const address = browser.getByRole("textbox", { name: "Address" });
+  await expect(address).toHaveValue("http://www.thefacebook.com/");
+  await address.fill("facebook.com");
+  await address.press("Enter");
+  await expect(view).toHaveText(first);
+  await expect(address).toHaveValue("http://www.thefacebook.com/");
+  expect(page.context().pages()).toHaveLength(1);
+});
