@@ -66,8 +66,31 @@ Inside an app:
 | Show your own dialog   | `showDialog(windowId, { title, size, render, ... })`    |
 | Save options or scores | `registry.read(key)`, `registry.write(key, values)`     |
 
+| Take keys, as a program without a text field | `useWindowKeys(contentRef, onKeyDown)` |
+
+Optional in `defineApp`:
+
+- `commands: ["pbrush"]` lets MS-DOS Prompt start it.
+- `isSingle: true` brings the running one to the front instead of opening another.
+- `window: { isFrameless: true }` draws no window around it. Winamp has its own.
+
+A screen saver is `defineScreenSaver({ id, name, icon, load })`. It fills the screen until the mouse or a key moves. 3D Flower Box (`src/apps/flower-box`) shows how.
+
 Notepad (`src/apps/notepad`) uses all of these and is a good example to copy.
 
 ## Paint
 
 Paint is [JS Paint](https://github.com/1j01/jspaint) by Isaiah Odhner (MIT). `public/programs/paint` is a trimmed copy made by `tools/jspaint/import.ts`: change that script, or the files in `tools/jspaint/page`, and never the copy. `src/apps/paint` connects it to the system.
+
+## Programs made by others
+
+Copies in `public/programs` come from the scripts in `tools`: change those, never the copies.
+
+| Program       | From                                                                                                  | Licence      |
+| ------------- | ----------------------------------------------------------------------------------------------------- | ------------ |
+| 3D Pipes      | [Pipes](https://github.com/1j01/pipes) by Isaiah Odhner                                               | MIT          |
+| MS-DOS Prompt | Only the font: [IBM VGA 8x16](https://int10h.org/oldschool-pc-fonts/) by VileR                        | CC BY-SA 4.0 |
+| Winamp        | [Webamp](https://github.com/captbaritone/webamp) by Jordan Eldredge                                   | MIT          |
+| Pinball       | [SpaceCadetPinball](https://github.com/alula/SpaceCadetPinball) by Andrey Muzychenko, ported by Alula | MIT          |
+
+Pinball's table, pictures and sounds (`SpaceCadetPinball.data`, `splash.png`) are the original ones and belong to Microsoft. Winamp's skin and `llama.mp3` belong to Winamp's owners.

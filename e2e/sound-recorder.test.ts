@@ -122,7 +122,8 @@ test("closing while recording keeps what was recorded", async ({
   await control(page, "Record").click();
   await expect(control(page, "Stop")).toBeEnabled();
   // The wave shows what the microphone hears.
-  await expect.poll(() => hasWave(page)).toBe(true);
+  // Beeps once a second, so looking once a second could miss them all.
+  await expect.poll(() => hasWave(page), { intervals: [130] }).toBe(true);
   await desktop
     .window(/Sound Recorder/)
     .getByRole("button", { name: "Close", exact: true })
