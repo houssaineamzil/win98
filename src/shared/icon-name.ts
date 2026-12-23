@@ -543,6 +543,7 @@ export type IconName =
   | "sndvol32_input-0"
   | "sndvol32_main-1"
   | "sndvol32_output-1"
+  | "sound_file-1"
   | "soundgrn-0"
   | "soundgrn-1"
   | "soundpu2-0"
@@ -667,6 +668,7 @@ export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
   "hard_disk_drive-1",
   "help_book_cool-1",
   "html-4",
+  "loudspeaker_rays-1",
   "msg_error-2",
   "msg_information-2",
   "msg_question-2",
@@ -682,4 +684,5 @@ export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
   "search_file-2",
   "settings_gear-1",
   "shut_down_normal-1",
+  "sound_file-1",
 ]);

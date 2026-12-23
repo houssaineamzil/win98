@@ -61,6 +61,7 @@ Inside an app:
 | Set the title or menus | `useWindowTitle(title)`, `useWindowMenus(menus)`        |
 | Ask before closing     | `useCloseGuard(hasUnsavedChanges, guard)`               |
 | Read and write files   | `files.readText(path)`, `files.writeBytes(path, bytes)` |
+| Report file problems   | `reportFileErrors(windowId, title, work)`               |
 | Show dialogs           | `showMessage`, `chooseFileToOpen`, `chooseFileToSave`   |
 | Show your own dialog   | `showDialog(windowId, { title, size, render, ... })`    |
 | Save options or scores | `registry.read(key)`, `registry.write(key, values)`     |

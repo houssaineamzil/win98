@@ -5,6 +5,7 @@ import {
   notepad,
   paint,
   solitaire,
+  soundRecorder,
 } from "@/apps";
 import { openExternalLink } from "@/shared/external-link";
 import type { IconName } from "@/shared/icon-name";
@@ -56,7 +57,9 @@ export const startMenuItems: readonly StartMenuItem[] = [
     "Programs",
     [
       folder("Accessories", [
-        folder("Entertainment"),
+        folder("Entertainment", [
+          program("Sound Recorder", soundRecorder.icon, soundRecorder.open),
+        ]),
         folder("Internet Tools"),
         folder("System Tools"),
         program("Calculator", "calculator-1"),

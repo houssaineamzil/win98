@@ -121,3 +121,15 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Cards are turned over by clicking, and Undo goes back one move, but not past a card that was turned over.
 - `registryReader` checks saved options, for every program. `GroupBox` is new in `ui`. The radio button and checkbox pictures were missing and are drawn by us.
 - Not built: Help Topics, playing with the keyboard, and the small animations on some card backs.
+
+## Sound Recorder
+
+- Our own code: the one in 98.js.org has no licence, and can't save into the file system. The speaker and sound file icons are the original Windows ones.
+- `sound.ts` edits sounds as pure functions, `wav.ts` reads and writes WAV files, `audio.ts` is the only place that touches the browser's speakers and microphone, and `recorder.ts` ties them together for one window.
+- Records 22,050 Hz mono and stops after 60 seconds, like Windows 98. The browser compresses while recording; it is saved as 16-bit PCM.
+- Recording replaces what is at the slider and keeps the rest. Sounds can be 10 minutes long at most, to protect memory.
+- Opens WAV files, and through "All Files" anything else the browser can play. Always saves WAV.
+- The microphone is only asked for on Record, and let go on Stop or when the window closes. Nothing leaves the computer.
+- In the system: `reportFileErrors` (shared by Notepad, Paint and this), and shortcuts of the active window also work when nothing has the keyboard focus, for example after a focused button was disabled.
+- `Range` in `ui` is redrawn after 98.js.org; its picture was missing.
+- Not built: Help Topics, Audio Properties, converting to other formats.

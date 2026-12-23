@@ -3,12 +3,11 @@ import {
   chooseFileToOpen,
   chooseFileToSave,
   type FileType,
-  showError,
+  reportFileErrors,
   showMessage,
 } from "@/system/dialogs";
 import {
   DOCUMENTS,
-  FileError,
   type FilePath,
   files,
   nameOf,
@@ -48,21 +47,9 @@ export const documentName = ({ path }: DocumentState): string =>
 export const createTextDocument = (ownerId: WindowId) => {
   const store = createStore<DocumentState>()(() => emptyDocument);
 
-  /** Shows file problems to the person instead of losing them. */
-  const reportingErrors = async (work: () => Promise<void>) => {
-    try {
-      await work();
-      return true;
-    } catch (error) {
-      if (!(error instanceof FileError)) throw error;
-      await showError(ownerId, APP_NAME, error.message);
-      return false;
-    }
-  };
-
   const load = async (path: FilePath): Promise<void> => {
     store.setState({ isLoading: true });
-    await reportingErrors(async () => {
+    await reportFileErrors(ownerId, APP_NAME, async () => {
       const content = await files.readText(path);
       // Text boxes only use \n, so anything else would look like a change.
       const text = content.replace(/\r\n?/g, "\n");
@@ -71,12 +58,14 @@ export const createTextDocument = (ownerId: WindowId) => {
     store.setState({ isLoading: false });
   };
 
-  const saveTo = (path: FilePath): Promise<boolean> =>
-    reportingErrors(async () => {
-      const { text } = store.getState();
-      const saved = await files.writeText(path, text);
-      store.setState({ path: saved.path, savedText: text });
-    });
+  const saveTo = async (path: FilePath): Promise<boolean> => {
+    const { text } = store.getState();
+    const saved = await reportFileErrors(ownerId, APP_NAME, () =>
+      files.writeText(path, text),
+    );
+    if (saved) store.setState({ path: saved.path, savedText: text });
+    return saved !== null;
+  };
 
   const currentFolder = () => {
     const { path } = store.getState();

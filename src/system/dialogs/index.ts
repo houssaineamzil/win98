@@ -1,3 +1,4 @@
+export { reportFileErrors } from "./report-file-errors";
 export {
   type AppDialogRequest,
   type ChosenFile,

@@ -5,12 +5,11 @@ import {
   type DialogButton,
   type FileType,
   type MessageIcon,
-  showError,
+  reportFileErrors,
   showMessage,
 } from "@/system/dialogs";
 import {
   extensionOf,
-  FileError,
   type FilePath,
   files,
   nameOf,
@@ -87,13 +86,9 @@ export const createPaintHost = (
   const orReport = async <Result>(
     work: () => Promise<Result>,
   ): Promise<Result | null> => {
-    try {
-      return await work();
-    } catch (error) {
-      if (!(error instanceof FileError)) throw error;
-      await thenFocus(showError(ownerId, APP_NAME, error.message));
-      return null;
-    }
+    const result = await reportFileErrors(ownerId, APP_NAME, work);
+    if (result === null) focusPage();
+    return result;
   };
 
   const readFile = (path: FilePath) =>
