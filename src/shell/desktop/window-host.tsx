@@ -74,21 +74,22 @@ const useContentFocus = (isActive: boolean) => {
 const useFitContent = (
   window: WindowRecord | undefined,
   contentRef: RefObject<HTMLElement | null>,
+  /** False until a restored window is really back: hidden, it measures zero. */
+  isOnScreen: boolean,
 ) => {
-  const isMinimized = window?.isMinimized ?? false;
   const hasMenus = (window?.menus.length ?? 0) > 0;
   const contentSize = window?.contentSize;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the content or the space around it changes, not when the window moves.
   useLayoutEffect(() => {
     const content = contentRef.current;
-    if (!window || !contentSize || !content || isMinimized) return;
+    if (!window || !contentSize || !content || !isOnScreen) return;
     const { frame } = window;
     windows.resize(window.id, {
       width: frame.width - content.clientWidth + contentSize.width,
       height: frame.height - content.clientHeight + contentSize.height,
     });
-  }, [contentSize, hasMenus, isMinimized]);
+  }, [contentSize, hasMenus, isOnScreen]);
 };
 
 /** Connects one open window to its frame, menus and app. */
@@ -102,7 +103,7 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
     isActive && !isBlocked && !isMinimized,
   );
 
-  useFitContent(window, contentRef);
+  useFitContent(window, contentRef, !isMinimized);
 
   if (!window) return null;
   const { title, icon, features, menus } = window;

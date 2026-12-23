@@ -54,6 +54,19 @@ test("a bigger board stays on the screen", async ({ desktop, page }) => {
     .toBeLessThanOrEqual(1280);
 });
 
+test("keeps its size after being minimized", async ({ desktop, page }) => {
+  await desktop.open("Minesweeper");
+  const before = await desktop.box("Minesweeper");
+  const task = desktop.taskbar.getByRole("button", { name: "Minesweeper" });
+  for (let round = 0; round < 2; round += 1) {
+    await task.click();
+    await expect(board(page)).toBeHidden();
+    await task.click();
+    await expect(board(page)).toBeVisible();
+    expect(await desktop.box("Minesweeper")).toEqual(before);
+  }
+});
+
 test("winning saves the best time", async ({ desktop, page }) => {
   await openBeginner(desktop);
   await tile(page, LAST).click();
