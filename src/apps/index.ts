@@ -12,6 +12,7 @@ import { pacman } from "./pacman";
 import { paint } from "./paint";
 import { pinball } from "./pinball";
 import { pipes } from "./pipes";
+import { skiFree } from "./skifree";
 import { snake } from "./snake";
 import { solitaire } from "./solitaire";
 import { soundRecorder } from "./sound-recorder";
@@ -33,6 +34,7 @@ export {
   paint,
   pinball,
   pipes,
+  skiFree,
   snake,
   solitaire,
   soundRecorder,
@@ -56,6 +58,7 @@ export const apps: readonly InstalledApp[] = [
   pinball,
   pacman,
   snake,
+  skiFree,
   internetExplorer,
   taskbarProperties,
   newToolbar,

@@ -10,6 +10,7 @@ import {
   paint,
   pinball,
   pipes,
+  skiFree,
   snake,
   solitaire,
   soundRecorder,
@@ -85,6 +86,7 @@ const desktopItems: readonly DesktopItem[] = [
   app(pinball, { isShortcut: true }),
   app(pacman, { isShortcut: true }),
   app(snake, { isShortcut: true }),
+  app(skiFree, { isShortcut: true }),
 ];
 
 export const desktopItemIds: ReadonlySet<string> = new Set(

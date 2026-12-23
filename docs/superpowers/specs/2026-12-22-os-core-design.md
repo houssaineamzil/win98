@@ -226,6 +226,14 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Pac-Man: the maze is the left half of the text in `maze.ts`, mirrored. Its tests check that there are no dead ends and that everything can be reached. Anyone in the maze is a `Mover` between two cells. The four ghosts hunt differently (`targetOf`), take breaks, and find home by the shortest way.
 - Not built: playing by touch.
 
+## SkiFree
+
+- Written and drawn from scratch, because the original pictures and code belong to others. `pictures.ts` has every picture as letters, one per dot.
+- `game.ts` is pure: `pass(game, seconds, random)` moves everything in steps of at most 1/60 second. `slope.ts` makes an endless slope in pieces from a seed, so going back shows the same trees.
+- A monster comes at 2000 meters. It is faster than normal skiing and slower than Ski Fast, and gives up when it is far behind.
+- The longest distance is kept in the registry. It is saved when a run stops, not with every meter.
+- Not built: the slalom and freestyle courses, dogs and lifts of the original, playing by touch.
+
 ## Files on the desktop
 
 - The desktop shows the folder `C:\Windows\Desktop` after its fixed icons, so every program, folder window and MS-DOS sees the same files. Database version 4 adds the folder to disks from before.

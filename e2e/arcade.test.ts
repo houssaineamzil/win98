@@ -113,3 +113,39 @@ test("both start from the MS-DOS Prompt", async ({ desktop, page }) => {
     await prompt.getByRole("button", { name: "Close" }).click();
   }
 });
+
+test("SkiFree goes down with the keys and the mouse, and keeps the best", async ({
+  desktop,
+  page,
+}) => {
+  await desktop.open("SkiFree");
+  const window = desktop.window("SkiFree");
+  const distance = async () => {
+    const text = await window.getByText(/^Dist: /).textContent();
+    return Number(/\d+/.exec(text ?? "")?.[0]);
+  };
+  await expect(message(page)).toContainText("click to start");
+  await page.waitForTimeout(200);
+  expect(await distance()).toBe(0);
+  await page.keyboard.press("ArrowDown");
+  await expect(message(page)).toHaveCount(0);
+  await expect.poll(distance).toBeGreaterThan(5);
+
+  await page.keyboard.press("p");
+  await expect(message(page)).toContainText("Paused");
+  const paused = await distance();
+  await page.waitForTimeout(200);
+  expect(await distance()).toBe(paused);
+
+  await page.keyboard.press("F2");
+  await expect(window.getByText("Dist: 0 m")).toBeVisible();
+  const box = await window.getByRole("img", { name: "SkiFree" }).boundingBox();
+  if (!box) throw new Error("The game isn't visible");
+  await page.mouse.click(box.x + box.width / 2 + 40, box.y + 400);
+  await expect.poll(distance).toBeGreaterThan(5);
+  await page.keyboard.press("p");
+  const best = await window.getByText(/^Best: /).textContent();
+  await page.reload();
+  await desktop.open("SkiFree");
+  await expect(window.getByText(best ?? "?")).toBeVisible();
+});

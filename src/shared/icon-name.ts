@@ -547,6 +547,7 @@ export type IconName =
   | "signature-0"
   | "signature_excl-0"
   | "signature_no-0"
+  | "skifree-1"
   | "snake-1"
   | "sndvol32_input-0"
   | "sndvol32_main-1"

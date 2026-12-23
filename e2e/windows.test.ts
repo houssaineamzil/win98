@@ -106,7 +106,7 @@ test("programs that don't exist yet are disabled", async ({
 }) => {
   await desktop.start("Programs", "Accessories");
   await expect(
-    page.getByRole("button", { name: "SkiFree", exact: true }),
+    page.getByRole("button", { name: "Outlook Express", exact: true }),
   ).toBeDisabled();
 });
 
