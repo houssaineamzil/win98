@@ -7,7 +7,14 @@ import {
   currentAddress,
   startHistory,
 } from "./history";
-import { parentAddress, SEARCH, toAddress } from "./web-address";
+import { parentLocation, titleOf } from "./location";
+import {
+  pagePath,
+  parentAddress,
+  SEARCH,
+  toAddress,
+  toPageAddress,
+} from "./web-address";
 
 describe("address bar", () => {
   it.each([
@@ -101,5 +108,18 @@ describe("history", () => {
     const refreshed = browse(start, { type: "refresh" });
     expect(refreshed.visit).not.toBe(start.visit);
     expect(refreshed.status).toBe("loading");
+  });
+});
+
+describe("pages on the disk", () => {
+  it("keeps any file name intact in its address", () => {
+    const path = "C:\\My Documents\\50% off #1 café?.html";
+    expect(pagePath(toPageAddress(path))).toBe(path);
+    expect(titleOf(toPageAddress(path))).toBe(path);
+    expect(parentLocation(toPageAddress(path))).toBe("C:\\My Documents");
+  });
+
+  it("doesn't take a website for a file", () => {
+    expect(pagePath("http://www.google.com/")).toBeNull();
   });
 });

@@ -187,3 +187,11 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Without "Always on top" the taskbar is in front only while it's used, and windows get the whole screen, as they do with "Auto hide".
 - A dialog may belong to no window (`ownerId: null`): the taskbar's own error messages.
 - Not built: the "Start Menu Programs" page's buttons (Add, Remove, Advanced, Clear).
+
+## File types
+
+- Each program lists its `documents.types` (extensions and an icon). Pairs follow 98.js.org: text and code in Notepad, pictures in Paint, `wav` in Sound Recorder, music and skins in Winamp, `html`/`htm` in Internet Explorer.
+- Differences: `svg` opens as text, because saving it from Paint would replace it with a bitmap. `ico` and other formats that no program here can read have none.
+- Everything opens files through `openFile(ownerId, path)`, which tells when no program exists.
+- A page on the disk has a `file:///C:/...` address inside the program and shows its path. It runs in a sandbox without `allow-same-origin`, so its scripts can't reach the desktop or the files. Pictures and links to other files next to the page don't work yet.
+- First-load budget raised from 176 to 180 KB (177 KB now).

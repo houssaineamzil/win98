@@ -57,7 +57,7 @@ const Winamp = ({ args }: AppProps<WinampArgs>) => {
       fileTypes: [
         {
           label: "Music (*.mp3;*.ogg;*.m4a;*.flac;*.wav)",
-          extensions: ["mp3", "ogg", "m4a", "flac", "wav"],
+          extensions: ["mp3", "ogg", "m4a", "aac", "flac", "wav"],
         },
         { label: "All Files (*.*)", extensions: [] },
       ],

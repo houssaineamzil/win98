@@ -11,6 +11,7 @@ import {
   startHistory,
 } from "./history";
 import { isFolder } from "./location";
+import { pagePath } from "./web-address";
 
 export type BarId = "menus" | "buttons" | "address";
 export type FolderView = Exclude<ViewMode, "desktop">;
@@ -61,6 +62,7 @@ export const useBrowser = (start: string): Browser => {
       if (
         loads &&
         !isFolder(currentAddress(next)) &&
+        !pagePath(currentAddress(next)) &&
         !(await ensureOnline(windowId))
       ) {
         return;

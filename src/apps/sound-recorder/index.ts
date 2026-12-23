@@ -17,8 +17,7 @@ export const soundRecorder = defineApp<SoundRecorderArgs>({
     minSize: { width: 278, height: 155 },
   },
   documents: {
-    extensions: ["wav"],
-    icon: "sound_file-1",
+    types: [{ extensions: ["wav"], icon: "sound_file-1" }],
     toArgs: (path) => ({ path }),
   },
   load: () => import("./sound-recorder"),

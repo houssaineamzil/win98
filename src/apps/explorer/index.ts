@@ -1,6 +1,6 @@
 import { type AppDefinition, defineApp } from "@/system/apps";
 import { ROOT } from "@/system/files";
-import { HOME_PAGE } from "./web-address";
+import { HOME_PAGE, pageExtensions, toPageAddress } from "./web-address";
 
 export interface ExplorerArgs {
   /** A folder such as `C:\\My Documents`, or the address of a website. */
@@ -26,8 +26,7 @@ export const explorer = defineApp<ExplorerArgs>({
   defaultArgs: { address: ROOT },
   documents: {
     // Folders have no extension: they are opened by name.
-    extensions: [],
-    icon: "directory_closed-1",
+    types: [],
     toArgs: (path) => ({ address: path }),
   },
 });
@@ -39,6 +38,10 @@ export const internetExplorer = defineApp<ExplorerArgs>({
   icon: "msie1-4",
   commands: ["iexplore"],
   defaultArgs: { address: HOME_PAGE },
+  documents: {
+    types: [{ extensions: pageExtensions, icon: "html-0" }],
+    toArgs: (path) => ({ address: toPageAddress(path) }),
+  },
 });
 
 /** For address bars outside of a window. */

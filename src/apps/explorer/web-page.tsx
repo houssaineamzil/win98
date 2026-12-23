@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
+import { reportFileErrors } from "@/system/dialogs";
 import { useWindowId } from "@/system/windows";
 import { Icon, type ToolbarItem, Viewport } from "@/ui";
 import { ensureOnline } from "./connection";
 import styles from "./explorer.module.scss";
 import { ExplorerFrame } from "./explorer-frame";
-import { findPage, type Page } from "./find-page";
+import { type DiskPage, findPage, type Page, readPage } from "./find-page";
 import { favorites } from "./menus";
 import { historyTools, visitedMenu } from "./tools";
 import type { Browser } from "./use-browser";
-import { HOME_PAGE, SEARCH_PAGE } from "./web-address";
+import { HOME_PAGE, pagePath, SEARCH_PAGE } from "./web-address";
+
+/**
+ * What a page from the disk may do. Never `allow-same-origin`: its scripts
+ * could then reach the desktop and every file on it.
+ */
+const DISK_SANDBOX = "allow-scripts allow-popups allow-forms";
 
 const createTools = (browser: Browser): readonly ToolbarItem[] => [
   ...historyTools(browser),
@@ -48,32 +55,41 @@ export const WebPage = ({ browser }: { readonly browser: Browser }) => {
   const windowId = useWindowId();
   const { address, history } = browser;
   const { visit: visitId, status } = history;
-  const [found, setFound] = useState<(Page & { visitId: number }) | null>(null);
+  const [found, setFound] = useState<
+    ((Page | DiskPage) & { readonly visitId: number }) | null
+  >(null);
   const page = found?.visitId === visitId ? found : null;
+  const path = pagePath(address);
+  const source = page && "source" in page ? page.source : address;
 
   useEffect(() => {
     const lookup = new AbortController();
     const open = async () => {
       // The first page of a window opens without going through `navigate`.
       await Promise.resolve();
-      if (lookup.signal.aborted || !(await ensureOnline(windowId))) return;
-      const next = await findPage(address, lookup.signal);
-      if (!lookup.signal.aborted) setFound({ ...next, visitId });
+      if (lookup.signal.aborted) return;
+      if (!path && !(await ensureOnline(windowId))) return;
+      const next = path
+        ? await reportFileErrors(windowId, "Internet Explorer", () =>
+            readPage(address, path),
+          )
+        : await findPage(address, lookup.signal);
+      if (next && !lookup.signal.aborted) setFound({ ...next, visitId });
     };
     void open();
     return () => lookup.abort();
-  }, [address, visitId, windowId]);
+  }, [address, path, visitId, windowId]);
 
   return (
     <ExplorerFrame
       browser={browser}
       shownAddress={page?.address ?? address}
-      source={page?.source ?? address}
+      {...(!path && { source })}
       tools={createTools(browser)}
       statusRight={
         <>
-          <Icon size={16} name="world-1" />
-          Internet
+          <Icon size={16} name={path ? "computer-1" : "world-1"} />
+          {path ? "My Computer" : "Internet"}
         </>
       }
     >
@@ -81,10 +97,14 @@ export const WebPage = ({ browser }: { readonly browser: Browser }) => {
         {page && status !== "stopped" && (
           <iframe
             key={visitId}
-            src={page.source}
+            {...("html" in page
+              ? { srcDoc: page.html, sandbox: DISK_SANDBOX }
+              : {
+                  src: page.source,
+                  sandbox: `allow-same-origin ${DISK_SANDBOX}`,
+                })}
             className={styles.iframe}
             title="Internet Explorer"
-            sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
           />
         )}
       </Viewport>

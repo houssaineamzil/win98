@@ -1,3 +1,5 @@
+import type { FilePath } from "@/system/files";
+
 export const HOME_PAGE = "http://www.google.com/";
 export const MSN = "http://www.msn.com/";
 /** Live: a saved page can't search, and Bing allows being embedded. */
@@ -26,3 +28,18 @@ export const toAddress = (input: string): string | null => {
     ? website
     : SEARCH + encodeURIComponent(text);
 };
+
+/** Web pages on the disk. */
+export const pageExtensions: readonly string[] = ["html", "htm"];
+
+const DISK = "file:///C:/";
+
+export const toPageAddress = (path: FilePath): string =>
+  DISK +
+  path.slice("C:\\".length).split("\\").map(encodeURIComponent).join("/");
+
+/** Where a page is on the disk, or `null` when it's on the Internet. */
+export const pagePath = (address: string): FilePath | null =>
+  address.startsWith(DISK)
+    ? `C:\\${address.slice(DISK.length).split("/").map(decodeURIComponent).join("\\")}`
+    : null;

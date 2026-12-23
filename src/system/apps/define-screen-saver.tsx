@@ -31,8 +31,7 @@ export const defineScreenSaver = ({
     name,
     icon,
     commands,
-    documentExtensions: [],
-    documentIcon: null,
+    documentTypes: [],
     open,
     openDocument: open,
   };

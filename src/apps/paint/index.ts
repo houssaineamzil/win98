@@ -1,11 +1,17 @@
-import { defineApp } from "@/system/apps";
+import { type DocumentType, defineApp } from "@/system/apps";
 import type { FilePath } from "@/system/files";
-import { pictureTypes } from "./picture-types";
 
 export interface PaintArgs {
   /** The picture to open. Starts empty without one. */
   readonly path?: FilePath;
 }
+
+const documentTypes: readonly DocumentType[] = [
+  { extensions: ["bmp", "dib"], icon: "paint_file-1" },
+  { extensions: ["gif", "png"], icon: "image_gif-1" },
+  { extensions: ["jfif", "jpe", "jpeg", "jpg"], icon: "image_jpeg-1" },
+  { extensions: ["tif", "tiff", "webp"], icon: "image_other-1" },
+];
 
 export const paint = defineApp<PaintArgs>({
   id: "paint",
@@ -18,8 +24,7 @@ export const paint = defineApp<PaintArgs>({
     minSize: { width: 275, height: 400 },
   },
   documents: {
-    extensions: [...pictureTypes.keys()],
-    icon: "paint_file-1",
+    types: documentTypes,
     toArgs: (path) => ({ path }),
   },
   load: () => import("./paint"),

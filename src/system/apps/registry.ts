@@ -15,15 +15,20 @@ import type { InstalledApp } from "./define-app";
 
 const appsById = new Map<string, InstalledApp>();
 const appsByCommand = new Map<string, InstalledApp>();
-const appsByExtension = new Map<string, InstalledApp>();
+const documentsByExtension = new Map<
+  string,
+  { readonly app: InstalledApp; readonly icon: IconName }
+>();
 
 /** Tells the system which app opens which kind of file. */
 export const installApps = (apps: readonly InstalledApp[]): void => {
   for (const app of apps) {
     appsById.set(app.id, app);
     for (const command of app.commands) appsByCommand.set(command, app);
-    for (const extension of app.documentExtensions) {
-      appsByExtension.set(extension, app);
+    for (const { extensions, icon } of app.documentTypes) {
+      for (const extension of extensions) {
+        documentsByExtension.set(extension, { app, icon });
+      }
     }
   }
 };
@@ -43,7 +48,8 @@ export const runCommand = (command: string, path: FilePath | null): boolean => {
 
 /** Opens a file with its app. Returns `null` when no app can open it. */
 export const openPath = (path: FilePath): WindowId | null =>
-  appsByExtension.get(extensionOf(nameOf(path)))?.openDocument(path) ?? null;
+  documentsByExtension.get(extensionOf(nameOf(path)))?.app.openDocument(path) ??
+  null;
 
 const folderIcons: readonly (readonly [FilePath, IconName])[] = [
   [ROOT, "hard_disk_drive-1"],
@@ -59,4 +65,4 @@ export const folderIcon = (path: FilePath): IconName =>
 export const iconFor = ({ kind, name, path }: FileEntry): IconName =>
   kind === "folder"
     ? folderIcon(path)
-    : (appsByExtension.get(extensionOf(name))?.documentIcon ?? "file_lines-1");
+    : (documentsByExtension.get(extensionOf(name))?.icon ?? "file_windows-1");

@@ -2,6 +2,7 @@ export {
   type App,
   type AppDefinition,
   type AppProps,
+  type DocumentType,
   defineApp,
   type InstalledApp,
 } from "./define-app";

@@ -16,6 +16,9 @@ import { useMarquee } from "./use-marquee";
 
 export type ViewMode = "desktop" | "large" | "small" | "list" | "details";
 
+/** Too wide for one line under an icon. "Neighborhood" still fits. */
+const LONG_WORD = /[^\s-]{14}/;
+
 export interface IconViewItem {
   readonly id: string;
   readonly name: string;
@@ -95,7 +98,12 @@ const Item = memo(
         )}
       >
         <Picture item={item} size={size} isSelected={isSelected} />
-        <span className={styles.name}>
+        <span
+          className={clsx(
+            styles.name,
+            LONG_WORD.test(item.name) && styles.breaksWords,
+          )}
+        >
           <bdi>{item.name}</bdi>
         </span>
       </button>

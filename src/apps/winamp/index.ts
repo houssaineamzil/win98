@@ -15,8 +15,12 @@ export const winamp = defineApp<WinampArgs>({
   isSingle: true,
   window: { size: { width: 275, height: 116 }, isFrameless: true },
   documents: {
-    extensions: ["mp3", "ogg", "m4a", "flac", "wsz"],
-    icon: "media_player_file-1",
+    types: [
+      {
+        extensions: ["mp3", "ogg", "m4a", "aac", "flac", "wsz"],
+        icon: "media_player_file-1",
+      },
+    ],
     toArgs: (path) => ({ path }),
   },
   load: () => import("./winamp"),

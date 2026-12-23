@@ -1,3 +1,4 @@
+import { type FilePath, files } from "@/system/files";
 import { HOME_PAGE, MSN, SEARCH, SEARCH_PAGE } from "./web-address";
 
 export interface Page {
@@ -6,6 +7,24 @@ export interface Page {
   /** Where the page is really loaded from. */
   readonly source: string;
 }
+
+/** A page that is a file on the disk. */
+export interface DiskPage {
+  readonly address: string;
+  readonly html: string;
+}
+
+/** Pages can't show the browser's own right-click menu here. */
+const NO_BROWSER_MENU =
+  '<script>addEventListener("contextmenu",(e)=>e.preventDefault())</script>';
+
+export const readPage = async (
+  address: string,
+  path: FilePath,
+): Promise<DiskPage> => ({
+  address,
+  html: (await files.readText(path)) + NO_BROWSER_MENU,
+});
 
 const ARCHIVE = "https://web.archive.org/web/1998/";
 const LOOKUP_TIMEOUT_MS = 6000;

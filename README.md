@@ -41,8 +41,7 @@ Lint enforces the last column. It also rejects `any`, `unknown` and `as` casts. 
      defaultArgs: {},
      window: { size: { width: 640, height: 480 } },
      documents: {
-       extensions: ["png"],
-       icon: "paint_file-1",
+       types: [{ extensions: ["png"], icon: "paint_file-1" }],
        toArgs: (path) => ({ path }),
      },
      load: () => import("./paint"),

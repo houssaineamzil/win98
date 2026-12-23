@@ -2,6 +2,7 @@ import type { IconName } from "@/shared/icon-name";
 import { folderIcon } from "@/system/apps";
 import {
   DOCUMENTS,
+  extensionOf,
   FileError,
   type FilePath,
   files,
@@ -14,7 +15,13 @@ import {
   ROOT,
   resolvePath,
 } from "@/system/files";
-import { parentAddress, toAddress } from "./web-address";
+import {
+  pageExtensions,
+  pagePath,
+  parentAddress,
+  toAddress,
+  toPageAddress,
+} from "./web-address";
 
 /** The folders people go to by name. */
 export const places: readonly FilePath[] = [
@@ -29,14 +36,16 @@ export const isFolder = (address: string): address is FilePath =>
   /^C:\\/.test(address);
 
 export const titleOf = (address: string): string =>
-  isFolder(address) ? folderTitle(address) : address;
+  isFolder(address) ? folderTitle(address) : (pagePath(address) ?? address);
 
 export const iconOf = (address: string): IconName =>
   isFolder(address) ? folderIcon(address) : "html-4";
 
 /** One level up. A website is, like everything, somewhere below the disk. */
-export const parentLocation = (address: string): string | null =>
-  isFolder(address) ? parentOf(address) : (parentAddress(address) ?? ROOT);
+export const parentLocation = (address: string): string | null => {
+  const path = isFolder(address) ? address : pagePath(address);
+  return path ? parentOf(path) : (parentAddress(address) ?? ROOT);
+};
 
 export type Destination =
   | { readonly kind: "location"; readonly address: string }
@@ -51,8 +60,9 @@ const problem = (message: string): Destination => ({
 const onDisk = async (path: FilePath): Promise<Destination | null> => {
   const entry = await files.find(path);
   if (!entry) return null;
-  return entry.kind === "folder"
-    ? { kind: "location", address: entry.path }
+  if (entry.kind === "folder") return { kind: "location", address: entry.path };
+  return pageExtensions.includes(extensionOf(entry.name))
+    ? { kind: "location", address: toPageAddress(entry.path) }
     : { kind: "file", path: entry.path };
 };
 

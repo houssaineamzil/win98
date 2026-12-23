@@ -18,6 +18,13 @@ interface AppModule<Args> {
   readonly default: ComponentType<AppProps<Args>>;
 }
 
+/** Files that a program opens, by the end of their name. */
+export interface DocumentType {
+  /** In lower case. An empty one is for names without any. */
+  readonly extensions: readonly string[];
+  readonly icon: IconName;
+}
+
 export interface AppDefinition<Args> {
   readonly id: string;
   readonly name: string;
@@ -32,8 +39,7 @@ export interface AppDefinition<Args> {
   /** Downloaded the first time the app is opened. */
   readonly load: () => Promise<AppModule<Args>>;
   readonly documents?: {
-    readonly extensions: readonly string[];
-    readonly icon: IconName;
+    readonly types: readonly DocumentType[];
     readonly toArgs: (path: FilePath) => Args;
   };
 }
@@ -44,8 +50,7 @@ export interface InstalledApp {
   readonly name: string;
   readonly icon: IconName;
   readonly commands: readonly string[];
-  readonly documentExtensions: readonly string[];
-  readonly documentIcon: IconName | null;
+  readonly documentTypes: readonly DocumentType[];
   /** `null` when it runs without a window, like a screen saver. */
   open(): WindowId | null;
   openDocument(path: FilePath): WindowId | null;
@@ -117,8 +122,7 @@ export const defineApp = <Args,>(
     name,
     icon,
     commands: definition.commands ?? [],
-    documentExtensions: documents?.extensions ?? [],
-    documentIcon: documents?.icon ?? null,
+    documentTypes: documents?.types ?? [],
     launch,
     open: () => launch(defaultArgs),
     openDocument: (path) =>

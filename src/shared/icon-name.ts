@@ -281,8 +281,11 @@ export type IconName =
   | "html2-4"
   | "html2_new-1"
   | "html2_new-5"
+  | "image_gif-1"
+  | "image_jpeg-1"
   | "image_old_gif-1"
   | "image_old_jpeg-1"
+  | "image_other-1"
   | "imaggif-0"
   | "imagjpeg-0"
   | "imagkoda-0"
@@ -668,11 +671,16 @@ export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
   "executable-1",
   "file_lines-1",
   "file_program_group-1",
+  "file_windows-1",
   "game_mine_1-1",
   "game_solitaire-1",
   "hard_disk_drive-1",
   "help_book_cool-1",
+  "html-0",
   "html-4",
+  "image_gif-1",
+  "image_jpeg-1",
+  "image_other-1",
   "loudspeaker_rays-1",
   "ms_dos-1",
   "msg_error-2",
