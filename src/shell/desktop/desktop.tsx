@@ -17,6 +17,7 @@ import {
   winamp,
 } from "@/apps";
 import { folderIcon, type InstalledApp } from "@/system/apps";
+import { contextMenu } from "@/system/context-menu";
 import {
   DOCUMENTS,
   type FilePath,
@@ -28,6 +29,10 @@ import {
 import { useSettings } from "@/system/settings";
 import { useWindows, type WindowId, windows } from "@/system/windows";
 import { IconView, type IconViewItem, type Selection } from "@/ui";
+import {
+  desktopEntries,
+  desktopIconEntries,
+} from "../context-menu/desktop-entries";
 import { DialogHost } from "../dialogs/dialog-host";
 import styles from "./desktop.module.scss";
 import { WindowHost } from "./window-host";
@@ -83,6 +88,15 @@ const DesktopIcons = () => {
       selection={selection}
       onSelect={setSelection}
       onOpen={(id) => items.find((item) => item.id === id)?.open()}
+      onMenu={(event, id) => {
+        const item = items.find((other) => other.id === id);
+        contextMenu.open(
+          event,
+          item
+            ? desktopIconEntries(() => item.open(), item.isShortcut ?? false)
+            : desktopEntries(() => setSelection(new Set())),
+        );
+      }}
     />
   );
 };

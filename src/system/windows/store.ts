@@ -84,6 +84,13 @@ export const windows = {
     useWindows.setState((state) =>
       state.stack.reduce(transitions.minimizeWindow, state),
     ),
+  cascade: (): void => useWindows.setState(transitions.cascadeWindows),
+  tileHorizontally: (): void =>
+    useWindows.setState((state) =>
+      transitions.tileWindows(state, "horizontal"),
+    ),
+  tileVertically: (): void =>
+    useWindows.setState((state) => transitions.tileWindows(state, "vertical")),
   toggleMaximized: (id: WindowId): void =>
     useWindows.setState((state) => transitions.toggleMaximized(state, id)),
   setFrame: (id: WindowId, frame: Rect): void =>

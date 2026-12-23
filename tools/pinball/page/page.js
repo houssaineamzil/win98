@@ -162,6 +162,9 @@
     still.hidden = true;
   };
 
+  // The right mouse button is the right flipper.
+  window.addEventListener("contextmenu", (event) => event.preventDefault());
+
   // The full screen would stretch the page inside its window.
   window.addEventListener(
     "keydown",

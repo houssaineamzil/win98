@@ -38,6 +38,8 @@ interface IconViewProps {
   readonly selection: Selection;
   readonly onSelect: (selection: Selection) => void;
   readonly onOpen: (id: string) => void;
+  /** A right-click, on an item or between them. The item is selected. */
+  readonly onMenu?: (event: MouseEvent, id: string | null) => void;
   /** Takes the keyboard whenever nothing else has it. */
   readonly wantsFocus?: boolean;
   readonly renamingId?: string | null;
@@ -123,6 +125,7 @@ export const IconView = ({
   selection,
   onSelect,
   onOpen,
+  onMenu,
   wantsFocus = false,
   renamingId = null,
   onRename,
@@ -215,6 +218,12 @@ export const IconView = ({
           : undefined
       }
       onMouseDown={press}
+      onContextMenu={(event) => {
+        if (event.target instanceof HTMLInputElement) return;
+        const id = itemIdAt(event.target);
+        if (!id) onSelect(new Set());
+        onMenu?.(event, id);
+      }}
       onDoubleClick={(event) => {
         const id = itemIdAt(event.target);
         if (id && id !== renamingId) onOpen(id);

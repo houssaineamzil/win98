@@ -66,12 +66,102 @@ export const folderViewEntries = ({
   ];
 };
 
+const arrangeEntries = ({
+  address,
+  view,
+  changeView,
+}: Browser): readonly MenuEntry[] => [
+  ...orders.map(([order, label, description]) =>
+    command(
+      label,
+      isFolder(address) ? () => changeView({ order }) : undefined,
+      { mark: view.order === order ? "bullet" : undefined, description },
+    ),
+  ),
+  separator,
+  command("&Auto Arrange", undefined, {
+    mark: "check",
+    description: "Arranges the icons automatically.",
+  }),
+];
+
+/** A right-click on a file or folder. */
+export const itemEntries = (
+  commands: FileCommands,
+  onOpen: () => void,
+  isInBin: boolean,
+): readonly MenuEntry[] =>
+  isInBin
+    ? [
+        command("R&estore"),
+        separator,
+        command("Cu&t", commands.cut),
+        separator,
+        command("&Delete", commands.remove),
+        separator,
+        command("P&roperties", commands.showProperties, { isDefault: true }),
+      ]
+    : [
+        command("&Open", onOpen, { isDefault: true }),
+        separator,
+        submenu("Se&nd To", [
+          command("3½ Floppy (A)"),
+          command("Desktop as Shortcut"),
+          command("Mail Recipient"),
+          command("My Documents"),
+        ]),
+        separator,
+        command("Cu&t", commands.cut),
+        command("&Copy", commands.copy),
+        separator,
+        command("Create &Shortcut"),
+        command("&Delete", commands.remove),
+        command("Rena&me", commands.rename),
+        separator,
+        command("P&roperties", commands.showProperties),
+      ];
+
+/** A right-click between the files. */
+export const folderEntries = (
+  browser: Browser,
+  commands: FileCommands,
+): readonly MenuEntry[] => [
+  submenu("&View", folderViewEntries(browser)),
+  separator,
+  command("&Customize this Folder..."),
+  separator,
+  submenu("Arrange &Icons", arrangeEntries(browser)),
+  command("Lin&e Up Icons"),
+  separator,
+  command("R&efresh", () => browser.navigate({ type: "refresh" })),
+  separator,
+  command("&Paste", commands.paste),
+  command("Paste &Shortcut"),
+  ...(commands.undo ? [command("&Undo", commands.undo)] : []),
+  separator,
+  submenu("Ne&w", newFileEntries(commands)),
+  separator,
+  command("P&roperties"),
+];
+
 export const placeEntries = ({ visit }: Browser): readonly MenuEntry[] =>
   places.map((folder) => command(folderTitle(folder), () => visit(folder)));
 
 export const favorites = ({ visit }: Browser): readonly MenuEntry[] => [
   command("Google", () => visit(HOME_PAGE), { description: HOME_PAGE }),
   command("MSN", () => visit(MSN), { description: MSN }),
+];
+
+const newFileEntries = (
+  commands: FileCommands | null,
+): readonly MenuEntry[] => [
+  command("&Folder", commands?.newFolder),
+  command("&Shortcut"),
+  separator,
+  command("&Text Document", commands?.newTextDocument),
+  command("WordPad Document"),
+  command("Bitmap Image"),
+  command("Wave Sound"),
 ];
 
 const newEntries = ({
@@ -88,16 +178,7 @@ const newEntries = ({
           description: "Opens this page outside the desktop.",
         }),
       ]
-    : [
-        separator,
-        command("&Folder", commands?.newFolder),
-        command("&Shortcut"),
-        separator,
-        command("&Text Document", commands?.newTextDocument),
-        command("WordPad Document"),
-        command("Bitmap Image"),
-        command("Wave Sound"),
-      ]),
+    : [separator, ...newFileEntries(commands)]),
 ];
 
 const fileMenu = (context: MenuContext): Menu => ({
@@ -196,8 +277,7 @@ const explorerBars = submenu(
 );
 
 const viewMenu = ({ browser }: MenuContext): Menu => {
-  const { address, view, changeView, navigate } = browser;
-  const canChange = isFolder(address);
+  const { view, changeView, navigate } = browser;
   const toggle = (label: string, option: Toggle, description: string) =>
     command(label, () => changeView({ [option]: !view[option] }), {
       mark: view[option] ? "check" : undefined,
@@ -233,27 +313,9 @@ const viewMenu = ({ browser }: MenuContext): Menu => {
       separator,
       ...folderViewEntries(browser),
       separator,
-      submenu(
-        "Arrange &Icons",
-        [
-          ...orders.map(([order, label, description]) =>
-            command(
-              label,
-              canChange ? () => changeView({ order }) : undefined,
-              {
-                mark: view.order === order ? "bullet" : undefined,
-                description,
-              },
-            ),
-          ),
-          separator,
-          command("&Auto Arrange", undefined, {
-            mark: "check",
-            description: "Arranges the icons automatically.",
-          }),
-        ],
-        { description: "Contains commands for arranging items in the window." },
-      ),
+      submenu("Arrange &Icons", arrangeEntries(browser), {
+        description: "Contains commands for arranging items in the window.",
+      }),
       command("Line &Up Icons", undefined, {
         description: "Arranges icons in a grid.",
       }),

@@ -1,0 +1,10 @@
+.root {
+  position: fixed;
+  // Above the windows, the taskbar and the Start menu.
+  z-index: 2000000;
+
+  &[data-up="true"] > [role="menu"] {
+    top: auto;
+    bottom: 0;
+  }
+}

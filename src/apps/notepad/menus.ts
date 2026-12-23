@@ -1,31 +1,8 @@
 import type { RefObject } from "react";
 import { command, type Menu, separator } from "@/shared/menu";
+import { createTextEditor } from "@/shared/text-editor";
 import { type WindowId, windows } from "@/system/windows";
 import type { TextDocument } from "./document";
-
-/**
- * Runs a browser editing command on the text box. `execCommand` is old, but
- * nothing else keeps the undo history intact.
- */
-const createEditor = (textAreaRef: RefObject<HTMLTextAreaElement | null>) => {
-  const run = (name: string, value?: string) => () => {
-    textAreaRef.current?.focus();
-    document.execCommand(name, false, value);
-  };
-  return {
-    undo: run("undo"),
-    cut: run("cut"),
-    copy: run("copy"),
-    remove: run("delete"),
-    selectAll: run("selectAll"),
-    insertDate: () => run("insertText", formatDate(new Date()))(),
-    paste: async () => {
-      // Rejected when the person doesn't allow reading the clipboard.
-      const text = await navigator.clipboard.readText().catch(() => "");
-      if (text) run("insertText", text)();
-    },
-  };
-};
 
 const formatDate = (date: Date): string => {
   const time = date.toLocaleTimeString("en-US", { timeStyle: "short" });
@@ -39,7 +16,7 @@ export const createNotepadMenus = (
   textDocument: TextDocument,
   textAreaRef: RefObject<HTMLTextAreaElement | null>,
 ): readonly Menu[] => {
-  const editor = createEditor(textAreaRef);
+  const editor = createTextEditor(() => textAreaRef.current);
   return [
     {
       label: "&File",
@@ -76,7 +53,9 @@ export const createNotepadMenus = (
           shortcut: "Ctrl+A",
           ...native,
         }),
-        command("Time/&Date", editor.insertDate, { shortcut: "F5" }),
+        command("Time/&Date", () => editor.insert(formatDate(new Date())), {
+          shortcut: "F5",
+        }),
       ],
     },
     {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { iconFor } from "@/system/apps";
+import { contextMenu } from "@/system/context-menu";
 import {
   type FileEntry,
   type FilePath,
@@ -22,7 +23,12 @@ import { arrange, dateOf, sizeOf, typeOf } from "./arrange";
 import styles from "./explorer.module.scss";
 import { ExplorerFrame } from "./explorer-frame";
 import { FolderPanel } from "./folder-panel";
-import { folderViewEntries, nextViewMode } from "./menus";
+import {
+  folderEntries,
+  folderViewEntries,
+  itemEntries,
+  nextViewMode,
+} from "./menus";
 import { historyTools } from "./tools";
 import type { Browser } from "./use-browser";
 import { type FileCommands, useFileCommands } from "./use-file-commands";
@@ -149,6 +155,18 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
             selection={selection}
             onSelect={setSelection}
             onOpen={open}
+            onMenu={(event, id) =>
+              contextMenu.open(
+                event,
+                id
+                  ? itemEntries(
+                      commands,
+                      () => open(id),
+                      isSamePath(folder, RECYCLED),
+                    )
+                  : folderEntries(browser, commands),
+              )
+            }
             wantsFocus={isActive}
             renamingId={renamingId}
             onRename={finishRename}

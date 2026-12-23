@@ -1,5 +1,7 @@
 import type { IconName } from "@/shared/icon-name";
+import { contextMenu } from "@/system/context-menu";
 import { Icon, Tooltip } from "@/ui";
+import { taskbarEntries } from "../context-menu/taskbar-entries";
 import { Clock } from "./clock";
 import { QuickLaunch } from "./quick-launch";
 import { StartButton } from "./start-button";
@@ -12,7 +14,10 @@ const trayIcons: readonly { title: string; icon: IconName }[] = [
 ];
 
 export const Taskbar = () => (
-  <footer className={styles.root}>
+  <footer
+    className={styles.root}
+    onContextMenu={(event) => contextMenu.open(event, taskbarEntries())}
+  >
     <StartButton />
     <div className={styles.divider} />
     <QuickLaunch />

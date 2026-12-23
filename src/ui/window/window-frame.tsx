@@ -36,6 +36,7 @@ export interface WindowFrameProps extends TitleBarProps {
   readonly onFocus?: () => void;
   readonly onFrameChange: (frame: Rect) => void;
   readonly onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
+  readonly onTitleMenu?: (event: MouseEvent<HTMLElement>) => void;
   readonly children: ReactNode;
 }
 
@@ -52,11 +53,17 @@ export const WindowFrame = ({
   onFocus,
   onFrameChange,
   onKeyDown,
+  onTitleMenu,
   children,
   ...titleBar
 }: WindowFrameProps) => {
   const [isMoving, setIsMoving] = useState(false);
   const { isMaximized = false } = titleBar;
+  const isOnTitle = ({ target }: MouseEvent<HTMLElement>): boolean =>
+    target instanceof Element &&
+    !isBlocked &&
+    target.closest(`.${styles.titleBar}`) !== null &&
+    !target.closest(`.${styles.controls}`);
 
   return (
     <Rnd
@@ -87,12 +94,10 @@ export const WindowFrame = ({
         onFocus?.();
       }}
       onDoubleClick={(event: MouseEvent<HTMLElement>) => {
-        const { target } = event;
-        if (!(target instanceof Element) || isBlocked) return;
-        const isTitle =
-          target.closest(`.${styles.titleBar}`) &&
-          !target.closest(`.${styles.controls}`);
-        if (isTitle) titleBar.onToggleMaximized?.();
+        if (isOnTitle(event)) titleBar.onToggleMaximized?.();
+      }}
+      onContextMenu={(event: MouseEvent<HTMLElement>) => {
+        if (isOnTitle(event)) onTitleMenu?.(event);
       }}
       onKeyDown={onKeyDown}
       onDragStart={() => setIsMoving(true)}

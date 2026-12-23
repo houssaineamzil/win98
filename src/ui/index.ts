@@ -1,5 +1,6 @@
 export { Button } from "./button/button";
 export { Checkbox } from "./checkbox/checkbox";
+export { ContextMenu } from "./context-menu/context-menu";
 export { GroupBox } from "./group-box/group-box";
 export { Icon } from "./icon/icon";
 export {

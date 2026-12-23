@@ -66,6 +66,7 @@ Inside an app:
 | Show your own dialog   | `showDialog(windowId, { title, size, render, ... })`    |
 | Save options or scores | `registry.read(key)`, `registry.write(key, values)`     |
 
+| Show a right-click menu | `contextMenu.open(event, entries)` |
 | Take keys, as a program without a text field | `useWindowKeys(contentRef, onKeyDown)` |
 
 Optional in `defineApp`:

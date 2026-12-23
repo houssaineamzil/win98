@@ -19,6 +19,8 @@ export interface MenuCommand {
   readonly disabled?: boolean;
   /** Draws a checkmark, or a bullet for one choice out of several. */
   readonly mark?: "check" | "bullet" | undefined;
+  /** What a double-click does, drawn bold in right-click menus. */
+  readonly isDefault?: boolean;
   /** Shown in the status bar while the mouse is on the entry. */
   readonly description?: string;
 }

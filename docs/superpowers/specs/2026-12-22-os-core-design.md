@@ -170,3 +170,10 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - It saves options and high scores when it quits, which never happens in a browser. So `page.js` reads them from its memory, at addresses that only fit the version in `tools/pinball/import.ts`. After an update, find them again.
 - Stops and is quiet while another window is active.
 - Not built: Help Topics, full screen.
+
+## Right-click menus
+
+- The browser's own menu never opens. `contextMenu.open(event, entries)` shows ours; the innermost one wins. Text fields get theirs by themselves (`src/shell/context-menu`).
+- Embedded pages of ours stop the browser's menu themselves. Websites in Internet Explorer can't be reached, so those still show it.
+- In Pinball the right button is the right flipper, and shows no menu.
+- What isn't built is greyed: new files on the desktop, Properties of the desktop, Move and Size, Send To, Restore in the Recycle Bin.

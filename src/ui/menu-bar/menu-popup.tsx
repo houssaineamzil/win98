@@ -1,5 +1,11 @@
 import { clsx } from "clsx";
-import { Fragment, type SyntheticEvent, useState } from "react";
+import {
+  Fragment,
+  type SyntheticEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   isEnabled,
   type MenuCommand,
@@ -35,7 +41,11 @@ const CommandItem = ({
     type="button"
     role={roles[entry.mark ?? "none"]}
     aria-checked={entry.mark ? true : undefined}
-    className={clsx(styles.menuItem, entry.mark && styles[entry.mark])}
+    className={clsx(
+      styles.menuItem,
+      entry.mark && styles[entry.mark],
+      entry.isDefault && styles.default,
+    )}
     disabled={!isEnabled(entry)}
     onClick={() => {
       onDone();
@@ -73,7 +83,12 @@ const SubmenuItem = ({
       <AccessLabel label={entry.label} />
     </button>
     {isOpen && (
-      <MenuPopup entries={entry.entries} onDone={onDone} {...options} />
+      <MenuPopup
+        isSubmenu
+        entries={entry.entries}
+        onDone={onDone}
+        {...options}
+      />
     )}
   </div>
 );
@@ -81,16 +96,31 @@ const SubmenuItem = ({
 interface MenuPopupProps extends PopupOptions {
   readonly entries: readonly MenuEntry[];
   readonly onDone: () => void;
+  readonly isSubmenu?: boolean;
 }
 
 /** A list of commands. Its parent decides where it opens. */
 export const MenuPopup = ({
   entries,
   onDone,
-  align = "left",
+  align: wantedAlign = "left",
   onDescribe,
+  isSubmenu = false,
 }: MenuPopupProps) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [moveUp, setMoveUp] = useState(0);
+  const align = isFlipped ? "right" : wantedAlign;
   const [openLabel, setOpenLabel] = useState<string | null>(null);
+
+  // Keeps a submenu on the screen.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!isSubmenu || !root) return;
+    const { right, bottom } = root.getBoundingClientRect();
+    if (right > window.innerWidth) setIsFlipped(true);
+    setMoveUp(Math.max(0, bottom - window.innerHeight));
+  }, [isSubmenu]);
 
   const describe =
     (description = "") =>
@@ -138,6 +168,8 @@ export const MenuPopup = ({
 
   return (
     <div
+      ref={rootRef}
+      style={{ marginTop: -moveUp }}
       className={clsx(styles.menuDropdown, align === "right" && styles.right)}
       role="menu"
     >

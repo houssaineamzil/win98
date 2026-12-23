@@ -35,6 +35,38 @@ describe("windows", () => {
     expect(active()).toBe(second);
   });
 
+  it("tiles windows over the whole desktop, without the minimized ones", () => {
+    const [first, second, hidden] = [open(), open(), open()];
+    windows.toggleMaximized(first);
+    windows.minimize(hidden);
+    windows.tileVertically();
+    expect(record(first)).toMatchObject({
+      isMaximized: false,
+      frame: { x: 0, y: 0, width: 640, height: 762 },
+    });
+    expect(record(second)?.frame).toEqual({
+      x: 640,
+      y: 0,
+      width: 640,
+      height: 762,
+    });
+    expect(record(hidden)?.frame.width).toBe(400);
+    windows.tileHorizontally();
+    expect(record(second)?.frame).toEqual({
+      x: 0,
+      y: 381,
+      width: 1280,
+      height: 381,
+    });
+  });
+
+  it("cascades windows so that every title bar shows", () => {
+    const [first, second] = [open(), open()];
+    windows.cascade();
+    expect(record(first)?.frame).toMatchObject({ x: 0, y: 0 });
+    expect(record(second)?.frame).toMatchObject({ x: 22, y: 22 });
+  });
+
   it("has no active window when all are minimized", () => {
     const [first, second] = [open(), open()];
     windows.minimizeAll();

@@ -135,6 +135,10 @@
     right: 5px;
   }
 
+  &.default {
+    font-weight: bold;
+  }
+
   &:hover:enabled,
   &.active:enabled {
     background: var(--selection);

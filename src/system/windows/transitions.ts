@@ -137,6 +137,78 @@ export const resizeWindow = (
   });
 };
 
+/** The windows on the desktop, bottom to top. */
+const visibleWindows = ({ windows, stack }: WindowsState) =>
+  stack.flatMap((id) => {
+    const window = windows[id];
+    const isShown =
+      window && !window.isMinimized && !window.features.isFrameless;
+    return isShown ? [window] : [];
+  });
+
+/** Puts a window somewhere. One that can't be resized only moves. */
+const place = (state: WindowsState, id: WindowId, wanted: Rect) => {
+  const current = state.windows[id];
+  if (!current) return state;
+  const { minSize, resizable } = current.features;
+  const { width, height } = resizable
+    ? {
+        width: Math.max(minSize.width, wanted.width),
+        height: Math.max(minSize.height, wanted.height),
+      }
+    : current.frame;
+  return setFrame(updateWindow(state, id, { isMaximized: false }), id, {
+    x: wanted.x,
+    y: wanted.y,
+    width,
+    height,
+  });
+};
+
+/** One behind the other, with every title bar showing. */
+export const cascadeWindows = (state: WindowsState): WindowsState => {
+  const { area } = state;
+  if (!area) return state;
+  const width = Math.round(area.width * 0.7);
+  const height = Math.round(area.height * 0.7);
+  // Starts at the corner again when there is no room for more.
+  const steps = Math.max(
+    1,
+    Math.floor((area.height - height) / CASCADE_OFFSET),
+  );
+  return visibleWindows(state).reduce((next, { id }, index) => {
+    const offset = (index % steps) * CASCADE_OFFSET;
+    return place(next, id, { x: offset, y: offset, width, height });
+  }, state);
+};
+
+/** Side by side. Up to three get a row or column each, more share them. */
+export const tileWindows = (
+  state: WindowsState,
+  direction: "horizontal" | "vertical",
+): WindowsState => {
+  const { area } = state;
+  const visible = visibleWindows(state);
+  if (!area || visible.length === 0) return state;
+  const groups = visible.length < 4 ? 1 : Math.floor(Math.sqrt(visible.length));
+  const perGroup = Math.ceil(visible.length / groups);
+  return visible.reduce((next, { id }, index) => {
+    const group = Math.floor(index / perGroup);
+    const isLast = group === groups - 1;
+    const inGroup = isLast ? visible.length - group * perGroup : perGroup;
+    const position = index % perGroup;
+    const isHorizontal = direction === "horizontal";
+    const width = Math.floor(area.width / (isHorizontal ? groups : inGroup));
+    const height = Math.floor(area.height / (isHorizontal ? inGroup : groups));
+    return place(next, id, {
+      x: (isHorizontal ? group : position) * width,
+      y: (isHorizontal ? position : group) * height,
+      width,
+      height,
+    });
+  }, state);
+};
+
 /** Keeps every title bar reachable when the browser window changes size. */
 export const setArea = (state: WindowsState, area: Size): WindowsState =>
   state.stack.reduce<WindowsState>(

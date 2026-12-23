@@ -10,6 +10,7 @@ import {
   useRef,
 } from "react";
 import { findCommandByShortcut, type Menu } from "@/shared/menu";
+import { contextMenu } from "@/system/context-menu";
 import {
   useIsActiveWindow,
   useWindows,
@@ -28,6 +29,7 @@ import {
   WindowContent,
   WindowFrame,
 } from "@/ui";
+import { windowEntries } from "../context-menu/window-entries";
 import { AppErrorBoundary } from "./app-error-boundary";
 import { FLIGHT_LAYER, windowLayer } from "./layers";
 import { useTitleBarFlight } from "./use-title-bar-flight";
@@ -181,6 +183,7 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
         onFocus={() => windows.focus(id)}
         onFrameChange={(frame) => windows.setFrame(id, frame)}
         onKeyDown={runShortcut}
+        onTitleMenu={(event) => contextMenu.open(event, windowEntries(window))}
         onClose={close}
         onMinimize={
           features.minimizable ? () => windows.minimize(id) : undefined

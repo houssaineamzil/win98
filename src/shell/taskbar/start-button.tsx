@@ -9,7 +9,11 @@ export const StartButton = () => {
   const close = useCallback(() => setIsOpen(false), []);
 
   return (
-    <div ref={rootRef} className={styles.startWrapper}>
+    <div
+      ref={rootRef}
+      className={styles.startWrapper}
+      onContextMenu={(event) => event.preventDefault()}
+    >
       <Button
         className={styles.start}
         title="Click here to begin."
