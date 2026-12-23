@@ -6,6 +6,7 @@ import { minesweeper } from "./minesweeper";
 import { msDosPrompt } from "./ms-dos";
 import { notepad } from "./notepad";
 import { paint } from "./paint";
+import { pinball } from "./pinball";
 import { pipes } from "./pipes";
 import { solitaire } from "./solitaire";
 import { soundRecorder } from "./sound-recorder";
@@ -20,6 +21,7 @@ export {
   msDosPrompt,
   notepad,
   paint,
+  pinball,
   pipes,
   solitaire,
   soundRecorder,
@@ -39,5 +41,6 @@ export const apps: readonly InstalledApp[] = [
   flowerBox,
   msDosPrompt,
   calculator,
+  pinball,
   internetExplorer,
 ];

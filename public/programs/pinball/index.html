@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>3D Pinball for Windows - Space Cadet</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: black;
+      }
+
+      canvas {
+        position: absolute;
+        /* The game's own menus are above the window. */
+        top: -19px;
+        left: 0;
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" width="600" height="440" tabindex="0"></canvas>
+    <!-- Hides the game while its menus are used. -->
+    <canvas id="still" width="600" height="440" hidden></canvas>
+    <script src="page.js"></script>
+    <script src="SpaceCadetPinball.js"></script>
+  </body>
+</html>

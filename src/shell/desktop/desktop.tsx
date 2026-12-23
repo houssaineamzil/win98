@@ -10,6 +10,7 @@ import {
   msDosPrompt,
   notepad,
   paint,
+  pinball,
   pipes,
   solitaire,
   soundRecorder,
@@ -69,6 +70,7 @@ const items: readonly DesktopItem[] = [
   app(flowerBox, { isShortcut: true }),
   app(msDosPrompt, { isShortcut: true }),
   app(calculator, { isShortcut: true }),
+  app(pinball, { isShortcut: true }),
 ];
 
 const DesktopIcons = () => {

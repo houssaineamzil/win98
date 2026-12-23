@@ -162,3 +162,11 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Webamp from npm, with Milkdrop (`webamp/butterchurn`). It draws its own windows, so it runs in a frameless one: only its own parts take the mouse.
 - Runs once (`isSingle`). Opens sound files and skins from the disk. The taskbar button shows the track.
 - `webamp.d.ts` is there because the package leaves out the types it names.
+
+## Pinball
+
+- The original game, from the port that 98.js.org uses. Its page (`tools/pinball/page`) and menus are ours: the page of 98.js.org has no licence.
+- The game's own menus are above the top of the window. Ours press its keys, or click in those menus while a still picture covers them. Requests run one after the other, and real mouse events and a lost focus wait until they are done.
+- It saves options and high scores when it quits, which never happens in a browser. So `page.js` reads them from its memory, at addresses that only fit the version in `tools/pinball/import.ts`. After an update, find them again.
+- Stops and is quiet while another window is active.
+- Not built: Help Topics, full screen.
