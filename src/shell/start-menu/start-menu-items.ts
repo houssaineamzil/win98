@@ -106,7 +106,7 @@ export const startMenuItems: readonly StartMenuItem[] = [
       folder("Media", [
         link("My Big List of Films", "https://letterboxd.com/"),
       ]),
-      page("My Github", "http://github.com/"),
+      page("My Github", "https://github.com/houssaineamzil"),
     ],
     "directory_favorites-1",
   ),

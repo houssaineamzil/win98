@@ -62,7 +62,11 @@ export const folderIcon = (path: FilePath): IconName =>
   folderIcons.find(([folder]) => isSamePath(folder, path))?.[1] ??
   "directory_closed-1";
 
-export const iconFor = ({ kind, name, path }: FileEntry): IconName =>
+export const iconFor = ({
+  kind,
+  name,
+  path,
+}: Pick<FileEntry, "kind" | "name" | "path">): IconName =>
   kind === "folder"
     ? folderIcon(path)
     : (documentsByExtension.get(extensionOf(name))?.icon ?? "file_windows-1");

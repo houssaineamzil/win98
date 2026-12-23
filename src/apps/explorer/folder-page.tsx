@@ -9,6 +9,7 @@ import {
   NETWORK,
   parentOf,
   RECYCLED,
+  typeOf,
   useListing,
 } from "@/system/files";
 import { useIsActiveWindow, useWindowId } from "@/system/windows";
@@ -19,7 +20,7 @@ import {
   type ToolbarItem,
   Viewport,
 } from "@/ui";
-import { arrange, dateOf, sizeOf, typeOf } from "./arrange";
+import { arrange, dateOf, sizeOf } from "./arrange";
 import styles from "./explorer.module.scss";
 import { ExplorerFrame } from "./explorer-frame";
 import { FolderPanel } from "./folder-panel";

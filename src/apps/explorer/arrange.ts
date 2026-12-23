@@ -1,13 +1,6 @@
-import { extensionOf, type FileEntry } from "@/system/files";
+import { type FileEntry, typeOf } from "@/system/files";
 
 export type Order = "name" | "type" | "size" | "date";
-
-export const typeOf = ({ kind, name }: FileEntry): string => {
-  if (kind === "folder") return "File Folder";
-  const extension = extensionOf(name).toUpperCase();
-  if (extension === "TXT") return "Text Document";
-  return extension ? `${extension} File` : "File";
-};
 
 export const sizeOf = ({ kind, size }: FileEntry): string =>
   kind === "folder" ? "" : `${Math.ceil(size / 1024).toLocaleString()}KB`;

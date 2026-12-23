@@ -192,6 +192,11 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 
 - `firstCopies` in `find-page.ts` pins a few to their first archived copy (Facebook: 12 February 2004), from the Start menu and when typed.
 - Start menu websites open in Internet Explorer. Only Letterboxd opens a browser tab: it refuses to be embedded.
+- GitHub refuses too, so `src/apps/explorer/github` draws its pages from the public API, in the Windows Classic look the user chose: profiles, projects, folders, files, commits, issues, pull requests, releases, branches, contributors and search.
+  - Limits: 60 requests an hour per visitor without signing in. A project page takes 8, its folders none (the whole tree comes at once). Searches and the issue lists have a limit of their own. Answers are kept until the desktop starts again.
+  - The commit message beside each file is not shown: it would take one request per file. The type and size are there instead. Watch, Star and Fork need an account and are greyed.
+  - The `html` tag escapes everything put into it. Only HTML that GitHub has cleaned goes through `trusted`.
+  - Pages are sandboxed like one from the disk. `public/programs/github/page.js` runs inside them and posts the address of a link to the window, which opens it.
 
 ## File types
 

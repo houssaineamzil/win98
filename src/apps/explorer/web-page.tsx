@@ -1,21 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { reportFileErrors } from "@/system/dialogs";
 import { useWindowId } from "@/system/windows";
 import { Icon, type ToolbarItem, Viewport } from "@/ui";
 import { ensureOnline } from "./connection";
 import styles from "./explorer.module.scss";
 import { ExplorerFrame } from "./explorer-frame";
-import { type DiskPage, findPage, type Page, readPage } from "./find-page";
+import { findPage, type Page, readPage } from "./find-page";
+import type { HtmlPage } from "./github";
 import { favorites } from "./menus";
 import { historyTools, visitedMenu } from "./tools";
 import type { Browser } from "./use-browser";
 import { HOME_PAGE, pagePath, SEARCH_PAGE } from "./web-address";
 
 /**
- * What a page from the disk may do. Never `allow-same-origin`: its scripts
+ * What a page made on this computer may do. Never `allow-same-origin`: its scripts
  * could then reach the desktop and every file on it.
  */
-const DISK_SANDBOX = "allow-scripts allow-popups allow-forms";
+const HTML_SANDBOX = "allow-scripts allow-popups allow-forms";
 
 const createTools = (browser: Browser): readonly ToolbarItem[] => [
   ...historyTools(browser),
@@ -53,10 +54,11 @@ const createTools = (browser: Browser): readonly ToolbarItem[] => [
 /** A website, as it was in 1998 if possible. */
 export const WebPage = ({ browser }: { readonly browser: Browser }) => {
   const windowId = useWindowId();
-  const { address, history } = browser;
+  const { address, history, visit } = browser;
+  const pageRef = useRef<HTMLIFrameElement>(null);
   const { visit: visitId, status } = history;
   const [found, setFound] = useState<
-    ((Page | DiskPage) & { readonly visitId: number }) | null
+    ((Page | HtmlPage) & { readonly visitId: number }) | null
   >(null);
   const page = found?.visitId === visitId ? found : null;
   const path = pagePath(address);
@@ -80,6 +82,22 @@ export const WebPage = ({ browser }: { readonly browser: Browser }) => {
     return () => lookup.abort();
   }, [address, path, visitId, windowId]);
 
+  // Pages drawn here ask for their links to be opened in this window.
+  const isDrawn = page !== null && "html" in page && !path;
+  const followLink = useEffectEvent(
+    ({ source, data }: MessageEvent<string>) => {
+      if (source !== pageRef.current?.contentWindow) return;
+      if (typeof data !== "string" || data.length > 2048) return;
+      if (/^https?:\/\//i.test(data) && URL.canParse(data)) visit(data);
+    },
+  );
+  useEffect(() => {
+    if (!isDrawn) return;
+    const listen = (event: MessageEvent<string>) => followLink(event);
+    window.addEventListener("message", listen);
+    return () => window.removeEventListener("message", listen);
+  }, [isDrawn]);
+
   return (
     <ExplorerFrame
       browser={browser}
@@ -97,11 +115,17 @@ export const WebPage = ({ browser }: { readonly browser: Browser }) => {
         {page && status !== "stopped" && (
           <iframe
             key={visitId}
+            ref={pageRef}
             {...("html" in page
-              ? { srcDoc: page.html, sandbox: DISK_SANDBOX }
+              ? {
+                  srcDoc: page.html,
+                  sandbox: isDrawn
+                    ? `allow-downloads ${HTML_SANDBOX}`
+                    : HTML_SANDBOX,
+                }
               : {
                   src: page.source,
-                  sandbox: `allow-same-origin ${DISK_SANDBOX}`,
+                  sandbox: `allow-same-origin ${HTML_SANDBOX}`,
                 })}
             className={styles.iframe}
             title="Internet Explorer"

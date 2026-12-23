@@ -8,10 +8,11 @@ import {
   isSystemFolder,
   parentOf,
   RECYCLED,
+  typeOf,
 } from "@/system/files";
 import { useWindowId } from "@/system/windows";
 import type { Selection } from "@/ui";
-import { dateOf, sizeOf, typeOf } from "./arrange";
+import { dateOf, sizeOf } from "./arrange";
 import { emptyClipboard, useClipboard } from "./clipboard";
 import {
   createFolder,

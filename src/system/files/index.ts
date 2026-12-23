@@ -22,4 +22,5 @@ export {
   ROOT,
   resolvePath,
 } from "./path";
+export { typeOf } from "./type-of";
 export { type Listing, useListing } from "./use-listing";

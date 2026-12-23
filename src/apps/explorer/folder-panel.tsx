@@ -6,9 +6,10 @@ import {
   isSamePath,
   NETWORK,
   RECYCLED,
+  typeOf,
 } from "@/system/files";
 import { Icon } from "@/ui";
-import { dateOf, sizeOf, typeOf } from "./arrange";
+import { dateOf, sizeOf } from "./arrange";
 import styles from "./explorer.module.scss";
 
 const about = (folder: FilePath): readonly string[] => {

@@ -1,4 +1,5 @@
 import { type FilePath, files } from "@/system/files";
+import { findOnGitHub, type HtmlPage } from "./github";
 import { HOME_PAGE, MSN, SEARCH, SEARCH_PAGE } from "./web-address";
 
 export interface Page {
@@ -8,12 +9,6 @@ export interface Page {
   readonly source: string;
 }
 
-/** A page that is a file on the disk. */
-export interface DiskPage {
-  readonly address: string;
-  readonly html: string;
-}
-
 /** Pages can't show the browser's own right-click menu here. */
 const NO_BROWSER_MENU =
   '<script>addEventListener("contextmenu",(e)=>e.preventDefault())</script>';
@@ -21,7 +16,7 @@ const NO_BROWSER_MENU =
 export const readPage = async (
   address: string,
   path: FilePath,
-): Promise<DiskPage> => ({
+): Promise<HtmlPage> => ({
   address,
   html: (await files.readText(path)) + NO_BROWSER_MENU,
 });
@@ -98,11 +93,13 @@ const livePage = (address: string): Page => {
 export const findPage = async (
   address: string,
   signal: AbortSignal,
-): Promise<Page> => {
+): Promise<Page | HtmlPage> => {
   if (address.startsWith(SEARCH) || address === SEARCH_PAGE)
     return livePage(address);
   const first = firstCopy(address);
   if (first) return first;
+  const onGitHub = await findOnGitHub(address, signal);
+  if (onGitHub) return onGitHub;
   try {
     return (await hasCopy(address, signal))
       ? { address, source: `${ARCHIVE}1998/${address}` }
