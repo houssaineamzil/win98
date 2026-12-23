@@ -1,8 +1,10 @@
 import { create } from "zustand";
+import { withFileErrors } from "@/system/files";
 import { openDatabase, type Settings } from "@/system/storage";
 
 const defaults: Settings = {
   wallpaper: "/wallpapers/official.webp",
+  wallpaperFile: null,
   wallpaperStyle: "stretch",
   hour12: true,
   locale: "en-US",
@@ -21,10 +23,13 @@ export const loadSettings = async (): Promise<void> => {
   }
 };
 
+/** Rejects with a `FileError` when they can't be saved. They work until then. */
 export const updateSettings = async (
   changes: Partial<Settings>,
 ): Promise<void> => {
   useSettings.setState(changes);
-  const database = await openDatabase();
-  await database.put("settings", useSettings.getState(), "current");
+  await withFileErrors(async () => {
+    const database = await openDatabase();
+    await database.put("settings", useSettings.getState(), "current");
+  });
 };

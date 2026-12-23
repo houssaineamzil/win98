@@ -5,7 +5,7 @@ import { contextMenu } from "@/system/context-menu";
 import { useSettings } from "@/system/settings";
 import { useTaskbar } from "@/system/taskbar";
 import { useWindows, type WindowId, windows } from "@/system/windows";
-import { IconView, type Selection } from "@/ui";
+import { IconView, type Selection, Wallpaper } from "@/ui";
 import {
   desktopEntries,
   desktopIconEntries,
@@ -68,15 +68,7 @@ export const Desktop = () => {
       ref={rootRef}
       className={clsx(styles.root, isWholeScreen && styles.wholeScreen)}
     >
-      {wallpaper && wallpaperStyle === "stretch" && (
-        <img className={styles.wallpaper} src={wallpaper} alt="" />
-      )}
-      {wallpaper && wallpaperStyle !== "stretch" && (
-        <div
-          className={clsx(styles.wallpaper, styles[wallpaperStyle])}
-          style={{ backgroundImage: `url("${wallpaper}")` }}
-        />
-      )}
+      <Wallpaper image={wallpaper} style={wallpaperStyle} />
       <DesktopIcons />
       {windowIds.map((id) => (
         <WindowHost key={id} id={id} />

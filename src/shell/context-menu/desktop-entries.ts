@@ -1,9 +1,10 @@
+import { displayProperties } from "@/apps";
 import { command, type MenuEntry, separator, submenu } from "@/shared/menu";
 
 export const desktopEntries = (onRefresh: () => void): readonly MenuEntry[] => [
   submenu("&Active Desktop", [
     command("View As &Web Page"),
-    command("&Customize my Desktop..."),
+    command("&Customize my Desktop...", displayProperties.open),
     command("&Update Now"),
   ]),
   separator,
@@ -32,7 +33,7 @@ export const desktopEntries = (onRefresh: () => void): readonly MenuEntry[] => [
     command("Wave Sound"),
   ]),
   separator,
-  command("P&roperties"),
+  command("P&roperties", displayProperties.open),
 ];
 
 /** Programs and folders on the desktop are always there, for now. */

@@ -147,7 +147,7 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - `defineScreenSaver` and `src/system/screen-saver` run one over everything until the mouse or a key moves. It has no window, so opening one returns `null`.
 - 3D Pipes is the original page of 98.js.org (MIT), imported by `tools/pipes/import.ts`, which also fixes a memory leak.
 - 3D Flower Box is our own WebGL: `motion.ts` for the shape, `drawing.ts` for the picture.
-- Not built: starting by itself after some minutes, and Display Properties.
+- Not built: starting by itself after some minutes.
 
 ## MS-DOS Prompt
 
@@ -176,7 +176,7 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - The browser's own menu never opens. `contextMenu.open(event, entries)` shows ours; the innermost one wins. Text fields get theirs by themselves (`src/shell/context-menu`).
 - Embedded pages of ours stop the browser's menu themselves. Websites in Internet Explorer can't be reached, so those still show it.
 - In Pinball the right button is the right flipper, and shows no menu.
-- What isn't built is greyed: new files on the desktop, Properties of the desktop, Move and Size, Send To, Restore in the Recycle Bin.
+- What isn't built is greyed: new files on the desktop, Move and Size, Send To, Restore in the Recycle Bin.
 
 ## Taskbar menu, toolbars and Properties
 
@@ -205,3 +205,13 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Everything opens files through `openFile(ownerId, path)`, which tells when no program exists.
 - A page on the disk has a `file:///C:/...` address inside the program and shows its path. It runs in a sandbox without `allow-same-origin`, so its scripts can't reach the desktop or the files. Pictures and links to other files next to the page don't work yet.
 - First-load budget raised from 176 to 180 KB (177 KB now).
+
+## Display Properties
+
+- Only the Background page: a list, the little monitor, Browse, Upload, and Center, Tile or Stretch. Opened from the desktop's menu and from Start > Settings > Active Desktop.
+- The list holds Windows' own pictures (`wallpapers.ts`), every picture in My Pictures, and what Browse found elsewhere.
+- "Upload..." is ours: Windows 98 had no other computer to take pictures from. It puts the file in My Pictures, so nothing leaves the browser. At most 25 MB, and it must be a picture the browser can read.
+- The wallpaper is a copy inside the settings, at most 2560 pixels on its longest side, so deleting the file doesn't remove it. `wallpaperFile` only says which line of the list to select.
+- `Wallpaper` in `ui` draws both the desktop and the preview, which is a desktop of the real width made smaller.
+- `blue.webp` is a small copy of the unused `blue.jpg` (17 MB).
+- Not built: Pattern, and the pages Screen Saver, Appearance, Effects, Web and Settings.

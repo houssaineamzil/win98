@@ -1,4 +1,4 @@
-/** What Paint opens, by the end of the file name. */
+/** Pictures that programs here can read, by the end of the file name. */
 export const pictureTypes = new Map([
   ["bmp", "image/bmp"],
   ["dib", "image/bmp"],

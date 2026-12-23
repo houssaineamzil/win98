@@ -1,5 +1,6 @@
 import {
   calculator,
+  displayProperties,
   explorer,
   internetExplorer,
   minesweeper,
@@ -139,6 +140,17 @@ export const startMenuItems: readonly StartMenuItem[] = [
       ),
       separator,
       program("Folder Options", "directory_folder_options-1"),
+      folder(
+        "Active Desktop",
+        [
+          program(
+            "Customize my Desktop...",
+            displayProperties.icon,
+            displayProperties.open,
+          ),
+        ],
+        displayProperties.icon,
+      ),
     ],
     "settings_gear-1",
   ),

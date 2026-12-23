@@ -15,6 +15,7 @@ import {
   nameOf,
   PICTURES,
   parentOf,
+  pictureTypes,
 } from "@/system/files";
 import { updateSettings } from "@/system/settings";
 import type { WindowId } from "@/system/windows";
@@ -25,7 +26,6 @@ import type {
   PaintMessage,
   PaintPage,
 } from "./jspaint";
-import { pictureTypes } from "./picture-types";
 
 const APP_NAME = "Paint";
 
@@ -185,7 +185,9 @@ export const createPaintHost = (
       }),
 
     setWallpaper: (wallpaper, wallpaperStyle) =>
-      void updateSettings({ wallpaper, wallpaperStyle }),
+      void orReport(() =>
+        updateSettings({ wallpaper, wallpaperStyle, wallpaperFile: null }),
+      ),
   };
 
   /** Resolves to `false` when the person wants to keep drawing. */

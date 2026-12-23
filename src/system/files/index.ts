@@ -1,10 +1,11 @@
-export { FileError, type FileErrorCode } from "./errors";
+export { FileError, type FileErrorCode, withFileErrors } from "./errors";
 export {
   createFileSystem,
   type FileEntry,
   type FileSystem,
   files,
 } from "./file-system";
+export { freePath, numbered } from "./free-path";
 export {
   cleanName,
   DOCUMENTS,
@@ -22,5 +23,6 @@ export {
   ROOT,
   resolvePath,
 } from "./path";
+export { pictureTypes } from "./picture-types";
 export { typeOf } from "./type-of";
 export { type Listing, useListing } from "./use-listing";

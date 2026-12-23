@@ -8,20 +8,4 @@
   &.wholeScreen {
     height: 100dvh;
   }
-
-  .wallpaper {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    pointer-events: none;
-
-    &.center {
-      background: center no-repeat;
-    }
-
-    &.tile {
-      background: repeat;
-    }
-  }
 }

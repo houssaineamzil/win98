@@ -1,5 +1,6 @@
 import type { InstalledApp } from "@/system/apps";
 import { calculator } from "./calculator";
+import { displayProperties } from "./display-properties";
 import { explorer, internetExplorer, openAddress } from "./explorer";
 import { flowerBox } from "./flower-box";
 import { minesweeper } from "./minesweeper";
@@ -16,6 +17,7 @@ import { winamp } from "./winamp";
 
 export {
   calculator,
+  displayProperties,
   explorer,
   flowerBox,
   internetExplorer,
@@ -50,4 +52,5 @@ export const apps: readonly InstalledApp[] = [
   internetExplorer,
   taskbarProperties,
   newToolbar,
+  displayProperties,
 ];

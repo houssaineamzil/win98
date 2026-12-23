@@ -1,0 +1,68 @@
+@use "../../ui/styles/bevel";
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 168px;
+}
+
+.case {
+  @include bevel.window;
+  position: relative;
+  padding: 11px 13px 17px;
+  background: var(--face);
+  border: 1px solid var(--shadow);
+  border-radius: 3px;
+}
+
+.screen {
+  position: relative;
+  width: 152px;
+  height: 112px;
+  overflow: hidden;
+  background: var(--desktop);
+  outline: 1px solid black;
+  box-shadow:
+    -2px -2px var(--shadow),
+    2px 2px var(--highlight);
+}
+
+.desktop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  aspect-ratio: 152 / 112;
+  transform-origin: 0 0;
+}
+
+.light {
+  position: absolute;
+  right: 16px;
+  bottom: 6px;
+  width: 8px;
+  height: 4px;
+  background: #00ff00;
+  border: 1px solid;
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+}
+
+.neck {
+  width: 62px;
+  height: 8px;
+  background: linear-gradient(
+    var(--dark-shadow) 1px,
+    var(--shadow) 1px 3px,
+    var(--face) 3px
+  );
+  border: solid var(--shadow);
+  border-width: 0 1px;
+}
+
+.foot {
+  @include bevel.window;
+  width: 112px;
+  height: 10px;
+  background: var(--face);
+  border-radius: 3px 3px 0 0;
+}

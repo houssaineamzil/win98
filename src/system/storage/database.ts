@@ -15,6 +15,8 @@ export interface StoredEntry {
 export interface Settings {
   /** The address of an image, or the image itself as a `data:` address. */
   readonly wallpaper: string | null;
+  /** Where the image came from, when that was a file on the disk. */
+  readonly wallpaperFile: StoredEntry["path"] | null;
   readonly wallpaperStyle: "stretch" | "center" | "tile";
   readonly hour12: boolean;
   readonly locale: string;
