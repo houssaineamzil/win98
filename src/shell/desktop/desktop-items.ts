@@ -6,6 +6,7 @@ import {
   minesweeper,
   msDosPrompt,
   notepad,
+  pacman,
   paint,
   pinball,
   pipes,
@@ -65,5 +66,6 @@ export const desktopItems: readonly DesktopItem[] = [
   app(msDosPrompt, { isShortcut: true }),
   app(calculator, { isShortcut: true }),
   app(pinball, { isShortcut: true }),
+  app(pacman, { isShortcut: true }),
   app(snake, { isShortcut: true }),
 ];

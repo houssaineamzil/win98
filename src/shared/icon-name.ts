@@ -452,6 +452,7 @@ export type IconName =
   | "overlay_share_cool-5"
   | "overlay_shortcut-0"
   | "package-0"
+  | "pacman-1"
   | "paint-1"
   | "paint_file-0"
   | "paint_file-1"
@@ -692,6 +693,7 @@ export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
   "network_normal_two_pcs-3",
   "notepad-3",
   "notepad_file-1",
+  "pacman-1",
   "paint-1",
   "paint_file-1",
   "pinball-1",

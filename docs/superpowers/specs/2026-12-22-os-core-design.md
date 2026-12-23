@@ -218,9 +218,10 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - `use-idle-start.ts` starts it. The mouse, wheel and keyboard count, also inside programs with a page of their own (Paint, Pinball). Websites can't be observed, so it doesn't start while the mouse is over one or it has the keyboard. Nor in a hidden browser tab.
 - Not built: Pattern, the settings and the password of a screen saver, energy saving, and the pages Appearance, Effects, Web and Settings.
 
-## Snake
+## Pac-Man and Snake
 
-- Not part of Windows 98: the user asked for it. All of it is ours, also the icon and the sounds.
-- `game.ts` holds the rules as pure functions, `drawing.ts` paints a canvas. Shared: `direction.ts`, `playNotes` (square-wave beeps), `GameScreen`, and `usePause` and `useFrames` in the windows module. It pauses when another window is in front, and waits while a menu is open.
+- Neither was part of Windows 98: the user asked for them. All of it is ours, also the icons, sounds and the maze, because the originals belong to others.
+- `game.ts` holds the rules of each as pure functions, `drawing.ts` paints a canvas. Shared: `direction.ts`, `playNotes` (square-wave beeps), `GameScreen`, and `usePause` and `useFrames` in the windows module. They pause when another window is in front, and wait while a menu is open.
 - Snake: three speeds with a best score each, walls or no walls, two quick turns are remembered.
+- Pac-Man: the maze is the left half of the text in `maze.ts`, mirrored. Its tests check that there are no dead ends and that everything can be reached. Anyone in the maze is a `Mover` between two cells. The four ghosts hunt differently (`targetOf`), take breaks, and find home by the shortest way.
 - Not built: playing by touch.

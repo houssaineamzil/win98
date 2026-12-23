@@ -56,3 +56,60 @@ test("Snake without walls comes back on the other side", async ({
   await page.keyboard.press("p");
   await expect(message(page)).toHaveCount(0);
 });
+
+test("Pac-Man eats dots, and pauses behind another window", async ({
+  desktop,
+  page,
+}) => {
+  await desktop.open("Pac-Man");
+  const window = desktop.window("Pac-Man");
+  const score = window.getByText(/^Score: /);
+  await expect(message(page)).toContainText("Press an arrow key");
+  await page.keyboard.press("ArrowLeft");
+  await expect(message(page)).toContainText("Ready!");
+  await expect(score).toHaveText("Score: 50");
+
+  await desktop.start("Programs", "Accessories", "Notepad");
+  await expect(desktop.window(/Notepad/)).toBeVisible();
+  await expect(message(page)).toContainText("Paused");
+  await desktop.text.fill("wasd");
+  await expect(score).toHaveText("Score: 50");
+
+  await desktop.taskbar.getByRole("button", { name: "Pac-Man" }).click();
+  await expect(message(page)).toContainText("Paused");
+  await page.keyboard.press("ArrowRight");
+  await expect(message(page)).toHaveCount(0);
+  await expect(score).not.toHaveText("Score: 50");
+  await desktop.menu("Pac-Man", "Game", "New");
+  await expect(score).toHaveText("Score: 0");
+  await expect(window.getByText("Lives: 3")).toBeVisible();
+});
+
+test("Pac-Man loses its lives when nobody plays", async ({ desktop, page }) => {
+  await page.clock.install();
+  await desktop.open("Pac-Man");
+  await page.keyboard.press("ArrowLeft");
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(4000);
+        return (await message(page).allTextContents()).join();
+      },
+      { timeout: 20_000 },
+    )
+    .toContain("Game over");
+  await expect(desktop.window("Pac-Man").getByText("Lives: 0")).toBeVisible();
+});
+
+test("both start from the MS-DOS Prompt", async ({ desktop, page }) => {
+  for (const name of ["pacman", "snake"]) {
+    await page.getByTitle("MS-DOS Prompt", { exact: true }).dblclick();
+    const prompt = desktop.window("MS-DOS Prompt");
+    await expect(prompt).toContainText("C:\\");
+    await page.keyboard.type(`${name}\n`);
+    await expect(
+      desktop.window(name === "snake" ? "Snake" : "Pac-Man"),
+    ).toBeVisible();
+    await prompt.getByRole("button", { name: "Close" }).click();
+  }
+});

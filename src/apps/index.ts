@@ -7,6 +7,7 @@ import { minesweeper } from "./minesweeper";
 import { msDosPrompt } from "./ms-dos";
 import { newToolbar } from "./new-toolbar";
 import { notepad } from "./notepad";
+import { pacman } from "./pacman";
 import { paint } from "./paint";
 import { pinball } from "./pinball";
 import { pipes } from "./pipes";
@@ -27,6 +28,7 @@ export {
   newToolbar,
   notepad,
   openAddress,
+  pacman,
   paint,
   pinball,
   pipes,
@@ -51,6 +53,7 @@ export const apps: readonly InstalledApp[] = [
   msDosPrompt,
   calculator,
   pinball,
+  pacman,
   snake,
   internetExplorer,
   taskbarProperties,
