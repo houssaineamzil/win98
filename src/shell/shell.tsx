@@ -5,6 +5,7 @@ import { apps } from "@/apps";
 import { installApps } from "@/system/apps";
 import { warnAboutUnsavedWork } from "@/system/session";
 import { loadSettings } from "@/system/settings";
+import { loadTaskbar } from "@/system/taskbar";
 import { ContextMenuHost } from "./context-menu/context-menu-host";
 import { Desktop } from "./desktop/desktop";
 import { ScreenSaverHost } from "./screen-saver/screen-saver-host";
@@ -17,6 +18,7 @@ installApps(apps);
 export const Shell = () => {
   useEffect(() => {
     void loadSettings();
+    void loadTaskbar();
     return warnAboutUnsavedWork();
   }, []);
 

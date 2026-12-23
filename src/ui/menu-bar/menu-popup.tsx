@@ -12,6 +12,7 @@ import {
   type MenuEntry,
   type Submenu,
 } from "@/shared/menu";
+import { Icon } from "../icon/icon";
 import { AccessLabel } from "./access-label";
 import styles from "./menu-bar.module.scss";
 
@@ -52,6 +53,9 @@ const CommandItem = ({
       entry.onSelect?.();
     }}
   >
+    {entry.icon && (
+      <Icon name={entry.icon} size={16} className={styles.menuIcon} />
+    )}
     <AccessLabel label={entry.label} />
     {(entry.shortcut ?? entry.shortcutLabel) && (
       <span>{entry.shortcut ?? entry.shortcutLabel}</span>

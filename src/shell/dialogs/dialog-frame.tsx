@@ -57,7 +57,7 @@ export const DialogFrame = ({
       title={dialog.title}
       frame={frame}
       onFrameChange={setFrame}
-      onFocus={() => windows.focus(dialog.ownerId)}
+      onFocus={() => dialog.ownerId && windows.focus(dialog.ownerId)}
       onKeyDown={handleKeyDown}
       onClose={dialog.dismiss}
     >

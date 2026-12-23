@@ -1,15 +1,17 @@
 import type { InstalledApp } from "@/system/apps";
 import { calculator } from "./calculator";
-import { explorer, internetExplorer } from "./explorer";
+import { explorer, internetExplorer, openAddress } from "./explorer";
 import { flowerBox } from "./flower-box";
 import { minesweeper } from "./minesweeper";
 import { msDosPrompt } from "./ms-dos";
+import { newToolbar } from "./new-toolbar";
 import { notepad } from "./notepad";
 import { paint } from "./paint";
 import { pinball } from "./pinball";
 import { pipes } from "./pipes";
 import { solitaire } from "./solitaire";
 import { soundRecorder } from "./sound-recorder";
+import { taskbarProperties } from "./taskbar-properties";
 import { winamp } from "./winamp";
 
 export {
@@ -19,12 +21,15 @@ export {
   internetExplorer,
   minesweeper,
   msDosPrompt,
+  newToolbar,
   notepad,
+  openAddress,
   paint,
   pinball,
   pipes,
   solitaire,
   soundRecorder,
+  taskbarProperties,
   winamp,
 };
 
@@ -43,4 +48,6 @@ export const apps: readonly InstalledApp[] = [
   calculator,
   pinball,
   internetExplorer,
+  taskbarProperties,
+  newToolbar,
 ];

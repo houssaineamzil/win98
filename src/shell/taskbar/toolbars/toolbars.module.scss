@@ -1,0 +1,120 @@
+@use "../../../ui/styles/bevel";
+
+.root {
+  flex: 0 1 auto;
+  display: flex;
+  gap: 2px;
+  // Always leaves room for the windows.
+  max-width: 65%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.toolbar {
+  flex: 0 1 200px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: 200px;
+  min-width: 40px;
+  height: 23px;
+}
+
+.grip {
+  @include bevel.raised-thin;
+  flex-shrink: 0;
+  width: 3px;
+  height: 19px;
+  margin-left: 2px;
+}
+
+.title {
+  flex-shrink: 0;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buttons {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.button {
+  flex-shrink: 0;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 22px;
+  padding-inline: 3px;
+  white-space: nowrap;
+
+  bdi {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &.hidden {
+    visibility: hidden;
+  }
+}
+
+.button,
+.more {
+  &:hover {
+    @include bevel.raised-thin;
+  }
+
+  &:active {
+    @include bevel.pressed-thin;
+  }
+}
+
+.more {
+  flex-shrink: 0;
+  width: 12px;
+  height: 22px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.address {
+  @include bevel.sunken;
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  min-width: 0;
+  height: 22px;
+  padding: 2px 2px 2px 3px;
+  background: white;
+
+  input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+  }
+}
+
+.arrow {
+  @include bevel.raised;
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  height: 18px;
+  background: var(--face);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 4px;
+    border: 4px solid transparent;
+    border-top-color: black;
+    border-bottom: 0;
+  }
+}

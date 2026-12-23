@@ -1,0 +1,102 @@
+@use "../../ui/styles/bevel";
+
+.root {
+  @include bevel.sunken;
+  position: relative;
+  height: 196px;
+  overflow: hidden;
+  background: var(--desktop);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.window {
+  @include bevel.window;
+  position: absolute;
+  top: 26px;
+  right: 24px;
+  bottom: -20px;
+  width: 190px;
+  padding: 4px;
+  background: var(--face);
+
+  &[data-over="true"] {
+    z-index: 2;
+  }
+}
+
+.title {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 18px;
+  padding-inline: 2px;
+  color: white;
+  font-weight: bold;
+  background: var(--title);
+}
+
+.page {
+  @include bevel.sunken;
+  height: 100%;
+  margin-top: 4px;
+  background: white;
+}
+
+.menu {
+  @include bevel.window;
+  position: absolute;
+  bottom: 27px;
+  left: 2px;
+  z-index: 3;
+  padding: 3px 3px 3px 24px;
+  background: linear-gradient(var(--selection), var(--selection)) 3px 3px / 19px
+    calc(100% - 6px) no-repeat var(--face);
+
+  span {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 2px 14px 2px 6px;
+  }
+
+  hr {
+    margin: 2px;
+    border-top: 1px solid var(--shadow);
+    border-bottom: 1px solid var(--highlight);
+  }
+}
+
+.taskbar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 2px;
+  background: var(--face);
+  border-top: 1px solid var(--highlight);
+
+  &[data-hidden="true"] {
+    bottom: -26px;
+  }
+}
+
+.start {
+  @include bevel.pressed;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 23px;
+  padding: 2px 5px;
+}
+
+.clock {
+  @include bevel.pressed-thin;
+  height: 23px;
+  padding: 4px 8px;
+}

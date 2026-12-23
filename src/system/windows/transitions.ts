@@ -1,12 +1,22 @@
 import { centerOver, clamp, type Rect, type Size } from "@/shared/geometry";
-import type { WindowId, WindowRecord, WindowsState } from "./types";
+import type {
+  ArrangementKind,
+  WindowId,
+  WindowRecord,
+  WindowsState,
+} from "./types";
 
 const CASCADE_OFFSET = 22;
 const FIRST_POSITION = { x: 150, y: 150 };
 /** Enough of the title bar to grab the window and drag it back. */
 const REACHABLE = { width: 60, height: 28 };
 
-export const emptyState: WindowsState = { windows: {}, stack: [], area: null };
+export const emptyState: WindowsState = {
+  windows: {},
+  stack: [],
+  area: null,
+  undoable: null,
+};
 
 export const updateWindow = (
   state: WindowsState,
@@ -70,6 +80,7 @@ export const openWindow = (
   record: WindowRecord,
 ): WindowsState => ({
   ...state,
+  undoable: null,
   windows: { ...state.windows, [record.id]: record },
   stack: [...without(state.stack, record.id), record.id],
 });
@@ -145,6 +156,51 @@ const visibleWindows = ({ windows, stack }: WindowsState) =>
       window && !window.isMinimized && !window.features.isFrameless;
     return isShown ? [window] : [];
   });
+
+export const canTile = (state: WindowsState): boolean =>
+  visibleWindows(state).length > 0;
+
+const canMinimize = ({ isMinimized, features }: WindowRecord) =>
+  !isMinimized && features.minimizable;
+
+export const canMinimizeAll = ({ windows }: WindowsState): boolean =>
+  Object.values(windows).some(canMinimize);
+
+export const minimizeAll = (state: WindowsState): WindowsState =>
+  state.stack.reduce((next, id) => {
+    const window = next.windows[id];
+    return window && canMinimize(window) ? minimizeWindow(next, id) : next;
+  }, state);
+
+/** Changes all windows at once, and remembers how they were. */
+export const arrange = (
+  state: WindowsState,
+  kind: ArrangementKind,
+  change: (state: WindowsState) => WindowsState,
+): WindowsState => {
+  const { windows, stack } = state;
+  const next = change(state);
+  return next === state
+    ? state
+    : { ...next, undoable: { kind, windows, stack } };
+};
+
+/** Puts back every window that is still open. */
+export const undoArrangement = (state: WindowsState): WindowsState => {
+  const { undoable } = state;
+  if (!undoable) return state;
+  const restored = state.stack.reduce((next, id) => {
+    const before = undoable.windows[id];
+    if (!before) return next;
+    const { frame, isMaximized, isMinimized } = before;
+    return updateWindow(next, id, { frame, isMaximized, isMinimized });
+  }, state);
+  return {
+    ...restored,
+    stack: undoable.stack.filter((id) => state.windows[id]),
+    undoable: null,
+  };
+};
 
 /** Puts a window somewhere. One that can't be resized only moves. */
 const place = (state: WindowsState, id: WindowId, wanted: Rect) => {

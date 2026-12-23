@@ -41,7 +41,11 @@ const TaskButton = ({ id }: { readonly id: WindowId }) => {
 
 export const TaskButtons = () => {
   const ids = useWindows(
-    useShallow((state) => Object.values(state.windows).map(({ id }) => id)),
+    useShallow((state) =>
+      Object.values(state.windows).flatMap(({ id, features }) =>
+        features.isOffTaskbar ? [] : [id],
+      ),
+    ),
   );
   return (
     <div className={styles.tasks}>

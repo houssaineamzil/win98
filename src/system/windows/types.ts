@@ -15,6 +15,8 @@ export interface WindowFeatures {
   readonly maximizable: boolean;
   /** The program draws its own windows, anywhere on the desktop. */
   readonly isFrameless?: boolean;
+  /** Has no button on the taskbar, like the Properties of something. */
+  readonly isOffTaskbar?: boolean;
 }
 
 export interface WindowRecord {
@@ -39,10 +41,21 @@ export interface WindowRecord {
   readonly dialogCount: number;
 }
 
+export type ArrangementKind = "Cascade" | "Tile" | "Minimize All";
+
+/** How the windows were before they were all arranged at once. */
+export interface Arrangement {
+  readonly kind: ArrangementKind;
+  readonly windows: WindowsState["windows"];
+  readonly stack: readonly WindowId[];
+}
+
 export interface WindowsState {
   readonly windows: Readonly<Record<WindowId, WindowRecord>>;
   /** Bottom to top. The only source of truth for stacking and focus. */
   readonly stack: readonly WindowId[];
   /** The space windows can use: the screen without the taskbar. */
   readonly area: Size | null;
+  /** The last arrangement, for as long as it can be undone. */
+  readonly undoable: Arrangement | null;
 }

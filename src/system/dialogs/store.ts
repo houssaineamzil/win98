@@ -16,7 +16,8 @@ export interface FileType {
 
 interface DialogBase {
   readonly id: `dialog-${number}`;
-  readonly ownerId: WindowId;
+  /** The window it belongs to, or `null` for Windows itself. */
+  readonly ownerId: WindowId | null;
   readonly title: string;
   readonly dismiss: () => void;
 }
@@ -67,7 +68,7 @@ let lastId = 0;
 
 /** Shows a dialog on top of its window and waits for the answer. */
 const ask = <Answer>(
-  ownerId: WindowId,
+  ownerId: WindowId | null,
   createRequest: (
     base: Pick<DialogBase, "id" | "ownerId">,
     answer: (value: Answer) => void,
@@ -77,6 +78,7 @@ const ask = <Answer>(
     lastId += 1;
     const id: DialogBase["id"] = `dialog-${lastId}`;
     const countDialogs = () => {
+      if (!ownerId) return;
       const { dialogs } = useDialogs.getState();
       windows.update(ownerId, {
         dialogCount: dialogs.filter((dialog) => dialog.ownerId === ownerId)
@@ -93,7 +95,8 @@ const ask = <Answer>(
     const request = createRequest({ id, ownerId }, answer);
     useDialogs.setState(({ dialogs }) => ({ dialogs: [...dialogs, request] }));
     countDialogs();
-    if (useWindows.getState().windows[ownerId]) windows.focus(ownerId);
+    if (ownerId && useWindows.getState().windows[ownerId])
+      windows.focus(ownerId);
   });
 
 interface MessageOptions<Button extends DialogButton> {
@@ -106,7 +109,7 @@ interface MessageOptions<Button extends DialogButton> {
 }
 
 export const showMessage = <Button extends DialogButton>(
-  ownerId: WindowId,
+  ownerId: WindowId | null,
   { buttons, dismissButton, ...options }: MessageOptions<Button>,
 ): Promise<Button> =>
   ask<Button>(ownerId, (base, answer) => ({
@@ -121,7 +124,7 @@ export const showMessage = <Button extends DialogButton>(
   }));
 
 export const showError = async (
-  ownerId: WindowId,
+  ownerId: WindowId | null,
   title: string,
   message: string,
 ): Promise<void> => {
@@ -144,7 +147,7 @@ interface AppDialogOptions<Answer> {
 
 /** Shows a program's own dialog on top of its window. */
 export const showDialog = <Answer>(
-  ownerId: WindowId,
+  ownerId: WindowId | null,
   { render, dismissAnswer, ...options }: AppDialogOptions<Answer>,
 ): Promise<Answer> =>
   ask<Answer>(ownerId, (base, answer) => ({
@@ -163,7 +166,10 @@ type FileOptions = Pick<
 
 const askForFile =
   (kind: FileDialogRequest["kind"], title: string) =>
-  (ownerId: WindowId, options: FileOptions): Promise<ChosenFile | null> =>
+  (
+    ownerId: WindowId | null,
+    options: FileOptions,
+  ): Promise<ChosenFile | null> =>
     ask<ChosenFile | null>(ownerId, (base, answer) => ({
       ...base,
       typeIndex: 0,
@@ -178,7 +184,7 @@ const askForFileToOpen = askForFile("open-file", "Open");
 
 /** Resolves to `null` when cancelled. */
 export const chooseFileToOpen = async (
-  ownerId: WindowId,
+  ownerId: WindowId | null,
   options: FileOptions,
 ): Promise<FilePath | null> =>
   (await askForFileToOpen(ownerId, options))?.path ?? null;

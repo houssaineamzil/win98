@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { openPath } from "@/system/apps";
-import { showError } from "@/system/dialogs";
+import { openFile, showError } from "@/system/dialogs";
 import {
   useWindowIcon,
   useWindowId,
@@ -92,13 +91,7 @@ export const ExplorerFrame = ({
     if (destination.kind === "location") visit(destination.address);
     else if (destination.kind === "problem") {
       await showError(windowId, "Address", `${typed}\n${destination.message}`);
-    } else if (!openPath(destination.path)) {
-      await showError(
-        windowId,
-        "Address",
-        "There is no program on this computer that can open this file yet.",
-      );
-    }
+    } else openFile(windowId, destination.path);
   };
 
   const bars: Record<BarId, ReactNode> = {

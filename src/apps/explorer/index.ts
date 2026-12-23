@@ -40,3 +40,7 @@ export const internetExplorer = defineApp<ExplorerArgs>({
   commands: ["iexplore"],
   defaultArgs: { address: HOME_PAGE },
 });
+
+/** For address bars outside of a window. */
+export const openAddress = async (typed: string): Promise<void> =>
+  (await import("./open-address")).openAddress(typed);

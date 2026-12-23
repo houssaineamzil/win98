@@ -1,7 +1,12 @@
 import { create } from "zustand";
 import type { Rect, Size } from "@/shared/geometry";
 import * as transitions from "./transitions";
-import type { WindowId, WindowRecord, WindowsState } from "./types";
+import type {
+  ArrangementKind,
+  WindowId,
+  WindowRecord,
+  WindowsState,
+} from "./types";
 
 export const useWindows = create<WindowsState>()(() => transitions.emptyState);
 
@@ -74,23 +79,25 @@ const requestClose = async (id: WindowId): Promise<boolean> => {
   return true;
 };
 
+const arrange = (
+  kind: ArrangementKind,
+  change: (state: WindowsState) => WindowsState,
+): void =>
+  useWindows.setState((state) => transitions.arrange(state, kind, change));
+
 export const windows = {
   open,
   focus,
   requestClose,
   minimize: (id: WindowId): void =>
     useWindows.setState((state) => transitions.minimizeWindow(state, id)),
-  minimizeAll: (): void =>
-    useWindows.setState((state) =>
-      state.stack.reduce(transitions.minimizeWindow, state),
-    ),
-  cascade: (): void => useWindows.setState(transitions.cascadeWindows),
+  minimizeAll: (): void => arrange("Minimize All", transitions.minimizeAll),
+  cascade: (): void => arrange("Cascade", transitions.cascadeWindows),
   tileHorizontally: (): void =>
-    useWindows.setState((state) =>
-      transitions.tileWindows(state, "horizontal"),
-    ),
+    arrange("Tile", (state) => transitions.tileWindows(state, "horizontal")),
   tileVertically: (): void =>
-    useWindows.setState((state) => transitions.tileWindows(state, "vertical")),
+    arrange("Tile", (state) => transitions.tileWindows(state, "vertical")),
+  undoArrangement: (): void => useWindows.setState(transitions.undoArrangement),
   toggleMaximized: (id: WindowId): void =>
     useWindows.setState((state) => transitions.toggleMaximized(state, id)),
   setFrame: (id: WindowId, frame: Rect): void =>

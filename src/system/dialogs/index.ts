@@ -1,3 +1,4 @@
+export { openFile } from "./open-file";
 export { reportFileErrors } from "./report-file-errors";
 export {
   type AppDialogRequest,

@@ -1,0 +1,62 @@
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+  padding: 7px;
+  font-size: 11px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 18px;
+
+  label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: max-content;
+  }
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.group {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding-top: 6px;
+
+  p {
+    flex: 1;
+    line-height: 14px;
+  }
+}
+
+.column,
+.buttons {
+  button {
+    justify-content: center;
+    width: 75px;
+    height: 23px;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}

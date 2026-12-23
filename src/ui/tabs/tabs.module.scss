@@ -1,0 +1,48 @@
+@use "../styles/bevel";
+
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.list {
+  display: flex;
+  padding-left: 2px;
+}
+
+.tab {
+  position: relative;
+  height: 19px;
+  margin-top: 2px;
+  padding: 2px 7px 0;
+  background: var(--face);
+  border: 1px solid;
+  border-color: var(--highlight) var(--dark-shadow) transparent var(--highlight);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  box-shadow: inset -1px 0 var(--shadow);
+
+  // In front of the others, and one with its page.
+  &.selected {
+    z-index: 1;
+    height: 23px;
+    margin: 0 -2px -2px;
+    padding-inline: 9px;
+  }
+
+  &:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 2px 4px 3px 3px;
+    border: 1px dotted black;
+  }
+}
+
+.panel {
+  @include bevel.window;
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+}

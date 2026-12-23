@@ -177,3 +177,13 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Embedded pages of ours stop the browser's menu themselves. Websites in Internet Explorer can't be reached, so those still show it.
 - In Pinball the right button is the right flipper, and shows no menu.
 - What isn't built is greyed: new files on the desktop, Properties of the desktop, Move and Size, Send To, Restore in the Recycle Bin.
+
+## Taskbar menu, toolbars and Properties
+
+- `src/system/taskbar` holds the options, the toolbars and the folders shown as toolbars, saved in the registry under `taskbar`.
+- Cascade, Tile and Minimize All remember how the windows were (`undoable` in the windows store) until another window opens. The menu then offers "Undo Cascade" and so on. As in Windows, they are greyed when there is nothing to arrange.
+- Toolbars (Address, Links, Desktop, and any folder through "New Toolbar...", at most five) are downloaded when one is first shown. They take at most 65% of the taskbar. What doesn't fit is behind `»`. Choosing a folder's toolbar in the menu again removes it.
+- Taskbar Properties and New Toolbar are programs without a taskbar button (`isOffTaskbar`). Also opened from Start > Settings.
+- Without "Always on top" the taskbar is in front only while it's used, and windows get the whole screen, as they do with "Auto hide".
+- A dialog may belong to no window (`ownerId: null`): the taskbar's own error messages.
+- Not built: the "Start Menu Programs" page's buttons (Add, Remove, Advanced, Clear).

@@ -1,0 +1,101 @@
+@use "../../ui/styles/bevel";
+
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px;
+  font-size: 11px;
+}
+
+.tree {
+  @include bevel.sunken;
+  flex: 1;
+  min-height: 0;
+  padding: 5px;
+  overflow: auto;
+  background: white;
+}
+
+.branch .branch {
+  position: relative;
+  margin-left: 19px;
+
+  // The dotted line to its parent.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -11px;
+    border-left: 1px dotted var(--shadow);
+  }
+
+  &:last-child::before {
+    bottom: auto;
+    height: 9px;
+  }
+
+  > .row::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: -11px;
+    width: 10px;
+    border-top: 1px dotted var(--shadow);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+
+.toggle {
+  position: absolute;
+  left: -15px;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  font-size: 9px;
+  line-height: 6px;
+  text-align: center;
+  background: white;
+  border: 1px solid var(--shadow);
+
+  // The disk itself has no line to sit on.
+  .tree > .branch > .row > & {
+    display: none;
+  }
+}
+
+.folder {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  white-space: nowrap;
+
+  bdi {
+    padding: 1px 2px;
+  }
+
+  &.selected bdi {
+    color: white;
+    background: var(--selection);
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+
+  button {
+    justify-content: center;
+    width: 75px;
+    height: 23px;
+  }
+}

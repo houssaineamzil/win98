@@ -60,6 +60,23 @@ describe("windows", () => {
     });
   });
 
+  it("undoes an arrangement, until another window opens", () => {
+    const [first, second] = [open(), open()];
+    const before = record(first)?.frame;
+    windows.toggleMaximized(second);
+    windows.tileVertically();
+    windows.undoArrangement();
+    expect(record(first)?.frame).toEqual(before);
+    expect(record(second)?.isMaximized).toBe(true);
+    windows.minimizeAll();
+    expect(active()).toBeNull();
+    windows.undoArrangement();
+    expect(active()).toBe(second);
+    windows.cascade();
+    open();
+    expect(useWindows.getState().undoable).toBeNull();
+  });
+
   it("cascades windows so that every title bar shows", () => {
     const [first, second] = [open(), open()];
     windows.cascade();

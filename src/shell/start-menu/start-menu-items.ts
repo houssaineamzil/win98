@@ -9,6 +9,7 @@ import {
   pinball,
   solitaire,
   soundRecorder,
+  taskbarProperties,
   winamp,
 } from "@/apps";
 import { openExternalLink } from "@/shared/external-link";
@@ -130,7 +131,11 @@ export const startMenuItems: readonly StartMenuItem[] = [
     [
       program("Control Panel", "directory_control_panel-1"),
       program("Printers", "printer-1"),
-      program("Taskbar", "start_menu_xp-1"),
+      program(
+        "Taskbar & Start Menu...",
+        taskbarProperties.icon,
+        taskbarProperties.open,
+      ),
       separator,
       program("Folder Options", "directory_folder_options-1"),
     ],

@@ -6,3 +6,6 @@ export const windowLayer = (stackIndex: number): number =>
 
 /** Above every window. */
 export const FLIGHT_LAYER = 1_000_000;
+
+/** Messages from Windows itself. Below the taskbar and the menus. */
+export const SYSTEM_LAYER = FLIGHT_LAYER + 1;

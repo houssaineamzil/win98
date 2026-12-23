@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { Fragment, type RefObject, useEffect, useRef, useState } from "react";
+import { useTaskbar } from "@/system/taskbar";
 import { Icon } from "@/ui";
 import styles from "./start-menu.module.scss";
 import { type StartMenuItem, startMenuItems } from "./start-menu-items";
@@ -140,6 +141,7 @@ interface StartMenuProps {
 }
 
 export const StartMenu = ({ containerRef, onClose }: StartMenuProps) => {
+  const hasSmallIcons = useTaskbar((state) => state.hasSmallIcons);
   useEffect(() => {
     const closeFromOutside = (event: MouseEvent) => {
       const isInside =
@@ -164,7 +166,11 @@ export const StartMenu = ({ containerRef, onClose }: StartMenuProps) => {
   return (
     <nav className={styles.startMenu} aria-label="Start menu">
       <div className={styles.startMenuContent}>
-        <Items items={startMenuItems} iconSize={32} onDone={onClose} />
+        <Items
+          items={startMenuItems}
+          iconSize={hasSmallIcons ? 16 : 32}
+          onDone={onClose}
+        />
       </div>
     </nav>
   );

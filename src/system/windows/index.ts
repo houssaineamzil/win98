@@ -11,7 +11,7 @@ export {
   WindowIdContext,
 } from "./hooks";
 export { useWindows, windows } from "./store";
-export { activeWindowId } from "./transitions";
+export { activeWindowId, canMinimizeAll, canTile } from "./transitions";
 export type {
   CloseGuard,
   WindowFeatures,

@@ -1,3 +1,5 @@
+import type { IconName } from "./icon-name";
+
 export type Shortcut =
   | `Ctrl+${Uppercase<string>}`
   | `Alt+${"Left Arrow" | "Right Arrow" | "Up Arrow" | "Home"}`
@@ -19,6 +21,8 @@ export interface MenuCommand {
   readonly disabled?: boolean;
   /** Draws a checkmark, or a bullet for one choice out of several. */
   readonly mark?: "check" | "bullet" | undefined;
+  /** A small picture on the left. */
+  readonly icon?: IconName;
   /** What a double-click does, drawn bold in right-click menus. */
   readonly isDefault?: boolean;
   /** Shown in the status bar while the mouse is on the entry. */

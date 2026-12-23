@@ -1,10 +1,13 @@
 .root {
   display: flex;
   width: 100dvw;
-  // Keeps every window below the taskbar and Start menu.
-  isolation: isolate;
   position: relative;
   height: calc(100dvh - var(--taskbar-height));
+
+  // When the taskbar hides, or lets windows cover it.
+  &.wholeScreen {
+    height: 100dvh;
+  }
 
   .wallpaper {
     inset: 0;

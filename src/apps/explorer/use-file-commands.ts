@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { openPath } from "@/system/apps";
-import { showError, showMessage } from "@/system/dialogs";
+import { openFile, showError, showMessage } from "@/system/dialogs";
 import {
   type FileEntry,
   FileError,
@@ -197,13 +196,7 @@ export const useFileCommands = ({
     const entry = entries.find(({ path }) => path === id);
     if (!entry) return;
     if (entry.kind === "folder") onOpenFolder(entry.path);
-    else if (!openPath(entry.path)) {
-      void showError(
-        windowId,
-        entry.name,
-        "There is no program on this computer that can open this file yet.",
-      );
-    }
+    else openFile(windowId, entry.path);
   };
 
   const reset = useCallback(() => {
