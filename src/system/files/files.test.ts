@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { openDB } from "idb";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createDatabase } from "@/system/storage";
+import { createDatabase, type ShortcutTarget } from "@/system/storage";
 import { createFileSystem, type FileSystem } from "./file-system";
 import {
   DOCUMENTS,
@@ -11,6 +11,7 @@ import {
   ROOT,
   resolvePath,
 } from "./path";
+import { readShortcut, shortcutText } from "./shortcut";
 
 let files: FileSystem;
 let databases = 0;
@@ -48,6 +49,45 @@ describe("paths", () => {
     "x".repeat(256),
   ])("rejects the name %j", (name) => {
     expect(() => joinPath(ROOT, name)).toThrow("A name cannot be empty");
+  });
+});
+
+describe("shortcuts", () => {
+  const read = (text: string, name = "a.lnk") =>
+    readShortcut(name, new TextEncoder().encode(text));
+
+  it.each<ShortcutTarget>([
+    { kind: "program", id: "notepad" },
+    { kind: "folder", path: ROOT },
+    { kind: "folder", path: DOCUMENTS },
+    { kind: "file", path: "C:\\a.txt" },
+  ])("reads what it wrote: %j", (target) => {
+    expect(read(shortcutText(target))).toEqual(target);
+  });
+
+  it.each([
+    "",
+    "hello",
+    "program:../x",
+    "javascript:alert(1)",
+    "C:\\a*b",
+    // Would go round in circles.
+    "C:\\a.lnk",
+    `C:\\${"x".repeat(9000)}`,
+  ])("is an ordinary file with %j inside", (text) => {
+    expect(read(text)).toBeUndefined();
+  });
+
+  it("stays a shortcut when copied and moved, but not under another name", async () => {
+    const target = { kind: "folder", path: DOCUMENTS } as const;
+    await files.writeText("C:\\a.lnk", shortcutText(target));
+    await files.copy("C:\\a.lnk", "C:\\b.lnk");
+    const moved = await files.move("C:\\a.lnk", "C:\\My Documents\\c.lnk");
+    expect(moved.target).toEqual(target);
+    expect((await files.find("C:\\b.lnk"))?.target).toEqual(target);
+    const renamed = await files.move("C:\\b.lnk", "C:\\b.txt");
+    expect(renamed.target).toBeUndefined();
+    expect(renamed.size).toBe(16);
   });
 });
 

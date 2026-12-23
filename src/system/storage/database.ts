@@ -2,6 +2,11 @@ import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import { retryable } from "@/shared/retryable";
 import { folderEntry, sampleFiles } from "./sample-files";
 
+/** What a shortcut opens. */
+export type ShortcutTarget =
+  | { readonly kind: "file" | "folder"; readonly path: `C:\\${string}` }
+  | { readonly kind: "program"; readonly id: string };
+
 export interface StoredEntry {
   readonly key: string;
   readonly parentKey: string;
@@ -10,6 +15,8 @@ export interface StoredEntry {
   readonly kind: "file" | "folder";
   readonly size: number;
   readonly modifiedAt: number;
+  /** Only for shortcuts. The same as inside the file, to list it faster. */
+  readonly target?: ShortcutTarget;
   /** Only in the Recycle Bin: where it was, and when it was deleted. */
   readonly deleted?: {
     readonly from: `C:\\${string}`;

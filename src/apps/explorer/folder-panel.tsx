@@ -12,6 +12,7 @@ import {
   isSamePath,
   NETWORK,
   RECYCLED,
+  titleOf,
   typeOf,
 } from "@/system/files";
 import { Button, Icon } from "@/ui";
@@ -35,7 +36,7 @@ const EntryDetails = ({ entry }: { readonly entry: FileEntry }) => (
   <>
     <p>
       <b>
-        <bdi>{entry.name}</bdi>
+        <bdi>{titleOf(entry)}</bdi>
       </b>
       <br />
       {typeOf(entry)}

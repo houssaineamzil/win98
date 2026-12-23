@@ -16,11 +16,21 @@ import {
   nameOf,
   parentOf,
   resolvePath,
+  titleOf,
 } from "@/system/files";
 import { Button, Icon, Select, TextInput } from "@/ui";
 import { DialogFrame, type DialogPlacement } from "./dialog-frame";
 import styles from "./file-dialog.module.scss";
 import { useFolder } from "./use-folder";
+
+/** Goes on to what a shortcut opens. Programs stay shortcuts. */
+const findTarget = async (path: FilePath): Promise<FileEntry | null> => {
+  const entry = await files.find(path);
+  if (!entry?.target || entry.target.kind === "program") return entry;
+  const target = await files.find(entry.target.path);
+  if (!target) throw new FileError("not-found");
+  return target;
+};
 
 const SIZE = { width: 440, height: 300 };
 
@@ -66,7 +76,7 @@ export const FileDialog = ({
     if (typedName.trim() === "") return;
     try {
       const typed = resolvePath(typedName, folder);
-      const typedEntry = await files.find(typed);
+      const typedEntry = await findTarget(typed);
       if (typedEntry?.kind === "folder") {
         setFolder(typedEntry.path);
         setFileName(isSaving ? dialog.fileName : "");
@@ -151,7 +161,7 @@ export const FileDialog = ({
             <button
               key={entry.path}
               type="button"
-              title={entry.name}
+              title={titleOf(entry)}
               className={clsx(
                 styles.entry,
                 entry.name === fileName && styles.selected,
@@ -166,7 +176,7 @@ export const FileDialog = ({
             >
               <Icon name={iconFor(entry)} size={16} />
               <span>
-                <bdi>{entry.name}</bdi>
+                <bdi>{titleOf(entry)}</bdi>
               </span>
             </button>
           ))}

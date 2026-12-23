@@ -1,5 +1,25 @@
 import { useEffect, useState } from "react";
-import { extensionOf, type FilePath, ROOT, useListing } from "@/system/files";
+import {
+  extensionOf,
+  type FileEntry,
+  type FilePath,
+  nameOf,
+  ROOT,
+  useListing,
+} from "@/system/files";
+
+/** A shortcut counts as what it opens. */
+const isOfType = (
+  { kind, name, target }: FileEntry,
+  extensions: readonly string[],
+): boolean => {
+  if (kind === "folder" || extensions.length === 0) return true;
+  if (target?.kind === "program") return false;
+  return (
+    target?.kind === "folder" ||
+    extensions.includes(extensionOf(target ? nameOf(target.path) : name))
+  );
+};
 
 /** Lists a folder, showing only files with one of the given extensions. */
 export const useFolder = (
@@ -17,12 +37,7 @@ export const useFolder = (
 
   const entries =
     listing.status === "ready"
-      ? listing.entries.filter(
-          ({ kind, name }) =>
-            kind === "folder" ||
-            extensions.length === 0 ||
-            extensions.includes(extensionOf(name)),
-        )
+      ? listing.entries.filter((entry) => isOfType(entry, extensions))
       : [];
   return { folder, setFolder, listing, entries };
 };

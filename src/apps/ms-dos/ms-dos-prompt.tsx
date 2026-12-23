@@ -1,7 +1,8 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { openPath, runCommand } from "@/system/apps";
-import { files } from "@/system/files";
+import { openFile } from "@/system/dialogs";
+import { files, isShortcutName, nameOf } from "@/system/files";
 import { useContentSize, useWindowId, windows } from "@/system/windows";
 import styles from "./ms-dos-prompt.module.scss";
 import { COLUMNS, ROWS, writeTo } from "./screen";
@@ -23,7 +24,11 @@ const MsDosPrompt = () => {
     let isOpen = true;
     const shell = createShell(files, terminal, {
       start: runCommand,
-      openFile: (path) => openPath(path) !== null,
+      openFile: (path) => {
+        if (!isShortcutName(nameOf(path))) return openPath(path) !== null;
+        openFile(windowId, path);
+        return true;
+      },
       exit: () => void windows.requestClose(windowId),
     });
     const work = async () => {

@@ -1,4 +1,5 @@
 import {
+  cleanName,
   DESKTOP,
   type FileEntry,
   FileError,
@@ -11,6 +12,7 @@ import {
   numbered,
   parentOf,
   RECYCLED,
+  SHORTCUT_ENDING,
 } from "@/system/files";
 import type { Clipboard } from "./clipboard";
 
@@ -43,7 +45,12 @@ export const createTextDocument = async (
   return (await files.writeText(path, "")).path;
 };
 
-export const rename = async (path: FilePath, name: string): Promise<Move> => {
+/** `title` is the name as people see it. */
+export const rename = async (
+  { path, target }: FileEntry,
+  title: string,
+): Promise<Move> => {
+  const name = target ? `${cleanName(title)}${SHORTCUT_ENDING}` : title;
   const { path: to } = await files.move(
     path,
     joinPath(parentOf(path) ?? path, name),

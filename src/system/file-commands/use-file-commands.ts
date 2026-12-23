@@ -1,7 +1,15 @@
 import { useCallback, useMemo, useState } from "react";
 import type { Point } from "@/shared/geometry";
-import { openFile, reportFileErrors, showMessage } from "@/system/dialogs";
+import { findApp, openApp } from "@/system/apps";
 import {
+  openFile,
+  openShortcut,
+  reportFileErrors,
+  showMessage,
+} from "@/system/dialogs";
+import {
+  DESKTOP,
+  DOCUMENTS,
   type FileEntry,
   type FilePath,
   isFilePath,
@@ -11,6 +19,8 @@ import {
   nameOf,
   parentOf,
   RECYCLED,
+  type ShortcutTarget,
+  titleOf,
   typeOf,
 } from "@/system/files";
 import type { WindowId } from "@/system/windows";
@@ -18,7 +28,8 @@ import { dateOf, deletionOf, sizeOf } from "./arrange";
 import { emptyClipboard, useClipboard } from "./clipboard";
 import { confirmDelete, emptyRecycleBin } from "./delete-forever";
 import { useDropped } from "./dropped";
-import { loadActions } from "./load-actions";
+import { loadActions, loadShortcuts } from "./load-actions";
+import type { NewShortcut } from "./shortcuts";
 import { rememberUndo, takeUndo, useUndos } from "./undos";
 
 type Command = (() => void) | undefined;
@@ -33,6 +44,11 @@ export interface FileCommands {
   readonly emptyBin: Command;
   readonly newFolder: Command;
   readonly newTextDocument: Command;
+  readonly newShortcut: Command;
+  /** Next to what is selected. */
+  readonly createShortcut: Command;
+  readonly sendToDesktop: Command;
+  readonly sendToDocuments: Command;
   readonly remove: Command;
   readonly rename: Command;
   readonly showProperties: Command;
@@ -40,6 +56,7 @@ export interface FileCommands {
   readonly cut: Command;
   readonly copy: Command;
   readonly paste: Command;
+  readonly pasteShortcut: Command;
   readonly selectAll: Command;
   readonly invertSelection: Command;
 }
@@ -54,6 +71,11 @@ export interface FileDrop {
 type Selection = ReadonlySet<string>;
 
 const nothing: Selection = new Set();
+
+const targetName = (target: ShortcutTarget): string =>
+  target.kind === "program"
+    ? (findApp(target.id)?.name ?? target.id)
+    : target.path;
 
 interface FileCommandOptions {
   /** The window that shows the files, or `null` for the desktop. */
@@ -109,6 +131,25 @@ export const useFileCommands = ({
         setRenamingId(path);
       });
 
+    /** Shows them selected, when they are made here. */
+    const makeShortcuts = (
+      make: () => ReturnType<typeof createAll>,
+      place: FilePath,
+    ) =>
+      void attempt("Create Shortcut", async () => {
+        const { paths: created, undo } = await make();
+        rememberUndo(undo);
+        if (place === folder) setSelection(new Set(created));
+      });
+    const createAll = async (place: FilePath) => {
+      const { createShortcuts, shortcutTo } = await loadShortcuts();
+      return createShortcuts(selected.map(shortcutTo), place);
+    };
+    const createIn = (place: FilePath): Command =>
+      first && !isInBin
+        ? () => makeShortcuts(() => createAll(place), place)
+        : undefined;
+
     const remove = async () => {
       if (!(await confirmDelete(ownerId, selected, isInBin))) return;
       const { deleteForever, recycle } = await loadActions();
@@ -135,6 +176,19 @@ export const useFileCommands = ({
           : undefined,
       newFolder: isInBin ? undefined : createWith("createFolder"),
       newTextDocument: isInBin ? undefined : createWith("createTextDocument"),
+      newShortcut: isInBin
+        ? undefined
+        : () => void openApp("create-shortcut", folder),
+      createShortcut: createIn(folder),
+      sendToDesktop: createIn(DESKTOP),
+      sendToDocuments:
+        isMovable && !isInBin && !isSamePath(folder, DOCUMENTS)
+          ? () =>
+              void attempt("Error Moving File", async () => {
+                const { paste } = await loadActions();
+                rememberUndo(await paste({ paths, isCut: true }, DOCUMENTS));
+              })
+          : undefined,
       remove: isMovable
         ? () => void attempt("Error Deleting File", remove)
         : undefined,
@@ -145,11 +199,14 @@ export const useFileCommands = ({
       showProperties: first
         ? () =>
             void showMessage(ownerId, {
-              title: `${first.name} Properties`,
+              title: `${titleOf(first)} Properties`,
               message: [
-                first.name,
+                titleOf(first),
                 "",
                 `Type: ${typeOf(first)}`,
+                ...(first.target
+                  ? [`Target: ${targetName(first.target)}`]
+                  : []),
                 `Location: ${parentOf(first.path) ?? first.path}`,
                 ...(first.kind === "file" ? [`Size: ${sizeOf(first)}`] : []),
                 `Modified: ${dateOf(first)}`,
@@ -188,6 +245,14 @@ export const useFileCommands = ({
                 rememberUndo(await paste(clipboard, folder));
               })
           : undefined,
+      pasteShortcut:
+        clipboard.paths.length > 0 && !isInBin
+          ? () =>
+              makeShortcuts(async () => {
+                const { pasteShortcuts } = await loadShortcuts();
+                return pasteShortcuts(clipboard.paths, folder);
+              }, folder)
+          : undefined,
       selectAll: () =>
         setSelection(
           new Set([...fixedIds, ...entries.map(({ path }) => path)]),
@@ -219,7 +284,7 @@ export const useFileCommands = ({
     if (!entry || name === null) return;
     void attempt("Error Renaming File", async () => {
       const { rename, undoRename } = await loadActions();
-      const move = await rename(entry.path, name);
+      const move = await rename(entry, name);
       onRenamed?.(move.from, move.to);
       setSelection(new Set([move.to]));
       rememberUndo(undoRename(move));
@@ -264,8 +329,19 @@ export const useFileCommands = ({
     // Deleted things have to be restored before they open.
     if (commands.isInBin) commands.showProperties?.();
     else if (entry.kind === "folder") onOpenFolder(entry.path);
-    else openFile(ownerId, entry.path);
+    else if (entry.target) {
+      void openShortcut(ownerId, entry.target, onOpenFolder);
+    } else openFile(ownerId, entry.path);
   };
+
+  /** For what is on the desktop without being a file. */
+  const createShortcutTo = (shortcut: NewShortcut) =>
+    void attempt("Create Shortcut", async () => {
+      const { createShortcuts } = await loadShortcuts();
+      const { paths, undo } = await createShortcuts([shortcut], folder);
+      rememberUndo(undo);
+      setSelection(new Set(paths));
+    });
 
   const reset = useCallback(() => {
     setSelection(new Set());
@@ -275,6 +351,7 @@ export const useFileCommands = ({
   return {
     clipboard,
     commands,
+    createShortcutTo,
     drop,
     finishRename,
     open,

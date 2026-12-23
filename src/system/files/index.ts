@@ -1,3 +1,4 @@
+export type { ShortcutTarget } from "@/system/storage";
 export { FileError, type FileErrorCode, withFileErrors } from "./errors";
 export {
   createFileSystem,
@@ -26,5 +27,12 @@ export {
   resolvePath,
 } from "./path";
 export { pictureTypes } from "./picture-types";
+export {
+  isShortcutName,
+  readShortcut,
+  SHORTCUT_ENDING,
+  shortcutText,
+  titleOf,
+} from "./shortcut";
 export { typeOf } from "./type-of";
 export { type Listing, useListing } from "./use-listing";

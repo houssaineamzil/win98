@@ -238,8 +238,17 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Files can be dragged between the desktop, folder windows and onto folder icons: this moves them, and copies them with Ctrl. On the Recycle Bin it deletes them without asking, as Undo and Restore bring them back. Programs and Windows' own folders only move around the desktop.
 - `use-item-drag.ts` knows nothing about files: a view and its items have a `dropTarget`, and the one under the mouse is what the drag reports. Pasting and dropping check every name first, so either all files move or none.
 - Undo is shared by the desktop and every folder window.
-- Not built: dropping a file on a program or its window to open it, shortcuts, Send To, and Auto Arrange in folder windows.
+- Not built: dropping a file on a program or its window to open it, and Auto Arrange in folder windows.
 - The code for windows and dialogs is downloaded right after the desktop shows. `sideEffects` in `package.json` lets the bundler leave out what an index file exports but nobody uses: a file that must run just by being imported needs an entry there.
+
+## Shortcuts
+
+- A shortcut is a file that ends in `.lnk`, with its target as text inside: `program:notepad`, `C:\\a.txt`, or a folder with `\\` at the end. The disk also keeps the target in the file's entry (always worked out from the text again), so lists show the right icon at once. Copying, moving and MS-DOS need nothing special.
+- The ending is never shown (`titleOf`). A `.lnk` file with anything else inside is an ordinary file. A shortcut never points at another shortcut, so opening one always ends.
+- `openShortcut` opens the target, or tells that it was changed or moved. Dropping on a shortcut to a folder drops into that folder. Open dialogs follow shortcuts.
+- Made by Create Shortcut, Paste Shortcut, Send To > Desktop as Shortcut, and the New > Shortcut wizard (`apps/create-shortcut`). Send To > My Documents moves, as Windows does on the same disk.
+- The programs that are always on the desktop aren't `.lnk` files, but Create Shortcut works on them.
+- Not built: finding a target that was moved, shortcuts to websites, changing a shortcut's target or icon, dragging with Ctrl+Shift or the right button, Send To > Floppy and Mail Recipient.
 
 ## Recycle Bin
 

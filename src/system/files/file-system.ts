@@ -5,6 +5,7 @@ import {
 } from "@/system/storage";
 import { FileError, withFileErrors } from "./errors";
 import { type FilePath, keyOf, nameOf, parentOf, RECYCLED, ROOT } from "./path";
+import { readShortcut } from "./shortcut";
 
 export type FileEntry = Omit<StoredEntry, "key" | "parentKey">;
 
@@ -38,6 +39,7 @@ const toEntry = ({
   kind,
   size,
   modifiedAt,
+  target,
   deleted,
 }: StoredEntry): FileEntry => ({
   path,
@@ -45,23 +47,28 @@ const toEntry = ({
   kind,
   size,
   modifiedAt,
+  ...(target && { target }),
   ...(deleted && { deleted }),
 });
 
 const createEntry = (
   path: FilePath,
   kind: StoredEntry["kind"],
-  size: number,
+  /** What's in the file. */
+  bytes?: Uint8Array<ArrayBuffer>,
 ): StoredEntry => {
   const parent = parentOf(path);
+  const name = nameOf(path);
+  const target = bytes && readShortcut(name, bytes);
   return {
     key: keyOf(path),
     parentKey: parent ? keyOf(parent) : "",
     path,
-    name: nameOf(path),
+    name,
     kind,
-    size,
+    size: bytes?.length ?? 0,
     modifiedAt: Date.now(),
+    ...(target && { target }),
   };
 };
 
@@ -170,7 +177,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
       const entry = createEntry(
         existing?.path ?? inside(parent, nameOf(path)),
         "file",
-        bytes.length,
+        bytes,
       );
       await Promise.all([
         stores.entries.put(entry),
@@ -187,7 +194,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
       if (await stores.entries.get(keyOf(path))) {
         throw new FileError("already-exists");
       }
-      const entry = createEntry(inside(parent, nameOf(path)), "folder", 0);
+      const entry = createEntry(inside(parent, nameOf(path)), "folder");
       await Promise.all([stores.entries.put(entry), stores.done]);
       return toEntry(entry);
     });
@@ -208,7 +215,11 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
 
       const targetPath = inside(parent, nameOf(to));
       const moved: StoredEntry = {
-        ...createEntry(targetPath, source.kind, source.size),
+        ...createEntry(
+          targetPath,
+          source.kind,
+          await stores.contents.get(source.key),
+        ),
         modifiedAt: source.modifiedAt,
         ...deletionOf(source, parent),
       };
@@ -221,7 +232,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
         await stores.entries.delete(entry.key);
         await stores.contents.delete(entry.key);
         await stores.entries.put({
-          ...createEntry(path, entry.kind, entry.size),
+          ...createEntry(path, entry.kind, bytes),
           modifiedAt: entry.modifiedAt,
         });
         if (bytes) await stores.contents.put(bytes, keyOf(path));
@@ -267,7 +278,7 @@ export const createFileSystem = (open: () => Promise<Database>): FileSystem => {
         const path = rebase(entry.path, source.path, targetPath);
         const bytes = await stores.contents.get(entry.key);
         await stores.entries.put({
-          ...createEntry(path, entry.kind, entry.size),
+          ...createEntry(path, entry.kind, bytes),
           modifiedAt: entry.modifiedAt,
         });
         if (bytes) await stores.contents.put(bytes, keyOf(path));

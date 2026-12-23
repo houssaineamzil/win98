@@ -6,6 +6,7 @@ import {
   type FileEntry,
   type FilePath,
   folderTitle,
+  titleOf,
   useListing,
 } from "@/system/files";
 import { useTaskbar } from "@/system/taskbar";
@@ -48,7 +49,7 @@ const FolderToolbar = ({ folder, first = [] }: FolderToolbarProps) => {
         ...first,
         ...entries.map((entry) => ({
           id: entry.path,
-          name: entry.name,
+          name: titleOf(entry),
           icon: iconFor(entry),
           run: () => open(entry),
         })),

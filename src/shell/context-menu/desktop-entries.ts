@@ -40,7 +40,7 @@ export const desktopEntries = ({
   command("R&efresh", onRefresh),
   separator,
   command("&Paste", commands.paste),
-  command("Paste &Shortcut"),
+  command("Paste &Shortcut", commands.pasteShortcut),
   ...(commands.undo ? [command("&Undo", commands.undo)] : []),
   separator,
   submenu("Ne&w", newFileEntries(commands)),
@@ -52,6 +52,7 @@ export const desktopEntries = ({
 export const desktopIconEntries = (
   { id, icon, isShortcut }: DesktopItem,
   onOpen: () => void,
+  onCreateShortcut: () => void,
 ): readonly MenuEntry[] => {
   if (id === RECYCLED) {
     const isEmpty = icon === folderIcon(RECYCLED);
@@ -74,7 +75,7 @@ export const desktopIconEntries = (
     command("Cu&t"),
     command("&Copy"),
     separator,
-    command("Create &Shortcut"),
+    command("Create &Shortcut", onCreateShortcut),
     command("&Delete"),
     command("Rena&me"),
     separator,

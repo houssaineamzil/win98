@@ -86,7 +86,7 @@ export const folderEntries = (
   command("R&efresh", () => browser.navigate({ type: "refresh" })),
   separator,
   command("&Paste", commands.paste),
-  command("Paste &Shortcut"),
+  command("Paste &Shortcut", commands.pasteShortcut),
   ...(commands.undo ? [command("&Undo", commands.undo)] : []),
   separator,
   submenu("Ne&w", newFileEntries(commands)),
@@ -135,7 +135,7 @@ const fileMenu = (context: MenuContext): Menu => ({
       : []),
     submenu("&New", newEntries(context)),
     separator,
-    command("Create &Shortcut", undefined, {
+    command("Create &Shortcut", context.commands?.createShortcut, {
       description: "Creates shortcuts to the selected items.",
     }),
     command("&Delete", context.commands?.remove, {
@@ -182,7 +182,7 @@ const editMenu = ({ commands }: MenuContext): Menu => ({
       description:
         "Inserts the items you have copied or cut into the selected location.",
     }),
-    command("Paste &Shortcut", undefined, {
+    command("Paste &Shortcut", commands?.pasteShortcut, {
       description:
         "Creates shortcuts to the items you have copied or cut into the selected location.",
     }),

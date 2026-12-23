@@ -23,6 +23,7 @@ import {
   NETWORK,
   PICTURES,
   RECYCLED,
+  type ShortcutTarget,
   useListing,
 } from "@/system/files";
 import type { WindowId } from "@/system/windows";
@@ -30,12 +31,22 @@ import type { IconViewItem } from "@/ui";
 
 export interface DesktopItem extends IconViewItem {
   readonly open: () => WindowId | null;
+  /** What a shortcut to it opens. */
+  readonly target: ShortcutTarget;
 }
 
 const app = (
   { id, name, icon, open }: InstalledApp,
   options: Pick<IconViewItem, "isShortcut"> = {},
-): DesktopItem => ({ id, name, icon, open, isFixed: true, ...options });
+): DesktopItem => ({
+  id,
+  name,
+  icon,
+  open,
+  target: { kind: "program", id },
+  isFixed: true,
+  ...options,
+});
 
 const folder = (path: FilePath, isFull = false): DesktopItem => {
   const name = folderTitle(path);
@@ -44,6 +55,7 @@ const folder = (path: FilePath, isFull = false): DesktopItem => {
     id: path,
     isFixed: true,
     dropTarget: path,
+    target: { kind: "folder", path },
     name,
     icon,
     open: () => explorer.launch({ address: path }, { title: name, icon }),

@@ -40,13 +40,25 @@ export const listScreenSavers = (): readonly InstalledApp[] =>
     .filter(({ renderScreenSaver }) => renderScreenSaver)
     .sort((a, b) => a.name.localeCompare(b.name));
 
+export const findApp = (id: string): InstalledApp | null =>
+  appsById.get(id) ?? null;
+
 /** Lets one app start another without knowing its code. */
-export const openApp = (id: string): WindowId | null =>
-  appsById.get(id)?.open() ?? null;
+export const openApp = (
+  id: string,
+  path: FilePath | null = null,
+): WindowId | null => {
+  const app = findApp(id);
+  return (path ? app?.openDocument(path) : app?.open()) ?? null;
+};
+
+/** The program that a command like `notepad` or `notepad.exe` starts. */
+export const findProgram = (command: string): InstalledApp | null =>
+  appsByCommand.get(command.toLowerCase().replace(/\.exe$/, "")) ?? null;
 
 /** Starts a program by its command. Returns `false` when there is none. */
 export const runCommand = (command: string, path: FilePath | null): boolean => {
-  const app = appsByCommand.get(command.toLowerCase());
+  const app = findProgram(command);
   if (!app) return false;
   if (path) app.openDocument(path);
   else app.open();
@@ -57,6 +69,9 @@ export const runCommand = (command: string, path: FilePath | null): boolean => {
 export const openPath = (path: FilePath): WindowId | null =>
   documentsByExtension.get(extensionOf(nameOf(path)))?.app.openDocument(path) ??
   null;
+
+/** For files that no program knows. */
+const UNKNOWN: IconName = "file_windows-1";
 
 const folderIcons: readonly (readonly [FilePath, IconName])[] = [
   [ROOT, "hard_disk_drive-1"],
@@ -77,7 +92,13 @@ export const iconFor = ({
   kind,
   name,
   path,
-}: Pick<FileEntry, "kind" | "name" | "path">): IconName =>
-  kind === "folder"
+  target,
+}: Pick<FileEntry, "kind" | "name" | "path" | "target">): IconName => {
+  if (target?.kind === "program") {
+    return findApp(target.id)?.icon ?? UNKNOWN;
+  }
+  if (target) return iconFor({ ...target, name: nameOf(target.path) });
+  return kind === "folder"
     ? folderIcon(path)
-    : (documentsByExtension.get(extensionOf(name))?.icon ?? "file_windows-1");
+    : (documentsByExtension.get(extensionOf(name))?.icon ?? UNKNOWN);
+};

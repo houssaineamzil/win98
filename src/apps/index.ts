@@ -1,5 +1,6 @@
 import type { InstalledApp } from "@/system/apps";
 import { calculator } from "./calculator";
+import { createShortcut } from "./create-shortcut";
 import { displayProperties } from "./display-properties";
 import { explorer, internetExplorer, openAddress } from "./explorer";
 import { flowerBox } from "./flower-box";
@@ -59,4 +60,5 @@ export const apps: readonly InstalledApp[] = [
   taskbarProperties,
   newToolbar,
   displayProperties,
+  createShortcut,
 ];

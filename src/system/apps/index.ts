@@ -8,6 +8,8 @@ export {
 } from "./define-app";
 export { defineScreenSaver } from "./define-screen-saver";
 export {
+  findApp,
+  findProgram,
   folderIcon,
   iconFor,
   installApps,

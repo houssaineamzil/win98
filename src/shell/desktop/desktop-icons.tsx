@@ -6,12 +6,12 @@ import {
   type Menu,
   type MenuEntry,
 } from "@/shared/menu";
-import { iconFor } from "@/system/apps";
 import { contextMenu } from "@/system/context-menu";
 import { useDialogs } from "@/system/dialogs";
 import {
   arrange,
   type FileCommands,
+  iconOf,
   itemEntries,
   type Order,
   useFileCommands,
@@ -88,6 +88,7 @@ export const DesktopIcons = () => {
   const {
     clipboard,
     commands,
+    createShortcutTo,
     drop,
     finishRename,
     open,
@@ -105,19 +106,7 @@ export const DesktopIcons = () => {
   });
 
   const files = useMemo(
-    () =>
-      new Map(
-        entries.map((entry) => [
-          entry,
-          {
-            id: entry.path,
-            name: entry.name,
-            icon: iconFor(entry),
-            ...(entry.kind === "folder" && { dropTarget: entry.path }),
-            isPale: clipboard.isCut && clipboard.paths.includes(entry.path),
-          },
-        ]),
-      ),
+    () => new Map(entries.map((entry) => [entry, iconOf(entry, clipboard)])),
     [entries, clipboard],
   );
   const itemsBy = useCallback(
@@ -170,7 +159,9 @@ export const DesktopIcons = () => {
           contextMenu.open(
             event,
             item
-              ? desktopIconEntries(item, showItem)
+              ? desktopIconEntries(item, showItem, () =>
+                  createShortcutTo({ target: item.target, title: item.name }),
+                )
               : id
                 ? itemEntries(commands, showItem)
                 : desktopEntries({

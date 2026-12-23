@@ -1,5 +1,5 @@
 import { reportFileErrors, showMessage } from "@/system/dialogs";
-import { type FileEntry, files, RECYCLED } from "@/system/files";
+import { type FileEntry, files, RECYCLED, titleOf } from "@/system/files";
 import type { WindowId } from "@/system/windows";
 import { loadActions } from "./load-actions";
 
@@ -11,7 +11,9 @@ export const confirmDelete = async (
 ): Promise<boolean> => {
   const [first] = entries;
   const isOne = entries.length === 1;
-  const what = isOne ? `'${first?.name}'` : `these ${entries.length} items`;
+  const what = isOne
+    ? `'${first && titleOf(first)}'`
+    : `these ${entries.length} items`;
   const answer = await showMessage(ownerId, {
     title: isOne ? "Confirm File Delete" : "Confirm Multiple File Delete",
     message: isForever

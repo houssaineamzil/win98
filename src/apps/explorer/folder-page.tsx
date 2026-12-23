@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from "react";
-import { iconFor } from "@/system/apps";
 import { contextMenu } from "@/system/context-menu";
 import {
   arrange,
   dateOf,
   deletionOf,
   type FileCommands,
+  iconOf,
   itemEntries,
   sizeOf,
   useFileCommands,
@@ -15,7 +15,6 @@ import {
   type FilePath,
   folderTitle,
   isSamePath,
-  isSystemFolder,
   NETWORK,
   parentOf,
   RECYCLED,
@@ -120,13 +119,7 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
   const items = useMemo<readonly IconViewItem[]>(
     () =>
       entries.map((entry) => ({
-        id: entry.path,
-        name: entry.name,
-        icon: iconFor(entry),
-        isFixed: isSystemFolder(entry.path),
-        ...(entry.kind === "folder" &&
-          !commands.isInBin && { dropTarget: entry.path }),
-        isPale: clipboard.isCut && clipboard.paths.includes(entry.path),
+        ...iconOf(entry, clipboard),
         details: commands.isInBin
           ? binDetails(entry)
           : [sizeOf(entry), typeOf(entry), dateOf(entry)],
