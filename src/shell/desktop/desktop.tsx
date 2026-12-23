@@ -7,6 +7,7 @@ import {
   minesweeper,
   notepad,
   paint,
+  solitaire,
 } from "@/apps";
 import { folderIcon, type InstalledApp } from "@/system/apps";
 import {
@@ -54,6 +55,7 @@ const items: readonly DesktopItem[] = [
   app(internetExplorer),
   app(paint, { isShortcut: true }),
   app(minesweeper, { isShortcut: true }),
+  app(solitaire, { isShortcut: true }),
   app(notepad, { isShortcut: true }),
 ];
 

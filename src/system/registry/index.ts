@@ -1,1 +1,1 @@
-export { type RegistryValues, registry } from "./registry";
+export { type RegistryValues, registry, registryReader } from "./registry";

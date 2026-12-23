@@ -3,8 +3,9 @@ import { explorer, internetExplorer } from "./explorer";
 import { minesweeper } from "./minesweeper";
 import { notepad } from "./notepad";
 import { paint } from "./paint";
+import { solitaire } from "./solitaire";
 
-export { explorer, internetExplorer, minesweeper, notepad, paint };
+export { explorer, internetExplorer, minesweeper, notepad, paint, solitaire };
 
 /** Every program on this computer. Add new apps here. */
 export const apps: readonly InstalledApp[] = [
@@ -12,5 +13,6 @@ export const apps: readonly InstalledApp[] = [
   notepad,
   paint,
   minesweeper,
+  solitaire,
   internetExplorer,
 ];

@@ -109,3 +109,15 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Color off shows the board in grey tones, not the separate black and white artwork of the original.
 - New in the system, for every program: `registry` (saved options and scores, database version 3), `showDialog` (a program's own dialogs) and `useContentSize` (windows that fit their content).
 - Not built: Help Topics, flags on touch screens.
+
+## Solitaire
+
+- Our own code. The one in 98.js.org is MIT, but has no scoring, Undo, Deck or Options. Its picture sheet is the original Windows artwork, so that is reused in `public/programs/solitaire/cards.png`.
+- `game.ts` holds the rules as pure functions. An illegal move gives back the same game, which is how the rest knows that nothing happened.
+- The layout matches 98.js.org. The status bar is added below it, as in Windows 98, so the window is 20 pixels taller.
+- Starts with Draw Three, Standard scoring, timed, like Windows 98.
+- Standard: 10 points for a card home, 5 from the deck to a column, 5 for turning a card over, -15 for taking one back, -2 every ten seconds, -20 (Draw Three) or -100 (Draw One) for going through the deck too often, and 700,000 / seconds as a bonus after 30 seconds.
+- Vegas: costs $52, pays $5 a card, and goes through the deck once (Draw One) or three times (Draw Three).
+- Cards are turned over by clicking, and Undo goes back one move, but not past a card that was turned over.
+- `registryReader` checks saved options, for every program. `GroupBox` is new in `ui`. The radio button and checkbox pictures were missing and are drawn by us.
+- Not built: Help Topics, playing with the keyboard, and the small animations on some card backs.

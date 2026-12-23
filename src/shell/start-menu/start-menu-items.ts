@@ -4,6 +4,7 @@ import {
   minesweeper,
   notepad,
   paint,
+  solitaire,
 } from "@/apps";
 import { openExternalLink } from "@/shared/external-link";
 import type { IconName } from "@/shared/icon-name";
@@ -63,6 +64,7 @@ export const startMenuItems: readonly StartMenuItem[] = [
         program("Notepad", notepad.icon, notepad.open),
         program("Paint", paint.icon, paint.open),
         program("SkiFree", "ms_dos_2-1"),
+        program("Solitaire", solitaire.icon, solitaire.open),
       ]),
       folder("Online Services"),
       folder("StartUp"),

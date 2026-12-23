@@ -1,0 +1,59 @@
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.backs {
+  display: grid;
+  grid-template-columns: repeat(6, 71px);
+  gap: 10px 12px;
+
+  input {
+    width: 71px;
+    height: 96px;
+    appearance: none;
+    background-image: url("/programs/solitaire/cards.png");
+    border-radius: 3px;
+
+    &:checked {
+      outline: 3px solid var(--selection);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+
+    &:has(:disabled) {
+      color: gray;
+      text-shadow: 1px 1px 0 white;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+
+  button {
+    width: 75px;
+  }
+}

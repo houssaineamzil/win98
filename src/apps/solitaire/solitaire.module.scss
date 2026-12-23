@@ -1,0 +1,83 @@
+@use "../../ui/styles/bevel";
+
+.root {
+  @include bevel.sunken;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  padding: 2px;
+}
+
+.table {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: green;
+  touch-action: none;
+}
+
+.row {
+  display: flex;
+  justify-content: space-evenly;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 5px;
+
+  & + & {
+    padding-top: 6px;
+  }
+}
+
+.place {
+  position: relative;
+  flex-shrink: 0;
+  width: 71px;
+  height: 96px;
+
+  // Held cards go over every other pile.
+  &.onTop {
+    z-index: 1;
+  }
+}
+
+.pictured,
+.card {
+  background-image: url("/programs/solitaire/cards.png");
+  image-rendering: pixelated;
+}
+
+.stock {
+  cursor: pointer;
+}
+
+.card {
+  position: absolute;
+  width: 71px;
+  height: 96px;
+}
+
+.outline {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid white;
+  border-radius: 3px;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.cascade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.status {
+  flex-shrink: 0;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  height: 20px;
+  padding: 2px 6px;
+  background: white;
+}

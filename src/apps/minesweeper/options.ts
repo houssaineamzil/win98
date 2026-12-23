@@ -1,5 +1,9 @@
 import { create } from "zustand";
-import { type RegistryValues, registry } from "@/system/registry";
+import {
+  type RegistryValues,
+  registry,
+  registryReader,
+} from "@/system/registry";
 import type { Level } from "./game";
 import {
   allowedLevel,
@@ -70,37 +74,22 @@ const levelNames: readonly LevelName[] = [
   "custom",
 ];
 
-/** Anything missing or strange in the registry becomes the default. */
 const fromRegistry = (values: RegistryValues, defaults: Options): Options => {
-  const number = (name: string, fallback: number) => {
-    const value = values[name];
-    return typeof value === "number" && Number.isFinite(value)
-      ? value
-      : fallback;
-  };
-  const isOn = (name: string, fallback: boolean) => {
-    const value = values[name];
-    return typeof value === "boolean" ? value : fallback;
-  };
-  const bestTime = (place: 1 | 2 | 3): BestTime => {
-    const name = values[`Name${place}`];
-    return {
-      seconds: number(`Time${place}`, noTime.seconds),
-      name: typeof name === "string" ? name : noTime.name,
-    };
-  };
+  const saved = registryReader(values);
+  const bestTime = (place: 1 | 2 | 3): BestTime => ({
+    seconds: saved.number(`Time${place}`, noTime.seconds),
+    name: saved.text(`Name${place}`, noTime.name),
+  });
   const { columns, rows, mines } = defaults.customLevel;
   return {
-    levelName:
-      levelNames.find((name) => name === values.Difficulty) ??
-      defaults.levelName,
+    levelName: saved.choice("Difficulty", levelNames, defaults.levelName),
     customLevel: allowedLevel({
-      columns: number("Width", columns),
-      rows: number("Height", rows),
-      mines: number("Mines", mines),
+      columns: saved.number("Width", columns),
+      rows: saved.number("Height", rows),
+      mines: saved.number("Mines", mines),
     }),
-    hasQuestionMarks: isOn("Mark", defaults.hasQuestionMarks),
-    hasColor: isOn("Color", defaults.hasColor),
+    hasQuestionMarks: saved.isOn("Mark", defaults.hasQuestionMarks),
+    hasColor: saved.isOn("Color", defaults.hasColor),
     bestTimes: {
       beginner: bestTime(1),
       intermediate: bestTime(2),
@@ -118,9 +107,7 @@ export const optionsLoaded: Promise<void> = registry
 
 export const saveOptions = (changes: Partial<Options>): void => {
   useOptions.setState(changes);
-  registry.write(KEY, toRegistry(useOptions.getState())).catch(() => {
-    // Without storage the options last until the next refresh.
-  });
+  void registry.write(KEY, toRegistry(useOptions.getState()));
 };
 
 export const isBestTime = (level: RankedLevel, seconds: number): boolean =>
