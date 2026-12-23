@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 /** JavaScript the browser needs before the desktop works. Raise on purpose. */
-const BUDGET_KB = 180;
+const BUDGET_KB = 165;
 
 const html = readFileSync(".next/server/app/index.html", "utf8");
 const scripts = new Set(
