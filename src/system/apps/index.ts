@@ -5,6 +5,7 @@ export {
   defineApp,
   type InstalledApp,
 } from "./define-app";
+export { defineScreenSaver } from "./define-screen-saver";
 export {
   folderIcon,
   iconFor,

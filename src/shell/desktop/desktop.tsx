@@ -8,6 +8,7 @@ import {
   minesweeper,
   notepad,
   paint,
+  pipes,
   solitaire,
   soundRecorder,
 } from "@/apps";
@@ -28,7 +29,7 @@ import styles from "./desktop.module.scss";
 import { WindowHost } from "./window-host";
 
 interface DesktopItem extends IconViewItem {
-  readonly open: () => WindowId;
+  readonly open: () => WindowId | null;
 }
 
 const app = (
@@ -60,6 +61,7 @@ const items: readonly DesktopItem[] = [
   app(soundRecorder, { isShortcut: true }),
   app(solitaire, { isShortcut: true }),
   app(notepad, { isShortcut: true }),
+  app(pipes, { isShortcut: true }),
   app(calculator, { isShortcut: true }),
 ];
 

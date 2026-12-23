@@ -6,6 +6,7 @@ import { installApps } from "@/system/apps";
 import { warnAboutUnsavedWork } from "@/system/session";
 import { loadSettings } from "@/system/settings";
 import { Desktop } from "./desktop/desktop";
+import { ScreenSaverHost } from "./screen-saver/screen-saver-host";
 import { Taskbar } from "./taskbar/taskbar";
 import { WindowSwitcher } from "./window-switcher/window-switcher";
 
@@ -30,6 +31,7 @@ export const Shell = () => {
       <Desktop />
       <Taskbar />
       <WindowSwitcher />
+      <ScreenSaverHost />
     </>
   );
 };

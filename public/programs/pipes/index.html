@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>3D Pipes</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: black;
+      }
+
+      canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="canvas-container">
+      <canvas id="canvas-webgl"></canvas>
+      <canvas id="canvas-2d"></canvas>
+    </div>
+    <!-- The original's controls: its script looks for them. -->
+    <div hidden>
+      <select id="joint-types">
+        <option value="mixed" selected>Mixed</option>
+      </select>
+      <button id="fullscreen-button"></button>
+      <button id="toggle-controls"></button>
+    </div>
+    <script src="lib/three.min.js"></script>
+    <script src="lib/OrbitControls.js"></script>
+    <script src="lib/TeapotBufferGeometry.js"></script>
+    <script src="screensaver.js"></script>
+  </body>
+</html>

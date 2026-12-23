@@ -4,6 +4,7 @@ import { explorer, internetExplorer } from "./explorer";
 import { minesweeper } from "./minesweeper";
 import { notepad } from "./notepad";
 import { paint } from "./paint";
+import { pipes } from "./pipes";
 import { solitaire } from "./solitaire";
 import { soundRecorder } from "./sound-recorder";
 
@@ -14,6 +15,7 @@ export {
   minesweeper,
   notepad,
   paint,
+  pipes,
   solitaire,
   soundRecorder,
 };
@@ -26,6 +28,7 @@ export const apps: readonly InstalledApp[] = [
   minesweeper,
   soundRecorder,
   solitaire,
+  pipes,
   calculator,
   internetExplorer,
 ];

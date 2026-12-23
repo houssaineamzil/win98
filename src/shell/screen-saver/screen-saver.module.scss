@@ -1,0 +1,17 @@
+.root,
+.surface {
+  position: fixed;
+  inset: 0;
+}
+
+.root {
+  // Above the taskbar and every window.
+  z-index: 2147483647;
+  background: black;
+}
+
+.surface {
+  cursor: none;
+  outline: none;
+  touch-action: none;
+}

@@ -36,8 +36,9 @@ export interface InstalledApp {
   readonly icon: IconName;
   readonly documentExtensions: readonly string[];
   readonly documentIcon: IconName | null;
-  open(): WindowId;
-  openDocument(path: FilePath): WindowId;
+  /** `null` when it runs without a window, like a screen saver. */
+  open(): WindowId | null;
+  openDocument(path: FilePath): WindowId | null;
 }
 
 export interface App<Args> extends InstalledApp {
