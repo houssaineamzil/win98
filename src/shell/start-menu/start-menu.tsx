@@ -1,7 +1,14 @@
 import { clsx } from "clsx";
-import { Fragment, type RefObject, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTaskbar } from "@/system/taskbar";
-import { Icon } from "@/ui";
+import { Icon, useMenuKeyboard } from "@/ui";
 import styles from "./start-menu.module.scss";
 import { type StartMenuItem, startMenuItems } from "./start-menu-items";
 
@@ -43,7 +50,8 @@ const FolderItem = ({
         data-submenu-open={isOpen}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        onClick={() => onToggle(true)}
+        // A click without a mouse is the keyboard, which can close it again.
+        onClick={({ detail }) => onToggle(detail > 0 || !isOpen)}
         onMouseEnter={() => {
           timer.current = window.setTimeout(
             () => onToggle(true),
@@ -61,7 +69,7 @@ const FolderItem = ({
         <span className={styles.menuItemArrow} />
       </button>
       {isOpen && (
-        <div className={styles.submenu}>
+        <div className={styles.submenu} data-menu="list">
           {item.items.length === 0 ? (
             <button
               type="button"
@@ -140,7 +148,16 @@ interface StartMenuProps {
   readonly onClose: () => void;
 }
 
-export const StartMenu = ({ containerRef, onClose }: StartMenuProps) => {
+export const StartMenu = ({
+  containerRef,
+  onClose: closeMenu,
+}: StartMenuProps) => {
+  const menuRef = useRef<HTMLElement>(null);
+  const returnKeyboard = useMenuKeyboard(menuRef);
+  const onClose = useCallback(() => {
+    returnKeyboard();
+    closeMenu();
+  }, [returnKeyboard, closeMenu]);
   const hasSmallIcons = useTaskbar((state) => state.hasSmallIcons);
   useEffect(() => {
     const closeFromOutside = (event: MouseEvent) => {
@@ -165,8 +182,17 @@ export const StartMenu = ({ containerRef, onClose }: StartMenuProps) => {
   }, [containerRef, onClose]);
 
   return (
-    <nav className={styles.startMenu} aria-label="Start menu">
-      <div className={styles.startMenuContent}>
+    <nav
+      ref={menuRef}
+      className={styles.startMenu}
+      aria-label="Start menu"
+      onMouseOver={({ target, currentTarget }) => {
+        // Only one item is highlighted: the mouse takes over from the keys.
+        if (!currentTarget.contains(document.activeElement)) return;
+        if (target instanceof Element) target.closest("button")?.focus();
+      }}
+    >
+      <div className={styles.startMenuContent} data-menu="list">
         <Items
           items={startMenuItems}
           iconSize={hasSmallIcons ? 16 : 32}

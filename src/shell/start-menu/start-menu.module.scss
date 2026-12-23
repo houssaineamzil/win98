@@ -60,6 +60,7 @@
   color: black;
 
   &:hover,
+  &:focus,
   &[data-submenu-open="true"] {
     color: white;
     background-color: var(--selection);
@@ -95,6 +96,7 @@
   }
 
   &:hover .menuItemArrow,
+  &:focus .menuItemArrow,
   &[data-submenu-open="true"] .menuItemArrow {
     background-image: url("data:image/gif;base64,R0lGODlhBAAHAJEAAAAAAP///////wAAACH5BAEAAAIALAAAAAAEAAcAAAIIjB4maeyrlCgAOw==");
   }

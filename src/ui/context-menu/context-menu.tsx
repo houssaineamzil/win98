@@ -1,8 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { Point } from "@/shared/geometry";
 import type { MenuEntry } from "@/shared/menu";
 import { MenuPopup } from "../menu-bar/menu-popup";
 import { useDismiss } from "../menu-bar/use-dismiss";
+import { useMenuKeyboard } from "../menu-bar/use-menu-keyboard";
 import styles from "./context-menu.module.scss";
 
 interface ContextMenuProps {
@@ -12,8 +19,17 @@ interface ContextMenuProps {
 }
 
 /** A menu at the mouse. Opens to the other side where there is no room. */
-export const ContextMenu = ({ point, entries, onClose }: ContextMenuProps) => {
+export const ContextMenu = ({
+  point,
+  entries,
+  onClose: closeMenu,
+}: ContextMenuProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
+  const returnKeyboard = useMenuKeyboard(rootRef);
+  const onClose = useCallback(() => {
+    returnKeyboard();
+    closeMenu();
+  }, [returnKeyboard, closeMenu]);
   const [isLeft, setIsLeft] = useState(false);
   const [isUp, setIsUp] = useState(false);
   useDismiss(rootRef, true, onClose);

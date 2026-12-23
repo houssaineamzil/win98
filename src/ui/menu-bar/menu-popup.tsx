@@ -181,6 +181,7 @@ export const MenuPopup = ({
       style={{ marginTop: -moveUp }}
       className={clsx(styles.menuDropdown, align === "right" && styles.right)}
       role="menu"
+      data-menu="list"
     >
       {entries.map((entry, index) => (
         <Fragment key={entryKey(entry, index)}>{renderEntry(entry)}</Fragment>

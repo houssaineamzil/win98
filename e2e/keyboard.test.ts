@@ -190,3 +190,53 @@ test("full screen asks for every key, and gives them back", async ({
   await page.keyboard.press("Meta");
   await expect(start).toHaveCount(0);
 });
+
+test("the Start menu works with the arrows and letters", async ({
+  desktop,
+  page,
+}) => {
+  await desktop.open("Notepad");
+  await page.keyboard.press("Control+Escape");
+  const start = page.getByRole("navigation", { name: "Start menu" });
+  const item = (name: string) =>
+    start.getByRole("button", { name, exact: true });
+  await expect(start).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("p");
+  await expect(item("Accessories")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(item("Programs")).toBeFocused();
+  await expect(item("Accessories")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(start).toHaveCount(0);
+  await expect(desktop.text).toBeFocused();
+  await expect(desktop.text).toHaveValue("");
+
+  await page.keyboard.press("Control+Escape");
+  await expect(start).toBeVisible();
+  for (const key of ["p", "ArrowRight", "c"]) await page.keyboard.press(key);
+  await expect(desktop.window("Calculator")).toBeVisible();
+});
+
+test("right-click menus work with the arrows and letters", async ({
+  desktop,
+  page,
+}) => {
+  await desktop.open("Notepad");
+  await desktop.text.fill("hello");
+  await desktop.text.click({ button: "right" });
+  const entry = (name: string) => page.getByRole("menuitem", { name });
+  await page.keyboard.press("ArrowUp");
+  await expect(entry("Select All")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(desktop.text).toBeFocused();
+  await page.keyboard.type("bye");
+  await expect(desktop.text).toHaveValue("bye");
+
+  await page.mouse.click(1200, 650, { button: "right" });
+  await page.keyboard.press("w");
+  await expect(entry("Folder")).toBeFocused();
+  await page.keyboard.press("f");
+  await expect(page.getByRole("textbox", { name: "New name" })).toBeFocused();
+});

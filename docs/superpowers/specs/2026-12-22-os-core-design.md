@@ -259,7 +259,8 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Alt with a letter opens a menu, Alt or F10 alone goes to the menus, then arrows, Enter, letters and Escape work. After a menu closes, the keyboard goes back to where it was.
 - Ctrl+Esc opens the Start menu and Alt+F4 closes a window, when the computer lets the browser have them.
 - Full screen (F11 or the button beside the clock) also asks for every key with the Keyboard Lock API: Ctrl+W, Ctrl+N, Alt+Tab, the Windows key. Only browsers made from Chromium have it, and Escape has to be held to leave. Without it, full screen still works.
-- Not built: arrow keys in the Start menu and in right-click menus, Alt+Space.
+- The Start menu and right-click menus take the arrows, Enter and letters while they are open, whatever has the keyboard (`useMenuKeyboard`). Every list of a menu has `data-menu`. Entries without an underlined letter go by their first one: a single match opens, several take turns.
+- Not built: Alt+Space.
 
 ## Recycle Bin
 

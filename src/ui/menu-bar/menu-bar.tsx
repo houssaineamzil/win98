@@ -69,7 +69,7 @@ export const MenuBar = ({ menus, onDescribe }: MenuBarProps) => {
         else handleMenuKeys(event);
       }}
     >
-      <div ref={barRef} className={styles.menus} role="menubar">
+      <div ref={barRef} className={styles.menus} role="menubar" data-menu="bar">
         {menus.map(({ label, entries }, index) => (
           <div
             key={label}

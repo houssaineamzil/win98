@@ -1,6 +1,9 @@
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { letterOf } from "@/shared/browser-keys";
+
+/** Marks a list of buttons that the arrows go through: a `list` or a `bar`. */
+const LIST = "[data-menu]";
 
 const isShown = (button: HTMLElement) =>
   button.checkVisibility({ visibilityProperty: true });
@@ -8,9 +11,7 @@ const isShown = (button: HTMLElement) =>
 const buttonsOf = (list: Element): readonly HTMLButtonElement[] =>
   [...list.querySelectorAll<HTMLButtonElement>("button:enabled")].filter(
     // Not the ones of a menu that is open inside this one.
-    (button) =>
-      button.closest('[role="menu"], [role="menubar"]') === list &&
-      isShown(button),
+    (button) => button.closest(LIST) === list && isShown(button),
   );
 
 const findByLetter = (list: Element, letter: string) =>
@@ -21,7 +22,7 @@ const findByLetter = (list: Element, letter: string) =>
 /** Opens the menu of a button and goes to its first entry. */
 const enter = (button: HTMLButtonElement): void => {
   if (button.ariaExpanded !== "true") flushSync(() => button.click());
-  const menu = button.parentElement?.querySelector(':scope > [role="menu"]');
+  const menu = button.parentElement?.querySelector(`:scope > ${LIST}`);
   if (menu) buttonsOf(menu)[0]?.focus();
 };
 
@@ -32,7 +33,7 @@ const press = (button: HTMLButtonElement): void => {
 
 /** Goes to the menus of `root`, or opens the one with an underlined letter. */
 export const enterMenuBar = (root: Element, letter: string | null): boolean => {
-  const bar = root.querySelector('[role="menubar"]');
+  const bar = root.querySelector('[data-menu="bar"]');
   if (!bar) return false;
   const button = letter ? findByLetter(bar, letter) : buttonsOf(bar)[0];
   if (!button) return false;
@@ -53,7 +54,7 @@ const step = (
 /** Left and Right in the bar itself, or from a menu to the one beside it. */
 const goAlongBar = (button: HTMLButtonElement, by: 1 | -1) => {
   const container = button.closest("[data-bar-item]");
-  const bar = button.closest('[role="menubar"]');
+  const bar = button.closest('[data-menu="bar"]');
   const own = container?.querySelector<HTMLButtonElement>(":scope > button");
   const next = bar && own && step(bar, own, by);
   if (!next) return;
@@ -62,9 +63,9 @@ const goAlongBar = (button: HTMLButtonElement, by: 1 | -1) => {
 };
 
 const run = (button: HTMLButtonElement, key: string): boolean => {
-  const list = button.closest('[role="menu"], [role="menubar"]');
+  const list = button.closest<HTMLElement>(LIST);
   if (!list) return false;
-  const isInBar = list.role === "menubar";
+  const isInBar = list.dataset.menu === "bar";
   const hasMenu = button.ariaHasPopup === "menu";
   switch (key) {
     case "ArrowDown":
@@ -80,7 +81,7 @@ const run = (button: HTMLButtonElement, key: string): boolean => {
       else goAlongBar(button, 1);
       return true;
     case "ArrowLeft": {
-      const parent = list.parentElement?.closest('[role="menu"]');
+      const parent = list.parentElement?.closest('[data-menu="list"]');
       const opener = list.previousElementSibling;
       if (!isInBar && parent && opener instanceof HTMLButtonElement) {
         opener.focus();
@@ -97,18 +98,74 @@ const run = (button: HTMLButtonElement, key: string): boolean => {
   }
 };
 
-/** Arrows, Enter and the underlined letters, while a menu has the keyboard. */
-export const handleMenuKeys = (event: KeyboardEvent<HTMLElement>): void => {
-  if (!(event.target instanceof Element)) return;
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
+/** Without underlined letters, entries go by the first one of their name. */
+const nextByFirstLetter = (list: Element, letter: string) => {
+  const matches = buttonsOf(list).filter(
+    (button) =>
+      !button.querySelector("[data-access-key]") &&
+      button.textContent.trim().toLowerCase().startsWith(letter),
+  );
+  const { activeElement } = document;
+  const current = matches.findIndex((button) =>
+    button.isSameNode(activeElement),
+  );
+  return { next: matches[(current + 1) % matches.length], matches };
+};
+
+const pressLetter = (list: Element, letter: string): void => {
+  const chosen = findByLetter(list, letter);
+  if (chosen) {
+    press(chosen);
+    return;
+  }
+  const { next, matches } = nextByFirstLetter(list, letter);
+  next?.focus();
+  // With several, people choose one with Enter.
+  if (next && matches.length === 1) press(next);
+};
+
+const hasModifier = ({
+  ctrlKey,
+  metaKey,
+  altKey,
+}: Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey">) =>
+  ctrlKey || metaKey || altKey;
+
+/** Runs a key on the button that has the keyboard. */
+const pressOn = (button: HTMLButtonElement, event: KeyboardEvent): boolean => {
+  const list = button.closest(LIST);
+  if (!list) return false;
+  const letter = letterOf(event);
+  if (letter) pressLetter(list, letter);
+  return letter !== null || run(button, event.key);
+};
+
+/** Arrows, Enter and letters, while a menu bar has the keyboard. */
+export const handleMenuKeys = (
+  event: ReactKeyboardEvent<HTMLElement>,
+): void => {
+  if (!(event.target instanceof Element) || hasModifier(event)) return;
   const button = event.target.closest("button");
-  const list = button?.closest('[role="menu"], [role="menubar"]');
-  if (!button || !list) return;
-  const letter = letterOf(event.nativeEvent);
-  const chosen = letter && findByLetter(list, letter);
-  if (chosen) press(chosen);
-  else if (!run(button, event.key) && !letter) return;
+  if (!button || !pressOn(button, event.nativeEvent)) return;
   event.preventDefault();
   // Neither the program below nor its shortcuts should get this key.
   event.stopPropagation();
+};
+
+/** The same for an open menu that doesn't have the keyboard yet. */
+export const pressMenuKey = (root: Element, event: KeyboardEvent): boolean => {
+  if (hasModifier(event)) return false;
+  const { activeElement } = document;
+  const button = root.contains(activeElement)
+    ? activeElement?.closest("button")
+    : null;
+  if (button) return pressOn(button, event);
+  const list = root.querySelector(LIST);
+  if (!list) return false;
+  const letter = letterOf(event);
+  if (letter) pressLetter(list, letter);
+  else if (event.key === "ArrowDown") buttonsOf(list)[0]?.focus();
+  else if (event.key === "ArrowUp") buttonsOf(list).at(-1)?.focus();
+  else return false;
+  return true;
 };

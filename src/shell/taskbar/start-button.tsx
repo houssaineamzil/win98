@@ -1,6 +1,5 @@
-import { useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Button, Icon } from "@/ui";
-import { StartMenu } from "../start-menu/start-menu";
 import {
   closeStartMenu,
   toggleStartMenu,
@@ -8,9 +7,16 @@ import {
 } from "../start-menu/use-start-menu";
 import styles from "./taskbar.module.scss";
 
+const loadStartMenu = async () => ({
+  default: (await import("../start-menu/start-menu")).StartMenu,
+});
+const StartMenu = lazy(loadStartMenu);
+
 export const StartButton = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const { isOpen } = useStartMenu();
+  // Right after the desktop shows, so it opens at once.
+  useEffect(() => void loadStartMenu(), []);
 
   return (
     <div
@@ -28,7 +34,11 @@ export const StartButton = () => {
         <Icon name="windows-3" size={16} />
         <b>Start</b>
       </Button>
-      {isOpen && <StartMenu containerRef={rootRef} onClose={closeStartMenu} />}
+      {isOpen && (
+        <Suspense>
+          <StartMenu containerRef={rootRef} onClose={closeStartMenu} />
+        </Suspense>
+      )}
     </div>
   );
 };

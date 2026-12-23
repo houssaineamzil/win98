@@ -14,6 +14,7 @@ export type { ItemDrop } from "./icon-view/use-item-drag";
 export { MenuBar } from "./menu-bar/menu-bar";
 export { MenuButton } from "./menu-bar/menu-button";
 export { enterMenuBar } from "./menu-bar/menu-keys";
+export { useMenuKeyboard } from "./menu-bar/use-menu-keyboard";
 export { Message } from "./message/message";
 export { Radio } from "./radio/radio";
 export { Range } from "./range/range";
