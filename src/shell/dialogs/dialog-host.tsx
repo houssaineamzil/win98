@@ -3,6 +3,7 @@ import { centerOver, type Rect } from "@/shared/geometry";
 import { type DialogRequest, useDialogs } from "@/system/dialogs";
 import { useIsActiveWindow, useWindows } from "@/system/windows";
 import { windowLayer } from "../desktop/layers";
+import { DialogFrame } from "./dialog-frame";
 import { FileDialog } from "./file-dialog";
 import { MessageDialog } from "./message-dialog";
 
@@ -35,11 +36,17 @@ const Dialog = ({
     isHidden: owner.isMinimized,
     isBlocked: !isTopDialog,
   };
-  return dialog.kind === "message" ? (
-    <MessageDialog dialog={dialog} {...placement} />
-  ) : (
-    <FileDialog dialog={dialog} {...placement} />
-  );
+  if (dialog.kind === "message") {
+    return <MessageDialog dialog={dialog} {...placement} />;
+  }
+  if (dialog.kind === "app") {
+    return (
+      <DialogFrame dialog={dialog} size={dialog.size} {...placement}>
+        {dialog.content}
+      </DialogFrame>
+    );
+  }
+  return <FileDialog dialog={dialog} {...placement} />;
 };
 
 export const DialogHost = () => {

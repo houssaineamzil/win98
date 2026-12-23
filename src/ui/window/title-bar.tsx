@@ -14,8 +14,9 @@ export interface TitleBarProps {
   readonly title: string;
   readonly icon?: IconName | undefined;
   readonly isMaximized?: boolean;
-  /** Leave an action out to hide its button. */
+  /** Leave this out in dialogs: they only have a Close button. */
   readonly onMinimize?: (() => void) | undefined;
+  /** Without it, windows show the button greyed out. */
   readonly onToggleMaximized?: (() => void) | undefined;
   readonly onClose: () => void;
 }
@@ -23,7 +24,7 @@ export interface TitleBarProps {
 interface ControlProps {
   readonly label: string;
   readonly glyph: ReactNode;
-  readonly onClick: () => void;
+  readonly onClick: (() => void) | undefined;
 }
 
 const Control = ({ label, glyph, onClick }: ControlProps) => (
@@ -31,6 +32,7 @@ const Control = ({ label, glyph, onClick }: ControlProps) => (
     isIcon
     className={styles.button}
     onClick={onClick}
+    disabled={!onClick}
     aria-label={label}
     title={label}
   >
@@ -57,7 +59,7 @@ export const TitleBar = ({
           onClick={onMinimize}
         />
       )}
-      {onToggleMaximized && (
+      {(onMinimize ?? onToggleMaximized) && (
         <Control
           label={isMaximized ? "Restore" : "Maximize"}
           glyph={isMaximized ? <RestoreGlyph /> : <MaximizeGlyph />}

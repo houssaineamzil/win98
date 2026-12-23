@@ -21,16 +21,22 @@ export interface Settings {
   readonly timeZone: string;
 }
 
+/** What one program saved. Check each value: older versions wrote them too. */
+export type RegistryValues = Readonly<
+  Record<string, string | number | boolean>
+>;
+
 interface Schema extends DBSchema {
   entries: { key: string; value: StoredEntry; indexes: { parent: string } };
   /** Kept apart from `entries` so listing a folder doesn't read its files. */
   contents: { key: string; value: Uint8Array<ArrayBuffer> };
   settings: { key: "current"; value: Settings };
+  registry: { key: string; value: RegistryValues };
 }
 
 export type Database = IDBPDatabase<Schema>;
 
-const VERSION = 2;
+const VERSION = 3;
 
 const connect = (name: string): Promise<Database> =>
   openDB<Schema>(name, VERSION, {
@@ -60,6 +66,7 @@ const connect = (name: string): Promise<Database> =>
           if (!(await entries.get(entry.key))) await entries.put(entry);
         }
       }
+      if (oldVersion < 3) database.createObjectStore("registry");
       await transaction.done;
     },
     blocking(_currentVersion, _blockedVersion, event) {

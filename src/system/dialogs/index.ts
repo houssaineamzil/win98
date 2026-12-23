@@ -1,4 +1,5 @@
 export {
+  type AppDialogRequest,
   type ChosenFile,
   chooseFileToOpen,
   chooseFileToSave,
@@ -8,6 +9,7 @@ export {
   type FileType,
   type MessageDialogRequest,
   type MessageIcon,
+  showDialog,
   showError,
   showMessage,
   useDialogs,

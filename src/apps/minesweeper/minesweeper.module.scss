@@ -1,0 +1,65 @@
+// Every size here comes from the original: see FRAME in minesweeper.tsx.
+
+@mixin edge($top-left, $bottom-right) {
+  border: 2px solid;
+  border-color: $top-left $bottom-right $bottom-right $top-left;
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 2px;
+  padding: 6px;
+  background: var(--face);
+  box-shadow:
+    0 0 0 1px #444,
+    0 0 0 2px #b5b5b5;
+  @include edge(var(--highlight), var(--shadow));
+
+  &.withoutColor {
+    filter: grayscale(1);
+  }
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 6px;
+  @include edge(var(--shadow), var(--highlight));
+}
+
+.board {
+  display: grid;
+  @include edge(var(--shadow), var(--highlight));
+}
+
+.tile,
+.digit,
+.face {
+  background-image: url("/programs/minesweeper/sprite.png");
+  image-rendering: pixelated;
+}
+
+.tile {
+  height: 16px;
+}
+
+.counter {
+  display: flex;
+  border: 1px solid;
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+}
+
+.digit {
+  width: 13px;
+  height: 23px;
+}
+
+.face {
+  width: 26px;
+  height: 26px;
+}

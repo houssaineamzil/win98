@@ -52,7 +52,7 @@ Lint enforces the last column. It also rejects `any`, `unknown` and `as` casts. 
 2. Default-export the component from `paint.tsx`. It receives `{ args }`, fully typed.
 3. Add it to the list in `src/apps/index.ts`, and to the Start menu in `src/shell/start-menu/start-menu-items.ts`.
 
-For a game, use `window: { size, resizable: false, maximizable: false }`.
+For a game, use `window: { size, resizable: false, maximizable: false }`, and `useContentSize(size)` to make the window fit the board. Minesweeper (`src/apps/minesweeper`) shows how.
 
 Inside an app:
 
@@ -62,6 +62,8 @@ Inside an app:
 | Ask before closing     | `useCloseGuard(hasUnsavedChanges, guard)`               |
 | Read and write files   | `files.readText(path)`, `files.writeBytes(path, bytes)` |
 | Show dialogs           | `showMessage`, `chooseFileToOpen`, `chooseFileToSave`   |
+| Show your own dialog   | `showDialog(windowId, { title, size, render, ... })`    |
+| Save options or scores | `registry.read(key)`, `registry.write(key, values)`     |
 
 Notepad (`src/apps/notepad`) uses all of these and is a good example to copy.
 

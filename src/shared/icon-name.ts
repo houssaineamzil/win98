@@ -662,6 +662,7 @@ export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
   "executable-1",
   "file_lines-1",
   "file_program_group-1",
+  "game_mine_1-1",
   "hard_disk_drive-1",
   "help_book_cool-1",
   "html-4",

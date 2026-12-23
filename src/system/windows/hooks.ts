@@ -1,4 +1,5 @@
-import { createContext, use, useEffect } from "react";
+import { createContext, use, useEffect, useLayoutEffect } from "react";
+import type { Size } from "@/shared/geometry";
 import type { IconName } from "@/shared/icon-name";
 import type { Menu } from "@/shared/menu";
 import { useWindows, windows } from "./store";
@@ -37,6 +38,22 @@ export const useWindowMenus = (
     () => windows.update(id, { menus, drawsOwnMenus }),
     [id, menus, drawsOwnMenus],
   );
+};
+
+/** Makes the window exactly big enough for what is in it. */
+export const useContentSize = ({ width, height }: Size): void => {
+  const id = useWindowId();
+  // Before painting, so the window never shows at the wrong size.
+  useLayoutEffect(
+    () => windows.update(id, { contentSize: { width, height } }),
+    [id, width, height],
+  );
+};
+
+/** Whether this window is minimized, for programs that then pause. */
+export const useIsMinimized = (): boolean => {
+  const id = useWindowId();
+  return useWindows((state) => state.windows[id]?.isMinimized ?? false);
 };
 
 /** Asks `guard` before closing while there is unsaved work. */

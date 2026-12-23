@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { create } from "zustand";
+import type { Size } from "@/shared/geometry";
 import type { FilePath } from "@/system/files";
 import { useWindows, type WindowId, windows } from "@/system/windows";
 
@@ -45,7 +47,15 @@ export interface ChosenFile {
   readonly typeIndex: number;
 }
 
-export type DialogRequest = MessageDialogRequest | FileDialogRequest;
+/** A dialog that only one program has. */
+export interface AppDialogRequest extends DialogBase {
+  readonly kind: "app";
+  readonly size: Size;
+  readonly content: ReactNode;
+}
+
+export type DialogRequest =
+  MessageDialogRequest | FileDialogRequest | AppDialogRequest;
 
 interface DialogsState {
   readonly dialogs: readonly DialogRequest[];
@@ -123,6 +133,27 @@ export const showError = async (
     dismissButton: "ok",
   });
 };
+
+interface AppDialogOptions<Answer> {
+  readonly title: string;
+  readonly size: Size;
+  /** The answer when the dialog is closed or Escape is pressed. */
+  readonly dismissAnswer: Answer;
+  readonly render: (answer: (value: Answer) => void) => ReactNode;
+}
+
+/** Shows a program's own dialog on top of its window. */
+export const showDialog = <Answer>(
+  ownerId: WindowId,
+  { render, dismissAnswer, ...options }: AppDialogOptions<Answer>,
+): Promise<Answer> =>
+  ask<Answer>(ownerId, (base, answer) => ({
+    ...base,
+    ...options,
+    kind: "app",
+    content: render(answer),
+    dismiss: () => answer(dismissAnswer),
+  }));
 
 type FileOptions = Pick<
   FileDialogRequest,

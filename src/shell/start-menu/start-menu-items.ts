@@ -1,4 +1,10 @@
-import { explorer, internetExplorer, notepad, paint } from "@/apps";
+import {
+  explorer,
+  internetExplorer,
+  minesweeper,
+  notepad,
+  paint,
+} from "@/apps";
 import { openExternalLink } from "@/shared/external-link";
 import type { IconName } from "@/shared/icon-name";
 import { openPath } from "@/system/apps";
@@ -53,7 +59,7 @@ export const startMenuItems: readonly StartMenuItem[] = [
         folder("Internet Tools"),
         folder("System Tools"),
         program("Calculator", "calculator-1"),
-        program("Minesweeper", "game_mine_1-1"),
+        program("Minesweeper", minesweeper.icon, minesweeper.open),
         program("Notepad", notepad.icon, notepad.open),
         program("Paint", paint.icon, paint.open),
         program("SkiFree", "ms_dos_2-1"),

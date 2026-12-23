@@ -1,7 +1,13 @@
 import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { explorer, internetExplorer, notepad, paint } from "@/apps";
+import {
+  explorer,
+  internetExplorer,
+  minesweeper,
+  notepad,
+  paint,
+} from "@/apps";
 import { folderIcon, type InstalledApp } from "@/system/apps";
 import {
   DOCUMENTS,
@@ -47,6 +53,7 @@ const items: readonly DesktopItem[] = [
   folder(PICTURES),
   app(internetExplorer),
   app(paint, { isShortcut: true }),
+  app(minesweeper, { isShortcut: true }),
   app(notepad, { isShortcut: true }),
 ];
 

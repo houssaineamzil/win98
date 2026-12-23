@@ -1,9 +1,11 @@
+import type { RefObject } from "react";
 import {
   type KeyboardEvent,
   memo,
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
 } from "react";
 import { findCommandByShortcut } from "@/shared/menu";
@@ -12,6 +14,7 @@ import {
   useWindows,
   type WindowId,
   WindowIdContext,
+  type WindowRecord,
   windows,
 } from "@/system/windows";
 import {
@@ -67,6 +70,27 @@ const useContentFocus = (isActive: boolean) => {
   return { contentRef, rememberFocus };
 };
 
+/** Sizes the frame so that the app gets the room it asked for. */
+const useFitContent = (
+  window: WindowRecord | undefined,
+  contentRef: RefObject<HTMLElement | null>,
+) => {
+  const isMinimized = window?.isMinimized ?? false;
+  const hasMenus = (window?.menus.length ?? 0) > 0;
+  const contentSize = window?.contentSize;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the content or the space around it changes, not when the window moves.
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!window || !contentSize || !content || isMinimized) return;
+    const { frame } = window;
+    windows.resize(window.id, {
+      width: frame.width - content.clientWidth + contentSize.width,
+      height: frame.height - content.clientHeight + contentSize.height,
+    });
+  }, [contentSize, hasMenus, isMinimized]);
+};
+
 /** Connects one open window to its frame, menus and app. */
 export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
   const window = useWindows((state) => state.windows[id]);
@@ -77,6 +101,8 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
   const { contentRef, rememberFocus } = useContentFocus(
     isActive && !isBlocked && !isMinimized,
   );
+
+  useFitContent(window, contentRef);
 
   if (!window) return null;
   const { title, icon, features, menus } = window;

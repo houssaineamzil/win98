@@ -105,7 +105,7 @@ test("programs that don't exist yet are disabled", async ({
   page,
 }) => {
   await desktop.start("Programs", "Accessories");
-  for (const name of ["Minesweeper", "SkiFree"]) {
+  for (const name of ["Calculator", "SkiFree"]) {
     await expect(
       page.getByRole("button", { name, exact: true }),
     ).toBeDisabled();

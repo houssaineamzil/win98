@@ -1,0 +1,98 @@
+.custom {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 12px 12px;
+}
+
+.fields,
+.buttons {
+  display: flex;
+  flex-direction: column;
+}
+
+.fields {
+  gap: 6px;
+}
+
+.buttons {
+  gap: 16px;
+
+  button {
+    width: 64px;
+  }
+}
+
+.field {
+  display: flex;
+  align-items: center;
+
+  span {
+    width: 48px;
+  }
+
+  input {
+    width: 40px;
+    height: 22px;
+    padding: 2px 4px;
+  }
+}
+
+.winner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  text-align: center;
+
+  input {
+    width: 150px;
+    height: 22px;
+    padding: 2px 4px;
+  }
+
+  button {
+    width: 64px;
+  }
+}
+
+.best {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 12px 10px;
+
+  table {
+    border-spacing: 0;
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  th {
+    width: 84px;
+    font-weight: inherit;
+    text-align: left;
+  }
+
+  td {
+    padding: 1px 0;
+    white-space: nowrap;
+  }
+
+  .name {
+    width: 134px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.row {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+
+  button {
+    min-width: 64px;
+  }
+}

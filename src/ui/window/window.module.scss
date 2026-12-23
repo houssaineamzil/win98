@@ -158,6 +158,15 @@
       &:active svg {
         transform: translate(1px, 1px);
       }
+
+      &:disabled svg {
+        transform: none;
+        filter: drop-shadow(1px 1px white);
+
+        path {
+          fill: var(--shadow);
+        }
+      }
     }
   }
 }

@@ -120,6 +120,23 @@ export const setFrame = (
 ): WindowsState =>
   updateWindow(state, id, { frame: keepReachable(frame, state.area) });
 
+export const resizeWindow = (
+  state: WindowsState,
+  id: WindowId,
+  size: Size,
+): WindowsState => {
+  const { area } = state;
+  const frame = state.windows[id]?.frame;
+  if (!frame) return state;
+  const keepInside = (position: number, length: number, space = Infinity) =>
+    Math.max(0, Math.min(position, space - length));
+  return setFrame(state, id, {
+    ...size,
+    x: keepInside(frame.x, size.width, area?.width),
+    y: keepInside(frame.y, size.height, area?.height),
+  });
+};
+
 /** Keeps every title bar reachable when the browser window changes size. */
 export const setArea = (state: WindowsState, area: Size): WindowsState =>
   state.stack.reduce<WindowsState>(

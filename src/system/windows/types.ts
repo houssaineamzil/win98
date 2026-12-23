@@ -22,6 +22,8 @@ export interface WindowRecord {
   readonly icon: IconName;
   /** Where the window sits when it isn't maximized. */
   readonly frame: Rect;
+  /** For windows that are exactly as big as what is in them. */
+  readonly contentSize: Size | null;
   readonly isMaximized: boolean;
   readonly isMinimized: boolean;
   readonly features: WindowFeatures;

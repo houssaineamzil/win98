@@ -1,6 +1,8 @@
 export {
   useCloseGuard,
+  useContentSize,
   useIsActiveWindow,
+  useIsMinimized,
   useWindowIcon,
   useWindowId,
   useWindowMenus,

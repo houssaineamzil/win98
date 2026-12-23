@@ -20,6 +20,7 @@ type WindowChanges = Partial<
     | "hasUnsavedChanges"
     | "closeGuard"
     | "dialogCount"
+    | "contentSize"
   >
 >;
 
@@ -34,6 +35,7 @@ const open = ({ size, ...options }: NewWindow): WindowId => {
       ...options,
       id,
       frame: transitions.nextFrame(state, size),
+      contentSize: null,
       isMaximized: false,
       isMinimized: false,
       menus: [],
@@ -85,6 +87,9 @@ export const windows = {
     useWindows.setState((state) => transitions.toggleMaximized(state, id)),
   setFrame: (id: WindowId, frame: Rect): void =>
     useWindows.setState((state) => transitions.setFrame(state, id, frame)),
+  /** Changes the size, and moves the window if it would leave the screen. */
+  resize: (id: WindowId, size: Size): void =>
+    useWindows.setState((state) => transitions.resizeWindow(state, id, size)),
   setArea: (area: Size): void =>
     useWindows.setState((state) => transitions.setArea(state, area)),
   update: (id: WindowId, changes: WindowChanges): void =>

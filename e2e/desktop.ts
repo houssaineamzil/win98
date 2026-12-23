@@ -72,11 +72,13 @@ export const test = base.extend<{ desktop: Desktop; problems: string[] }>({
     { auto: true },
   ],
   desktop: async ({ page }, use) => {
-    await page.route(/web\.archive\.org|live\.com|example\.com/, (route) =>
-      route.fulfill({
-        contentType: "text/html",
-        body: `<h1>${route.request().url()}</h1>`,
-      }),
+    await page.route(
+      /web\.archive\.org|bing\.com|live\.com|example\.com/,
+      (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          body: `<h1>${route.request().url()}</h1>`,
+        }),
     );
     // Only old.com was saved in 1998.
     await page.route("https://archive.org/wayback/available?**", (route) =>

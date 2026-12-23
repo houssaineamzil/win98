@@ -97,3 +97,15 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Fixed in our copy: thin outlines had a hole on some graphics cards, so fills leaked out of circles.
 - Saves BMP (1, 4, 8, 24 bit), JPEG, PNG and TIFF. Browsers can't write GIF or WebP, so those open and are saved as another type.
 - Not built: Help Topics, Recent File, and a way back to the original wallpaper (needs Display Properties).
+
+## Minesweeper
+
+- Our own code. The one in 98.js.org has no licence that we could find, and can't be won. Its picture sheet is original Windows artwork, so that is reused (recoloured to the Windows Standard greys) in `public/programs/minesweeper/sprite.png`.
+- `game.ts` holds the rules as pure functions; the dice are passed in, so tests can choose where mines go.
+- Sizes match 98.js.org exactly. So do the levels: Beginner is 9x9 there, although Windows 98 itself used 8x8. It opens on Intermediate the first time, like there.
+- The first click never hits a mine: mines are laid after it. The clock starts at 1, stops at 999, and waits while the window is minimized.
+- Both buttons, the middle button, or Shift with the left button open the cells around a number.
+- Custom boards are 9 to 30 wide, 9 to 24 high, with 10 to (width - 1) x (height - 1) mines.
+- Color off shows the board in grey tones, not the separate black and white artwork of the original.
+- New in the system, for every program: `registry` (saved options and scores, database version 3), `showDialog` (a program's own dialogs) and `useContentSize` (windows that fit their content).
+- Not built: Help Topics, flags on touch screens.
