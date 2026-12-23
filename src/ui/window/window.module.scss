@@ -222,3 +222,10 @@
     padding-left: 2px;
   }
 }
+
+.frameless {
+  position: absolute;
+  inset: 0;
+  // Only what the program draws gets the mouse.
+  pointer-events: none;
+}

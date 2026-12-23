@@ -13,6 +13,8 @@ export interface WindowFeatures {
   readonly resizable: boolean;
   readonly minimizable: boolean;
   readonly maximizable: boolean;
+  /** The program draws its own windows, anywhere on the desktop. */
+  readonly isFrameless?: boolean;
 }
 
 export interface WindowRecord {

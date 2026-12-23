@@ -1,0 +1,9 @@
+.root {
+  position: absolute;
+  inset: 0;
+
+  // Has no size of its own, only the windows and menus in it.
+  > * {
+    pointer-events: auto;
+  }
+}

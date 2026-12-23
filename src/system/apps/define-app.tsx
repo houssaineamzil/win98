@@ -3,7 +3,12 @@ import type { Size } from "@/shared/geometry";
 import type { IconName } from "@/shared/icon-name";
 import { retryable } from "@/shared/retryable";
 import type { FilePath } from "@/system/files";
-import { type WindowFeatures, type WindowId, windows } from "@/system/windows";
+import {
+  useWindows,
+  type WindowFeatures,
+  type WindowId,
+  windows,
+} from "@/system/windows";
 
 export interface AppProps<Args> {
   readonly args: Args;
@@ -22,6 +27,8 @@ export interface AppDefinition<Args> {
   /** What the app starts with when nothing specific is opened. */
   readonly defaultArgs: Args;
   readonly window: Partial<WindowFeatures> & { readonly size: Size };
+  /** Opening it again goes to the window that is there already. */
+  readonly isSingle?: boolean;
   /** Downloaded the first time the app is opened. */
   readonly load: () => Promise<AppModule<Args>>;
   readonly documents?: {
@@ -83,15 +90,27 @@ export const defineApp = <Args,>(
     return module;
   };
 
-  const launch: App<Args>["launch"] = (args, overrides) =>
-    windows.open({
+  const launch: App<Args>["launch"] = (args, overrides) => {
+    const content = <AppContent module={loadOnce()} args={args} />;
+    const running =
+      definition.isSingle &&
+      Object.values(useWindows.getState().windows).find(
+        ({ appId }) => appId === id,
+      );
+    if (running) {
+      windows.update(running.id, { content });
+      windows.focus(running.id);
+      return running.id;
+    }
+    return windows.open({
       appId: id,
       title: overrides?.title ?? name,
       icon: overrides?.icon ?? icon,
       size,
       features: { ...defaultFeatures, ...features },
-      content: <AppContent module={loadOnce()} args={args} />,
+      content,
     });
+  };
 
   return {
     id,

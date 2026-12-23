@@ -15,6 +15,7 @@ type WindowChanges = Partial<
     WindowRecord,
     | "title"
     | "icon"
+    | "content"
     | "menus"
     | "drawsOwnMenus"
     | "hasUnsavedChanges"

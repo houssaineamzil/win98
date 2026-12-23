@@ -20,6 +20,7 @@ import {
 } from "@/system/windows";
 import {
   Button,
+  FramelessWindow,
   MenuBar,
   Message,
   playSound,
@@ -142,6 +143,28 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
   const { title, icon, features, menus } = window;
   const close = () => void windows.requestClose(id);
 
+  const content = (
+    <AppErrorBoundary fallback={<AppCrashed title={title} onClose={close} />}>
+      <Suspense>
+        <WindowIdContext value={id}>{window.content}</WindowIdContext>
+      </Suspense>
+    </AppErrorBoundary>
+  );
+
+  if (features.isFrameless) {
+    return (
+      <FramelessWindow
+        title={title}
+        zIndex={windowLayer(stackIndex)}
+        isHidden={window.isMinimized}
+        isBlocked={isBlocked}
+        onFocus={() => windows.focus(id)}
+      >
+        {content}
+      </FramelessWindow>
+    );
+  }
+
   return (
     <>
       <WindowFrame
@@ -171,13 +194,7 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
           ref={contentRef}
           onFocus={(event) => rememberFocus(event.target)}
         >
-          <AppErrorBoundary
-            fallback={<AppCrashed title={title} onClose={close} />}
-          >
-            <Suspense>
-              <WindowIdContext value={id}>{window.content}</WindowIdContext>
-            </Suspense>
-          </AppErrorBoundary>
+          {content}
         </WindowContent>
       </WindowFrame>
       {flight && (

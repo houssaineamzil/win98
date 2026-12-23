@@ -13,6 +13,7 @@ import {
   pipes,
   solitaire,
   soundRecorder,
+  winamp,
 } from "@/apps";
 import { folderIcon, type InstalledApp } from "@/system/apps";
 import {
@@ -63,6 +64,7 @@ const items: readonly DesktopItem[] = [
   app(soundRecorder, { isShortcut: true }),
   app(solitaire, { isShortcut: true }),
   app(notepad, { isShortcut: true }),
+  app(winamp, { isShortcut: true }),
   app(pipes, { isShortcut: true }),
   app(flowerBox, { isShortcut: true }),
   app(msDosPrompt, { isShortcut: true }),

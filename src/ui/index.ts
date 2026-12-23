@@ -21,6 +21,7 @@ export { AddressBar } from "./toolbar/address-bar";
 export { BarStack } from "./toolbar/bar-stack";
 export { ButtonBar, type ToolbarItem } from "./toolbar/button-bar";
 export { Tooltip } from "./tooltip/tooltip";
+export { FramelessWindow } from "./window/frameless-window";
 export { StatusBar } from "./window/status-bar";
 export { TitleBarFlight } from "./window/title-bar-flight";
 export { Viewport } from "./window/viewport";

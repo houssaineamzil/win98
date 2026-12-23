@@ -8,6 +8,7 @@ import {
   paint,
   solitaire,
   soundRecorder,
+  winamp,
 } from "@/apps";
 import { openExternalLink } from "@/shared/external-link";
 import type { IconName } from "@/shared/icon-name";
@@ -78,6 +79,7 @@ export const startMenuItems: readonly StartMenuItem[] = [
         internetExplorer.icon,
         internetExplorer.open,
       ),
+      program("Winamp", winamp.icon, winamp.open),
       program("MS-DOS Prompt", msDosPrompt.icon, msDosPrompt.open),
       program("Outlook Express", "outlook_express-2"),
       program("Windows Explorer", "computer_explorer-1", explorer.open),

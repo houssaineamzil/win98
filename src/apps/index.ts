@@ -9,6 +9,7 @@ import { paint } from "./paint";
 import { pipes } from "./pipes";
 import { solitaire } from "./solitaire";
 import { soundRecorder } from "./sound-recorder";
+import { winamp } from "./winamp";
 
 export {
   calculator,
@@ -22,6 +23,7 @@ export {
   pipes,
   solitaire,
   soundRecorder,
+  winamp,
 };
 
 /** Every program on this computer. Add new apps here. */
@@ -32,6 +34,7 @@ export const apps: readonly InstalledApp[] = [
   minesweeper,
   soundRecorder,
   solitaire,
+  winamp,
   pipes,
   flowerBox,
   msDosPrompt,

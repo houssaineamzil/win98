@@ -156,3 +156,9 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Starts programs by their `commands`, and opens files with the program for them.
 - Runs batch files, one after the other, without `if`, `for` or `goto`.
 - Not built: pipes, full screen, the toolbar.
+
+## Winamp
+
+- Webamp from npm, with Milkdrop (`webamp/butterchurn`). It draws its own windows, so it runs in a frameless one: only its own parts take the mouse.
+- Runs once (`isSingle`). Opens sound files and skins from the disk. The taskbar button shows the track.
+- `webamp.d.ts` is there because the package leaves out the types it names.
