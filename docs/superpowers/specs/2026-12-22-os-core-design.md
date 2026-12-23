@@ -148,3 +148,11 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - 3D Pipes is the original page of 98.js.org (MIT), imported by `tools/pipes/import.ts`, which also fixes a memory leak.
 - 3D Flower Box is our own WebGL: `motion.ts` for the shape, `drawing.ts` for the picture.
 - Not built: starting by itself after some minutes, and Display Properties.
+
+## MS-DOS Prompt
+
+- Our own code, instead of the emulated one in 98.js.org. It uses the same files as every other program.
+- `parse.ts` reads a line, `commands.ts` holds the commands, `shell.ts` runs them, `terminal.ts` is the screen and the keyboard, with a buffer for keys typed while a command runs.
+- Starts programs by their `commands`, and opens files with the program for them.
+- Runs batch files, one after the other, without `if`, `for` or `goto`.
+- Not built: pipes, full screen, the toolbar.

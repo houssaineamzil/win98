@@ -4,6 +4,7 @@ export const calculator = defineApp({
   id: "calculator",
   name: "Calculator",
   icon: "calculator-1",
+  commands: ["calc"],
   defaultArgs: {},
   // The calculator then makes the window fit its buttons.
   window: {

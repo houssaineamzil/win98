@@ -10,6 +10,7 @@ export const soundRecorder = defineApp<SoundRecorderArgs>({
   id: "sound-recorder",
   name: "Sound Recorder",
   icon: "loudspeaker_rays-1",
+  commands: ["sndrec32"],
   defaultArgs: {},
   window: {
     size: { width: 278, height: 155 },

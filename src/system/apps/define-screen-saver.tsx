@@ -7,6 +7,7 @@ interface ScreenSaverDefinition {
   readonly id: string;
   readonly name: string;
   readonly icon: IconName;
+  readonly commands?: readonly string[];
   /** Downloaded the first time it is started. */
   readonly load: () => Promise<{ readonly default: ComponentType }>;
 }
@@ -16,6 +17,7 @@ export const defineScreenSaver = ({
   id,
   name,
   icon,
+  commands = [],
   load,
 }: ScreenSaverDefinition): InstalledApp => {
   const open = () => {
@@ -28,6 +30,7 @@ export const defineScreenSaver = ({
     id,
     name,
     icon,
+    commands,
     documentExtensions: [],
     documentIcon: null,
     open,

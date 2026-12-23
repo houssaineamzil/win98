@@ -12,4 +12,5 @@ export {
   installApps,
   openApp,
   openPath,
+  runCommand,
 } from "./registry";

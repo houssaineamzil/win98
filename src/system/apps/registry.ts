@@ -14,12 +14,14 @@ import type { WindowId } from "@/system/windows";
 import type { InstalledApp } from "./define-app";
 
 const appsById = new Map<string, InstalledApp>();
+const appsByCommand = new Map<string, InstalledApp>();
 const appsByExtension = new Map<string, InstalledApp>();
 
 /** Tells the system which app opens which kind of file. */
 export const installApps = (apps: readonly InstalledApp[]): void => {
   for (const app of apps) {
     appsById.set(app.id, app);
+    for (const command of app.commands) appsByCommand.set(command, app);
     for (const extension of app.documentExtensions) {
       appsByExtension.set(extension, app);
     }
@@ -29,6 +31,15 @@ export const installApps = (apps: readonly InstalledApp[]): void => {
 /** Lets one app start another without knowing its code. */
 export const openApp = (id: string): WindowId | null =>
   appsById.get(id)?.open() ?? null;
+
+/** Starts a program by its command. Returns `false` when there is none. */
+export const runCommand = (command: string, path: FilePath | null): boolean => {
+  const app = appsByCommand.get(command.toLowerCase());
+  if (!app) return false;
+  if (path) app.openDocument(path);
+  else app.open();
+  return true;
+};
 
 /** Opens a file with its app. Returns `null` when no app can open it. */
 export const openPath = (path: FilePath): WindowId | null =>

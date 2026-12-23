@@ -7,6 +7,7 @@ import {
   flowerBox,
   internetExplorer,
   minesweeper,
+  msDosPrompt,
   notepad,
   paint,
   pipes,
@@ -64,6 +65,7 @@ const items: readonly DesktopItem[] = [
   app(notepad, { isShortcut: true }),
   app(pipes, { isShortcut: true }),
   app(flowerBox, { isShortcut: true }),
+  app(msDosPrompt, { isShortcut: true }),
   app(calculator, { isShortcut: true }),
 ];
 

@@ -17,6 +17,8 @@ export interface AppDefinition<Args> {
   readonly id: string;
   readonly name: string;
   readonly icon: IconName;
+  /** What starts it in the MS-DOS Prompt, like `notepad`. */
+  readonly commands?: readonly string[];
   /** What the app starts with when nothing specific is opened. */
   readonly defaultArgs: Args;
   readonly window: Partial<WindowFeatures> & { readonly size: Size };
@@ -34,6 +36,7 @@ export interface InstalledApp {
   readonly id: string;
   readonly name: string;
   readonly icon: IconName;
+  readonly commands: readonly string[];
   readonly documentExtensions: readonly string[];
   readonly documentIcon: IconName | null;
   /** `null` when it runs without a window, like a screen saver. */
@@ -94,6 +97,7 @@ export const defineApp = <Args,>(
     id,
     name,
     icon,
+    commands: definition.commands ?? [],
     documentExtensions: documents?.extensions ?? [],
     documentIcon: documents?.icon ?? null,
     launch,

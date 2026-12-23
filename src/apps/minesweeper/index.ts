@@ -4,6 +4,7 @@ export const minesweeper = defineApp({
   id: "minesweeper",
   name: "Minesweeper",
   icon: "game_mine_1-1",
+  commands: ["winmine"],
   defaultArgs: {},
   // The game then makes the window fit its board.
   window: {

@@ -22,7 +22,14 @@ export const explorer = defineApp<ExplorerArgs>({
   id: "explorer",
   name: "My Computer",
   icon: "computer_explorer-1",
+  commands: ["explorer"],
   defaultArgs: { address: ROOT },
+  documents: {
+    // Folders have no extension: they are opened by name.
+    extensions: [],
+    icon: "directory_closed-1",
+    toArgs: (path) => ({ address: path }),
+  },
 });
 
 export const internetExplorer = defineApp<ExplorerArgs>({
@@ -30,5 +37,6 @@ export const internetExplorer = defineApp<ExplorerArgs>({
   id: "internet-explorer",
   name: "Internet Explorer",
   icon: "msie1-4",
+  commands: ["iexplore"],
   defaultArgs: { address: HOME_PAGE },
 });

@@ -10,6 +10,7 @@ export const notepad = defineApp<NotepadArgs>({
   id: "notepad",
   name: "Notepad",
   icon: "notepad-3",
+  commands: ["notepad", "edit"],
   defaultArgs: {},
   window: { size: { width: 480, height: 321 } },
   documents: {

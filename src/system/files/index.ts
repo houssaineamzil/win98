@@ -1,5 +1,10 @@
 export { FileError, type FileErrorCode } from "./errors";
-export { type FileEntry, type FileSystem, files } from "./file-system";
+export {
+  createFileSystem,
+  type FileEntry,
+  type FileSystem,
+  files,
+} from "./file-system";
 export {
   cleanName,
   DOCUMENTS,

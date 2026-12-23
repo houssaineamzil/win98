@@ -11,6 +11,7 @@ export const paint = defineApp<PaintArgs>({
   id: "paint",
   name: "Paint",
   icon: "paint-1",
+  commands: ["mspaint", "pbrush"],
   defaultArgs: {},
   window: {
     size: { width: 960, height: 540 },

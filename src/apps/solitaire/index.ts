@@ -4,6 +4,7 @@ export const solitaire = defineApp({
   id: "solitaire",
   name: "Solitaire",
   icon: "game_solitaire-1",
+  commands: ["sol"],
   defaultArgs: {},
   window: {
     size: { width: 593, height: 451 },

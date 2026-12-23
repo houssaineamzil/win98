@@ -3,6 +3,7 @@ import { calculator } from "./calculator";
 import { explorer, internetExplorer } from "./explorer";
 import { flowerBox } from "./flower-box";
 import { minesweeper } from "./minesweeper";
+import { msDosPrompt } from "./ms-dos";
 import { notepad } from "./notepad";
 import { paint } from "./paint";
 import { pipes } from "./pipes";
@@ -15,6 +16,7 @@ export {
   flowerBox,
   internetExplorer,
   minesweeper,
+  msDosPrompt,
   notepad,
   paint,
   pipes,
@@ -32,6 +34,7 @@ export const apps: readonly InstalledApp[] = [
   solitaire,
   pipes,
   flowerBox,
+  msDosPrompt,
   calculator,
   internetExplorer,
 ];
