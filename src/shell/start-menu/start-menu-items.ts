@@ -1,4 +1,5 @@
 import {
+  calculator,
   explorer,
   internetExplorer,
   minesweeper,
@@ -62,7 +63,7 @@ export const startMenuItems: readonly StartMenuItem[] = [
         ]),
         folder("Internet Tools"),
         folder("System Tools"),
-        program("Calculator", "calculator-1"),
+        program("Calculator", calculator.icon, calculator.open),
         program("Minesweeper", minesweeper.icon, minesweeper.open),
         program("Notepad", notepad.icon, notepad.open),
         program("Paint", paint.icon, paint.open),

@@ -105,11 +105,9 @@ test("programs that don't exist yet are disabled", async ({
   page,
 }) => {
   await desktop.start("Programs", "Accessories");
-  for (const name of ["Calculator", "SkiFree"]) {
-    await expect(
-      page.getByRole("button", { name, exact: true }),
-    ).toBeDisabled();
-  }
+  await expect(
+    page.getByRole("button", { name: "SkiFree", exact: true }),
+  ).toBeDisabled();
 });
 
 test("double-clicking the title bar maximizes and restores", async ({

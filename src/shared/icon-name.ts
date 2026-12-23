@@ -369,6 +369,7 @@ export type IconName =
   | "mouse_ms-0"
   | "movie_maker-2"
   | "movie_maker-4"
+  | "ms_dos-1"
   | "ms_dos_2-1"
   | "msagent-0"
   | "msagent-1"
@@ -452,6 +453,8 @@ export type IconName =
   | "paint_file-0"
   | "paint_file-1"
   | "paint_old-1"
+  | "pinball-1"
+  | "pipes-1"
   | "printer-1"
   | "printer-4"
   | "printer_desk-1"
@@ -620,6 +623,7 @@ export type IconName =
   | "web_file-1"
   | "web_file_set-1"
   | "web_file_set-5"
+  | "winamp-1"
   | "windows-1"
   | "windows-2"
   | "windows-3"
@@ -655,6 +659,7 @@ export type IconName =
 
 /** Icons that also exist at 32 pixels, in public/icons/32. */
 export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
+  "calculator-1",
   "computer_explorer-1",
   "directory_closed-1",
   "directory_favorites-1",
@@ -669,6 +674,7 @@ export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
   "help_book_cool-1",
   "html-4",
   "loudspeaker_rays-1",
+  "ms_dos-1",
   "msg_error-2",
   "msg_information-2",
   "msg_question-2",
@@ -679,10 +685,13 @@ export const largeIcons: ReadonlySet<IconName> = new Set<IconName>([
   "notepad_file-1",
   "paint-1",
   "paint_file-1",
+  "pinball-1",
+  "pipes-1",
   "recycle_bin_empty-3",
   "recycle_bin_full-5",
   "search_file-2",
   "settings_gear-1",
   "shut_down_normal-1",
   "sound_file-1",
+  "winamp-1",
 ]);

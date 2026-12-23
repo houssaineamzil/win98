@@ -133,3 +133,11 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - In the system: `reportFileErrors` (shared by Notepad, Paint and this), and shortcuts of the active window also work when nothing has the keyboard focus, for example after a focused button was disabled.
 - `Range` in `ui` is redrawn after 98.js.org; its picture was missing.
 - Not built: Help Topics, Audio Properties, converting to other formats.
+
+## Calculator
+
+- Our own code. Standard and Scientific, exact decimals of 32 digits, Hex, Dec, Oct and Bin, and the Statistics Box.
+- `engine.ts` holds the rules as pure functions, `keypad.ts` where the buttons are, `keys.ts` the keyboard.
+- Labels are the original words ("sqrt"), not the drawings of 98.js.org.
+- `useWindowKeys` is new in the system: keys of the active window for programs without a text field.
+- Not built: Help Topics.

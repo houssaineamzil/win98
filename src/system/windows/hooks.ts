@@ -1,4 +1,11 @@
-import { createContext, use, useEffect, useLayoutEffect } from "react";
+import {
+  createContext,
+  type RefObject,
+  use,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+} from "react";
 import type { Size } from "@/shared/geometry";
 import type { IconName } from "@/shared/icon-name";
 import type { Menu } from "@/shared/menu";
@@ -71,4 +78,33 @@ export const useCloseGuard = (
     return () =>
       windows.update(id, { hasUnsavedChanges: false, closeGuard: null });
   }, [id, hasUnsavedChanges, guard]);
+};
+
+/**
+ * Listens to the keyboard while the window is in front, also when nothing in
+ * it has the focus. `contentRef` is any element inside the window.
+ */
+export const useWindowKeys = (
+  contentRef: RefObject<HTMLElement | null>,
+  onKeyDown: (event: KeyboardEvent) => void,
+): void => {
+  const id = useWindowId();
+  const isListening = useWindows((state) => {
+    const window = state.windows[id];
+    return activeWindowId(state) === id && window?.dialogCount === 0;
+  });
+  const handle = useEffectEvent((event: KeyboardEvent) => {
+    const { target } = event;
+    if (!(target instanceof Element) || event.defaultPrevented) return;
+    const window = contentRef.current?.closest('[role="region"]');
+    const isOurs = target === document.body || window?.contains(target);
+    // Menus have keys of their own.
+    if (isOurs && !target.closest('[role="menubar"]')) onKeyDown(event);
+  });
+  useEffect(() => {
+    if (!isListening) return;
+    const listen = (event: KeyboardEvent) => handle(event);
+    document.addEventListener("keydown", listen);
+    return () => document.removeEventListener("keydown", listen);
+  }, [isListening]);
 };

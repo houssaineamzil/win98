@@ -5,6 +5,7 @@ export {
   useIsMinimized,
   useWindowIcon,
   useWindowId,
+  useWindowKeys,
   useWindowMenus,
   useWindowTitle,
   WindowIdContext,

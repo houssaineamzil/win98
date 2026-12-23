@@ -2,6 +2,7 @@ import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
+  calculator,
   explorer,
   internetExplorer,
   minesweeper,
@@ -59,6 +60,7 @@ const items: readonly DesktopItem[] = [
   app(soundRecorder, { isShortcut: true }),
   app(solitaire, { isShortcut: true }),
   app(notepad, { isShortcut: true }),
+  app(calculator, { isShortcut: true }),
 ];
 
 const DesktopIcons = () => {

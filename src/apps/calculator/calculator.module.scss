@@ -1,0 +1,167 @@
+@use "../../ui/styles/bevel";
+
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 0 10px;
+  font-size: 11px;
+
+  button {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+.display {
+  height: 26px;
+  overflow: hidden;
+  margin-bottom: 11px;
+  padding: 0 7px;
+  line-height: 26px;
+  text-align: right;
+  white-space: nowrap;
+  background: white;
+  @include bevel.sunken;
+}
+
+.editing {
+  display: flex;
+  gap: 3px;
+  height: 30px;
+  margin-bottom: 7px;
+
+  > button {
+    flex: 1;
+    color: red;
+  }
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 26px;
+  margin: 2px 13px 0 3px;
+  @include bevel.sunken;
+}
+
+.keys {
+  display: grid;
+  gap: 5px 3px;
+  grid-template-rows: repeat(4, 28px);
+  grid-template-columns: 36px 4px repeat(5, 36px);
+}
+
+.red:enabled {
+  color: red;
+}
+
+.blue:enabled {
+  color: blue;
+}
+
+.purple:enabled {
+  color: fuchsia;
+}
+
+.settings {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+
+  > :last-child {
+    flex: 1;
+  }
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--shadow);
+  box-shadow:
+    inset 1px 1px var(--highlight),
+    1px 1px var(--highlight);
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.scientific {
+  .display {
+    margin-bottom: 7px;
+  }
+
+  .indicator {
+    margin: 2px 2px 0;
+  }
+
+  .group + .indicator {
+    margin-left: 10px;
+  }
+
+  .indicator + button {
+    margin-left: 10px;
+  }
+
+  .keys {
+    grid-template-rows: repeat(5, 28px);
+    grid-template-columns: 36px 4px repeat(3, 36px) 4px 36px 4px repeat(6, 36px);
+  }
+}
+
+.statistics {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  grid-template-rows: 1fr auto auto;
+  grid-template-columns: 1fr auto;
+
+  output {
+    align-self: center;
+  }
+
+  button {
+    min-width: 0;
+  }
+}
+
+.data {
+  overflow-y: scroll;
+  grid-column: 1 / -1;
+  padding: 2px;
+  background: white;
+  @include bevel.sunken;
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 1px 3px;
+    text-align: left;
+
+    &[aria-selected="true"] {
+      color: white;
+      background: var(--selection);
+    }
+  }
+}
+
+.dataActions {
+  display: flex;
+  gap: 4px;
+  grid-column: 1 / -1;
+
+  button {
+    flex: 1;
+  }
+}
