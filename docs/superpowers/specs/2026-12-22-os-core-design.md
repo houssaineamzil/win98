@@ -232,8 +232,11 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - `system/file-commands` is everything one can do with files (clipboard, New, Rename, Delete, Undo, Properties, their menus). Folder windows and the desktop share it. The code that changes files is downloaded on first use.
 - Programs and Windows' own folders on the desktop aren't files: they can only be opened. While one is selected, Cut, Copy, Delete, Rename and Properties are off.
 - Clicking the desktop makes it active (`windows.activateDesktop`): no window has the keyboard then, as in Windows.
-- Arrange Icons keeps Windows' own icons in front and sorts the rest. The choice is saved under the registry key `desktop`.
-- Not built: dragging icons, shortcuts, Send To.
+- Arrange Icons keeps Windows' own icons in front and sorts the rest.
+- Icons can be dragged around the desktop. With Auto Arrange they go between the others; without it they stay where they are dropped, or in the closest free cell when that is on another icon. Line Up Icons moves them to the grid.
+- `icon-layout.ts` works out every position, `arrangement.ts` saves them (registry keys `desktop` and `desktop-positions`). With Auto Arrange, positions only give the order. Icons that are gone keep their place for when they come back.
+- Not built: dragging files into folders, windows or the Recycle Bin, shortcuts, Send To, and Auto Arrange in folder windows.
+- The code for windows and dialogs is downloaded right after the desktop shows. `sideEffects` in `package.json` lets the bundler leave out what an index file exports but nobody uses: a file that must run just by being imported needs an entry there.
 
 ## Recycle Bin
 

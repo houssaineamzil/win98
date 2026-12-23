@@ -10,6 +10,7 @@ export {
   type Selection,
   type ViewMode,
 } from "./icon-view/icon-view";
+export type { ItemDrop } from "./icon-view/use-item-drag";
 export { MenuBar } from "./menu-bar/menu-bar";
 export { MenuButton } from "./menu-bar/menu-button";
 export { Message } from "./message/message";

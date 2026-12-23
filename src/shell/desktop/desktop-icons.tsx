@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { explorer } from "@/apps";
 import {
   command,
@@ -29,11 +29,7 @@ import {
   desktopItemIds,
   useDesktopItems,
 } from "./desktop-items";
-import {
-  loadDesktopOrder,
-  setDesktopOrder,
-  useDesktopOrder,
-} from "./desktop-order";
+import { useIconLayout } from "./use-icon-layout";
 
 const NOTHING: readonly FileEntry[] = [];
 
@@ -85,7 +81,6 @@ export const DesktopIcons = () => {
   const listing = useListing(DESKTOP);
   const listed = listing.status === "ready" ? listing.entries : NOTHING;
   const entries = useMemo(() => arrange(listed, "name"), [listed]);
-  const order = useDesktopOrder((state) => state.order);
   const hasNoWindow = useWindows((state) => activeWindowId(state) === null);
   const hasNoDialog = useDialogs(({ dialogs }) =>
     dialogs.every(({ ownerId }) => ownerId),
@@ -105,24 +100,32 @@ export const DesktopIcons = () => {
     entries,
     fixedIds: desktopItemIds,
     onOpenFolder: (folder) => explorer.launch({ address: folder }),
+    onRenamed: (from, to) => layout.keepPlace(from, to),
   });
 
-  useEffect(() => void loadDesktopOrder(), []);
-
-  const items = useMemo(() => {
-    const files = new Map(
-      entries.map((entry) => [
-        entry,
-        {
-          id: entry.path,
-          name: entry.name,
-          icon: iconFor(entry),
-          isPale: clipboard.isCut && clipboard.paths.includes(entry.path),
-        },
-      ]),
-    );
-    return arrangeIcons(desktopItems, files, order);
-  }, [desktopItems, entries, clipboard, order]);
+  const files = useMemo(
+    () =>
+      new Map(
+        entries.map((entry) => [
+          entry,
+          {
+            id: entry.path,
+            name: entry.name,
+            icon: iconFor(entry),
+            isPale: clipboard.isCut && clipboard.paths.includes(entry.path),
+          },
+        ]),
+      ),
+    [entries, clipboard],
+  );
+  const itemsBy = useCallback(
+    (order: Order | null) => arrangeIcons(desktopItems, files, order),
+    [desktopItems, files],
+  );
+  const layout = useIconLayout({
+    itemsBy,
+    isComplete: listing.status === "ready",
+  });
 
   const openItem = (id: string) => {
     const item = desktopItems.find((other) => other.id === id);
@@ -148,7 +151,9 @@ export const DesktopIcons = () => {
       <IconView
         label="Desktop"
         mode="desktop"
-        items={items}
+        items={layout.items}
+        places={layout.places}
+        onDrop={layout.move}
         selection={selection}
         onSelect={setSelection}
         onOpen={openItem}
@@ -163,8 +168,7 @@ export const DesktopIcons = () => {
                 ? itemEntries(commands, showItem)
                 : desktopEntries({
                     commands,
-                    order,
-                    onArrange: setDesktopOrder,
+                    layout,
                     onRefresh: reset,
                   }),
           );

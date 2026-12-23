@@ -51,6 +51,7 @@ interface FileCommandOptions {
   /** Shown between the files, but always there. They can only be opened. */
   readonly fixedIds?: Selection;
   readonly onOpenFolder: (folder: FilePath) => void;
+  readonly onRenamed?: (from: FilePath, to: FilePath) => void;
 }
 
 /** Everything one can do with the files in a folder. */
@@ -60,6 +61,7 @@ export const useFileCommands = ({
   entries,
   fixedIds = nothing,
   onOpenFolder,
+  onRenamed,
 }: FileCommandOptions) => {
   const clipboard = useClipboard();
   const [selection, setSelection] = useState<Selection>(new Set());
@@ -208,6 +210,7 @@ export const useFileCommands = ({
     void attempt("Error Renaming File", async () => {
       const { rename, undoRename } = await loadActions();
       const move = await rename(entry.path, name);
+      onRenamed?.(move.from, move.to);
       setSelection(new Set([move.to]));
       setUndos((all) => [...all, undoRename(move)]);
     });

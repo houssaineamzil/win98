@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import {
+  type CSSProperties,
   Fragment,
   type KeyboardEvent,
   type MouseEvent,
@@ -7,11 +8,13 @@ import {
   useEffect,
   useRef,
 } from "react";
+import type { Point } from "@/shared/geometry";
 import type { IconName } from "@/shared/icon-name";
 import { Icon, iconUrl } from "../icon/icon";
 import styles from "./icon-view.module.scss";
 import { NameField } from "./name-field";
 import { nearestItem } from "./nearest-item";
+import { type ItemDrop, useItemDrag } from "./use-item-drag";
 import { useMarquee } from "./use-marquee";
 
 export type ViewMode = "desktop" | "large" | "small" | "list" | "details";
@@ -43,6 +46,10 @@ interface IconViewProps {
   readonly onOpen: (id: string) => void;
   /** A right-click, on an item or between them. The item is selected. */
   readonly onMenu?: (event: MouseEvent, id: string | null) => void;
+  /** Where each item is, instead of one after the other. */
+  readonly places?: ReadonlyMap<string, Point> | undefined;
+  /** Lets people drag the selected items. */
+  readonly onDrop?: (drop: ItemDrop) => void;
   /** Takes the keyboard whenever nothing else has it. */
   readonly wantsFocus?: boolean;
   readonly renamingId?: string | null;
@@ -73,17 +80,22 @@ const Picture = ({
   </span>
 );
 
+const styleAt = (place: Point | undefined): CSSProperties | undefined =>
+  place && { position: "absolute", left: place.x, top: place.y };
+
 const Item = memo(
   ({
     item,
     size,
     isSelected,
     showDetails,
+    place,
   }: {
     readonly item: IconViewItem;
     readonly size: 16 | 32;
     readonly isSelected: boolean;
     readonly showDetails: boolean;
+    readonly place?: Point | undefined;
   }) => (
     <>
       <button
@@ -96,6 +108,7 @@ const Item = memo(
           isSelected && styles.selected,
           item.isPale && styles.pale,
         )}
+        style={styleAt(place)}
       >
         <Picture item={item} size={size} isSelected={isSelected} />
         <span
@@ -134,6 +147,8 @@ export const IconView = ({
   onSelect,
   onOpen,
   onMenu,
+  places,
+  onDrop,
   wantsFocus = false,
   renamingId = null,
   onRename,
@@ -141,6 +156,7 @@ export const IconView = ({
   const rootRef = useRef<HTMLDivElement>(null);
   const anchor = useRef<string | null>(null);
   const { marquee, startMarquee } = useMarquee(rootRef, selection, onSelect);
+  const { drag, startDrag } = useItemDrag(rootRef, onDrop);
   const size = mode === "desktop" || mode === "large" ? 32 : 16;
   const showDetails = mode === "details";
 
@@ -184,8 +200,14 @@ export const IconView = ({
       const next = new Set(selection);
       if (!next.delete(id)) next.add(id);
       onSelect(next);
-    } else if (event.button === 0 || !selection.has(id)) {
+    } else if (!selection.has(id)) {
       onSelect(new Set([id]));
+      if (event.button === 0) startDrag(event, new Set([id]), () => {});
+    } else if (event.button === 0) {
+      // Pressing one of several may be the start of dragging them all.
+      const selectOne = () => onSelect(new Set([id]));
+      if (onDrop) startDrag(event, selection, selectOne);
+      else selectOne();
     }
   };
 
@@ -247,7 +269,10 @@ export const IconView = ({
       {items.map((item) =>
         item.id === renamingId && onRename ? (
           <Fragment key={item.id}>
-            <div className={clsx(styles.item, styles.renaming)}>
+            <div
+              className={clsx(styles.item, styles.renaming)}
+              style={styleAt(places?.get(item.id))}
+            >
               <Picture item={item} size={size} isSelected={false} />
               <NameField
                 name={item.name}
@@ -268,9 +293,28 @@ export const IconView = ({
             size={size}
             isSelected={selection.has(item.id)}
             showDetails={showDetails}
+            place={places?.get(item.id)}
           />
         ),
       )}
+      {drag &&
+        items.map((item) => {
+          const from = drag.from.get(item.id);
+          return (
+            from && (
+              <div
+                key={item.id}
+                className={clsx(styles.item, styles.dragged)}
+                style={{ left: from.x + drag.by.x, top: from.y + drag.by.y }}
+              >
+                <Picture item={item} size={size} isSelected={false} />
+                <span className={styles.name}>
+                  <bdi>{item.name}</bdi>
+                </span>
+              </div>
+            )
+          );
+        })}
       {marquee && (
         <div
           className={styles.marquee}

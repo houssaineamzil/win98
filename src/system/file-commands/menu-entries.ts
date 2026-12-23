@@ -13,6 +13,10 @@ export const arrangeEntries = (
   current: Order | null,
   /** Left out where there is nothing to arrange. */
   onChange: ((order: Order) => void) | undefined,
+  /** Left out where the icons can't be moved. */
+  auto: { readonly isOn: boolean; readonly toggle?: () => void } = {
+    isOn: true,
+  },
 ): readonly MenuEntry[] => [
   ...orders.map(([order, label, description]) =>
     command(label, onChange && (() => onChange(order)), {
@@ -21,8 +25,8 @@ export const arrangeEntries = (
     }),
   ),
   separator,
-  command("&Auto Arrange", undefined, {
-    mark: "check",
+  command("&Auto Arrange", auto.toggle, {
+    mark: auto.isOn ? "check" : undefined,
     description: "Arranges the icons automatically.",
   }),
 ];

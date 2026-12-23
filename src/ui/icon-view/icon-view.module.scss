@@ -34,6 +34,14 @@
   }
 }
 
+// Follows the mouse, while the icon itself waits.
+.item.dragged {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
 // Tints only the drawn part of the icon.
 .tint {
   display: none;

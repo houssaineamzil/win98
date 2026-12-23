@@ -6,22 +6,20 @@ import {
   emptyRecycleBin,
   type FileCommands,
   newFileEntries,
-  type Order,
 } from "@/system/file-commands";
 import { RECYCLED } from "@/system/files";
 import type { DesktopItem } from "../desktop/desktop-items";
+import type { useIconLayout } from "../desktop/use-icon-layout";
 
 interface DesktopMenu {
   readonly commands: FileCommands;
-  readonly order: Order | null;
-  readonly onArrange: (order: Order) => void;
+  readonly layout: ReturnType<typeof useIconLayout>;
   readonly onRefresh: () => void;
 }
 
 export const desktopEntries = ({
   commands,
-  order,
-  onArrange,
+  layout,
   onRefresh,
 }: DesktopMenu): readonly MenuEntry[] => [
   submenu("&Active Desktop", [
@@ -30,8 +28,14 @@ export const desktopEntries = ({
     command("&Update Now"),
   ]),
   separator,
-  submenu("Arrange &Icons", arrangeEntries(order, onArrange)),
-  command("Lin&e Up Icons"),
+  submenu(
+    "Arrange &Icons",
+    arrangeEntries(layout.order, layout.arrangeBy, {
+      isOn: layout.isAuto,
+      toggle: layout.toggleAuto,
+    }),
+  ),
+  command("Lin&e Up Icons", layout.lineUp),
   separator,
   command("R&efresh", onRefresh),
   separator,
