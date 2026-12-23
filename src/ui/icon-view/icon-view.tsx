@@ -57,6 +57,8 @@ interface IconViewProps {
   readonly dropTarget?: string;
   /** Lets people drag the selected items, also into another view. */
   readonly onDrop?: (drop: ItemDrop) => void;
+  /** Whether these items can be dropped there. */
+  readonly canDrop?: (ids: Selection, target: string) => boolean;
   /** Takes the keyboard whenever nothing else has it. */
   readonly wantsFocus?: boolean;
   readonly renamingId?: string | null;
@@ -158,6 +160,7 @@ export const IconView = ({
   places,
   dropTarget,
   onDrop,
+  canDrop,
   wantsFocus = false,
   renamingId = null,
   onRename,
@@ -165,7 +168,7 @@ export const IconView = ({
   const rootRef = useRef<HTMLDivElement>(null);
   const anchor = useRef<string | null>(null);
   const { marquee, startMarquee } = useMarquee(rootRef, selection, onSelect);
-  const { drag, startDrag } = useItemDrag(rootRef, onDrop);
+  const { drag, startDrag } = useItemDrag(rootRef, onDrop, canDrop);
   const size = mode === "desktop" || mode === "large" ? 32 : 16;
   const showDetails = mode === "details";
 

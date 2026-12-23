@@ -5,6 +5,7 @@ import { showMessage } from "@/system/dialogs";
 import {
   activeWindowId,
   useCloseGuard,
+  useDroppedFiles,
   useIsActiveWindow,
   useWindowId,
   useWindows,
@@ -28,6 +29,10 @@ const Paint = ({ args: { path } }: AppProps<PaintArgs>) => {
   const { page, document } = useStore(store);
 
   useWindowTitle(`${document.name} - Paint`);
+  useDroppedFiles(async ([first]) => {
+    const file = first && (await host.readFile(first));
+    if (file) page?.open(file);
+  });
   useCloseGuard(document.isEdited, confirmDiscard);
   useEffect(() => {
     if (isActive && page) focusPage();

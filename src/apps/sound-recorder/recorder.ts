@@ -309,6 +309,10 @@ export const createRecorder = (ownerId: WindowId) => {
     record,
     edit,
     load,
+    /** Puts another sound in this window. */
+    replace: async (path: FilePath): Promise<void> => {
+      if (await confirmDiscard()) await load(path);
+    },
     save,
     saveAs,
     confirmDiscard,

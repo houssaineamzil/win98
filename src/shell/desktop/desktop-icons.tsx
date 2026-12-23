@@ -86,6 +86,7 @@ export const DesktopIcons = () => {
     dialogs.every(({ ownerId }) => ownerId),
   );
   const {
+    canDrop,
     clipboard,
     commands,
     createShortcutTo,
@@ -145,6 +146,7 @@ export const DesktopIcons = () => {
         items={layout.items}
         places={layout.places}
         dropTarget={DESKTOP}
+        canDrop={canDrop}
         onDrop={(dropped) => {
           if (dropped.target === DESKTOP && !dropped.isCopy) {
             layout.move(dropped);

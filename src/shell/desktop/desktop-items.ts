@@ -16,6 +16,7 @@ import {
   winamp,
 } from "@/apps";
 import { folderIcon, type InstalledApp } from "@/system/apps";
+import { programTarget } from "@/system/file-commands";
 import {
   DOCUMENTS,
   type FilePath,
@@ -36,7 +37,7 @@ export interface DesktopItem extends IconViewItem {
 }
 
 const app = (
-  { id, name, icon, open }: InstalledApp,
+  { id, name, icon, open, documentTypes }: InstalledApp,
   options: Pick<IconViewItem, "isShortcut"> = {},
 ): DesktopItem => ({
   id,
@@ -45,6 +46,7 @@ const app = (
   open,
   target: { kind: "program", id },
   isFixed: true,
+  ...(documentTypes.length > 0 && { dropTarget: programTarget(id) }),
   ...options,
 });
 

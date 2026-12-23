@@ -11,6 +11,7 @@ import {
 } from "react";
 import { findCommandByShortcut, type Menu } from "@/shared/menu";
 import { contextMenu } from "@/system/context-menu";
+import { windowTarget } from "@/system/file-commands";
 import {
   useIsActiveWindow,
   useWindows,
@@ -144,6 +145,8 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
   if (!window) return null;
   const { title, icon, features, menus } = window;
   const close = () => void windows.requestClose(id);
+  const dropTarget =
+    window.openFiles && !isBlocked ? windowTarget(id) : undefined;
 
   const content = (
     <AppErrorBoundary fallback={<AppCrashed title={title} onClose={close} />}>
@@ -160,6 +163,7 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
         zIndex={windowLayer(stackIndex)}
         isHidden={window.isMinimized}
         isBlocked={isBlocked}
+        dropTarget={dropTarget}
         onFocus={() => windows.focus(id)}
       >
         {content}
@@ -181,6 +185,7 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
         isResizable={features.resizable}
         isBlocked={isBlocked}
         onFocus={() => windows.focus(id)}
+        dropTarget={dropTarget}
         onFrameChange={(frame) => windows.setFrame(id, frame)}
         onKeyDown={runShortcut}
         onTitleMenu={(event) => contextMenu.open(event, windowEntries(window))}

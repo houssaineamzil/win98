@@ -3,6 +3,7 @@ import { useStore } from "zustand";
 import type { AppProps } from "@/system/apps";
 import {
   useCloseGuard,
+  useDroppedFiles,
   useWindowId,
   useWindowMenus,
   useWindowTitle,
@@ -23,6 +24,9 @@ const Notepad = ({ args: { path } }: AppProps<NotepadArgs>) => {
     if (path) void textDocument.load(path);
   }, [textDocument, path]);
 
+  useDroppedFiles(([first]) => {
+    if (first) void textDocument.replace(first);
+  });
   useWindowTitle(`${documentName(state)} - Notepad`);
   useCloseGuard(hasChanges(state), textDocument.confirmDiscard);
   useWindowMenus(

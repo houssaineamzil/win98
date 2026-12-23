@@ -2,11 +2,14 @@ import type { ReactNode } from "react";
 import type { Rect, Size } from "@/shared/geometry";
 import type { IconName } from "@/shared/icon-name";
 import type { Menu } from "@/shared/menu";
+import type { FilePath } from "@/system/files";
 
 export type WindowId = `window-${number}`;
 
 /** Resolves to `false` to keep the window open. */
 export type CloseGuard = () => Promise<boolean>;
+
+export type OpenFiles = (paths: readonly FilePath[]) => void;
 
 export interface WindowFeatures {
   readonly minSize: Size;
@@ -37,6 +40,8 @@ export interface WindowRecord {
   readonly drawsOwnMenus: boolean;
   readonly hasUnsavedChanges: boolean;
   readonly closeGuard: CloseGuard | null;
+  /** Opens files that are dropped on it. `null` when it can't. */
+  readonly openFiles: OpenFiles | null;
   /** How many dialogs are open on top of this window. */
   readonly dialogCount: number;
 }

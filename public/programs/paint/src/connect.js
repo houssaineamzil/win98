@@ -1,5 +1,5 @@
 // Connects JS Paint to Windows. The other side is src/apps/paint/host.ts.
-/* global file_name */
+/* global file_name, open_from_file */
 
 const host = frameElement.paintHost;
 
@@ -80,6 +80,7 @@ window.connectToWindows = ({ menus, file_save }) =>
     menus,
     describe: (text) =>
       text === null ? $status_text.default() : $status_text.text(text),
+    open: (file) => open_from_file(toFile(file), file.path),
     save: () =>
       new Promise((resolve) => {
         endSave = () => resolve(false);

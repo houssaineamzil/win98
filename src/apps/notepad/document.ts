@@ -115,8 +115,14 @@ export const createTextDocument = (ownerId: WindowId) => {
     if (path) await load(path);
   };
 
+  /** Puts another file in this window. */
+  const replace = async (path: FilePath): Promise<void> => {
+    if (await confirmDiscard()) await load(path);
+  };
+
   return {
     store,
+    replace,
     setText: (text: string): void => store.setState({ text }),
     load,
     save,

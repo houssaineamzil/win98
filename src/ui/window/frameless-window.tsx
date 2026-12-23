@@ -7,6 +7,8 @@ interface FramelessWindowProps {
   readonly isHidden: boolean;
   readonly isBlocked: boolean;
   readonly onFocus: () => void;
+  /** What this window stands for when something is dropped on it. */
+  readonly dropTarget?: string | undefined;
   readonly children: ReactNode;
 }
 
@@ -17,6 +19,7 @@ export const FramelessWindow = ({
   isHidden,
   isBlocked,
   onFocus,
+  dropTarget,
   children,
 }: FramelessWindowProps) => (
   <div
@@ -25,6 +28,7 @@ export const FramelessWindow = ({
     role="region"
     aria-label={title}
     inert={isBlocked}
+    data-drop-target={dropTarget}
     onPointerDownCapture={onFocus}
   >
     {children}

@@ -34,6 +34,8 @@ export interface PaintPage {
   describe(text: string | null): void;
   /** Resolves to `false` when nothing was saved. */
   save(): Promise<boolean>;
+  /** Asks first when the picture has changes. */
+  open(file: PaintFile): void;
 }
 
 export interface PaintFile {

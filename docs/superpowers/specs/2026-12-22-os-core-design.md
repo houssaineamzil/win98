@@ -238,7 +238,9 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Files can be dragged between the desktop, folder windows and onto folder icons: this moves them, and copies them with Ctrl. On the Recycle Bin it deletes them without asking, as Undo and Restore bring them back. Programs and Windows' own folders only move around the desktop.
 - `use-item-drag.ts` knows nothing about files: a view and its items have a `dropTarget`, and the one under the mouse is what the drag reports. Pasting and dropping check every name first, so either all files move or none.
 - Undo is shared by the desktop and every folder window.
-- Not built: dropping a file on a program or its window to open it, and Auto Arrange in folder windows.
+- Dropping files on a program's icon, or on a shortcut to it, opens them (ten at most). Programs without `documentTypes` take nothing, and neither folders nor anything in the Recycle Bin can be opened this way: the pointer shows it.
+- An open window takes files when its program calls `useDroppedFiles`. Notepad, Paint and Sound Recorder ask about unsaved changes first and take one file, Winamp plays them all, Internet Explorer shows pages and hands other files to their own program. A window that waits for a dialog takes nothing.
+- Not built: Auto Arrange in folder windows, dropping on taskbar buttons or on MS-DOS.
 - The code for windows and dialogs is downloaded right after the desktop shows. `sideEffects` in `package.json` lets the bundler leave out what an index file exports but nobody uses: a file that must run just by being imported needs an entry there.
 
 ## Shortcuts

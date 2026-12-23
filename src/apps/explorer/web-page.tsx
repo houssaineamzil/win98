@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { reportFileErrors } from "@/system/dialogs";
-import { useWindowId } from "@/system/windows";
+import { openFile, reportFileErrors } from "@/system/dialogs";
+import { extensionOf, nameOf } from "@/system/files";
+import { useDroppedFiles, useWindowId } from "@/system/windows";
 import { Icon, type ToolbarItem, Viewport } from "@/ui";
 import { ensureOnline } from "./connection";
 import styles from "./explorer.module.scss";
@@ -10,7 +11,13 @@ import type { HtmlPage } from "./github";
 import { favorites } from "./menus";
 import { historyTools, visitedMenu } from "./tools";
 import type { Browser } from "./use-browser";
-import { HOME_PAGE, pagePath, SEARCH_PAGE } from "./web-address";
+import {
+  HOME_PAGE,
+  pageExtensions,
+  pagePath,
+  SEARCH_PAGE,
+  toPageAddress,
+} from "./web-address";
 
 /**
  * What a page made on this computer may do. Never `allow-same-origin`: its scripts
@@ -81,6 +88,13 @@ export const WebPage = ({ browser }: { readonly browser: Browser }) => {
     void open();
     return () => lookup.abort();
   }, [address, path, visitId, windowId]);
+
+  useDroppedFiles(([first]) => {
+    if (!first) return;
+    if (pageExtensions.includes(extensionOf(nameOf(first)))) {
+      visit(toPageAddress(first));
+    } else openFile(windowId, first);
+  });
 
   // Pages drawn here ask for their links to be opened in this window.
   const isDrawn = page !== null && "html" in page && !path;

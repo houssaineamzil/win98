@@ -12,7 +12,7 @@ import type { IconName } from "@/shared/icon-name";
 import type { Menu } from "@/shared/menu";
 import { useWindows, windows } from "./store";
 import { activeWindowId } from "./transitions";
-import type { CloseGuard, WindowId } from "./types";
+import type { CloseGuard, OpenFiles, WindowId } from "./types";
 
 const LONGEST_FRAME = 100;
 
@@ -149,4 +149,14 @@ export const useWindowKeys = (
     document.addEventListener("keydown", listen);
     return () => document.removeEventListener("keydown", listen);
   }, [isListening]);
+};
+
+/** Lets people drop files on this window to open them. */
+export const useDroppedFiles = (openFiles: OpenFiles): void => {
+  const id = useWindowId();
+  const open = useEffectEvent(openFiles);
+  useEffect(() => {
+    windows.update(id, { openFiles: (paths) => open(paths) });
+    return () => windows.update(id, { openFiles: null });
+  }, [id]);
 };

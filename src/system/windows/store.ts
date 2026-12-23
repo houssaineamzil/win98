@@ -23,6 +23,7 @@ type WindowChanges = Partial<
     | "content"
     | "menus"
     | "drawsOwnMenus"
+    | "openFiles"
     | "hasUnsavedChanges"
     | "closeGuard"
     | "dialogCount"
@@ -48,6 +49,7 @@ const open = ({ size, ...options }: NewWindow): WindowId => {
       drawsOwnMenus: false,
       hasUnsavedChanges: false,
       closeGuard: null,
+      openFiles: null,
       dialogCount: 0,
     }),
   );

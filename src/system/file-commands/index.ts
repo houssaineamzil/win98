@@ -8,6 +8,7 @@ export {
   sizeOf,
 } from "./arrange";
 export { emptyRecycleBin } from "./delete-forever";
+export { programTarget, windowTarget } from "./drop-target";
 export { useDropped } from "./dropped";
 export { iconOf } from "./icon-of";
 export { arrangeEntries, itemEntries, newFileEntries } from "./menu-entries";

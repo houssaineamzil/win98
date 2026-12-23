@@ -132,6 +132,6 @@ body[data-drag="none"] * {
 }
 
 // A page inside an iframe would keep the mouse for itself.
-body[data-drag] iframe {
+body[data-drag] :is(iframe, button:disabled) {
   pointer-events: none;
 }

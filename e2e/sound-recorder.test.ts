@@ -74,6 +74,27 @@ test("a recording is still there after a refresh", async ({
   await expect.poll(() => secondsAt(page, "Length")).toBeCloseTo(length, 1);
   await expect(control(page, "Seek To Start")).toBeDisabled();
 
+  // Emptied, then the same file dropped on it.
+  await desktop.menu("Sound Recorder", "File", "New");
+  await expect(control(page, "Play")).toBeDisabled();
+  const recorder = await desktop.box(/Sound Recorder/);
+  await desktop.drag(
+    { x: recorder.x + 60, y: recorder.y + 12 },
+    { x: 900 - recorder.x, y: 420 - recorder.y },
+  );
+  await desktop.taskbar.getByRole("button", { name: "My Documents" }).click();
+  const file = await desktop
+    .window("My Documents")
+    .getByTitle("hello.wav", { exact: true })
+    .boundingBox();
+  if (!file) throw new Error("The file isn't visible");
+  await desktop.drag(
+    { x: file.x + 20, y: file.y + 20 },
+    { x: 1060 - file.x, y: 540 - file.y },
+  );
+  await expect(desktop.window("hello.wav - Sound Recorder")).toBeVisible();
+  await expect.poll(() => secondsAt(page, "Length")).toBeCloseTo(length, 1);
+
   await control(page, "Play").click();
   await expect(control(page, "Stop")).toBeEnabled();
   // It plays to the end, and stops by itself.

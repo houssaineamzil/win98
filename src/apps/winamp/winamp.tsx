@@ -9,7 +9,12 @@ import {
   files,
   nameOf,
 } from "@/system/files";
-import { useWindowId, useWindowTitle, windows } from "@/system/windows";
+import {
+  useDroppedFiles,
+  useWindowId,
+  useWindowTitle,
+  windows,
+} from "@/system/windows";
 import type { WinampArgs } from "./index";
 import styles from "./winamp.module.scss";
 
@@ -107,20 +112,29 @@ const Winamp = ({ args }: AppProps<WinampArgs>) => {
     };
   }, [windowId]);
 
-  const openFile = useEffectEvent(async (player: Webamp, path: FilePath) => {
-    const bytes = await readFile(path);
-    if (!bytes) return;
-    const blob = new Blob([bytes]);
-    if (extensionOf(nameOf(path)) === "wsz") {
-      const url = URL.createObjectURL(blob);
-      player.setSkinFromUrl(url);
-      await player.skinIsLoaded();
-      URL.revokeObjectURL(url);
-    } else player.setTracksToPlay([{ blob, defaultName: nameOf(path) }]);
-  });
+  /** A skin changes how it looks. Everything else is played in order. */
+  const openFiles = async (player: Webamp, paths: readonly FilePath[]) => {
+    const tracks: Track[] = [];
+    for (const path of paths) {
+      const bytes = await readFile(path);
+      if (!bytes) continue;
+      const blob = new Blob([bytes]);
+      if (extensionOf(nameOf(path)) === "wsz") {
+        const url = URL.createObjectURL(blob);
+        player.setSkinFromUrl(url);
+        await player.skinIsLoaded();
+        URL.revokeObjectURL(url);
+      } else tracks.push({ blob, defaultName: nameOf(path) });
+    }
+    if (tracks.length > 0) player.setTracksToPlay(tracks);
+  };
+  const openFirst = useEffectEvent(openFiles);
   useEffect(() => {
-    if (webamp && args.path) void openFile(webamp, args.path);
+    if (webamp && args.path) void openFirst(webamp, [args.path]);
   }, [webamp, args]);
+  useDroppedFiles((paths) => {
+    if (webamp) void openFiles(webamp, paths);
+  });
 
   return <div ref={rootRef} className={styles.root} />;
 };

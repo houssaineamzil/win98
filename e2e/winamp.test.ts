@@ -72,4 +72,25 @@ test("opens music from the disk", async ({ desktop, page }) => {
   await expect(winamp.locator("#main-window")).toHaveClass(/play/);
   await expect(winamp.locator(".playlist-tracks")).toContainText("1.");
   await expect(winamp.locator(".playlist-tracks")).not.toContainText("2.");
+
+  // Dropping it on the open player starts it again.
+  await winamp.locator("#stop").click();
+  await expect(winamp.locator("#main-window")).not.toHaveClass(/play/);
+  // The player lies over the file.
+  const documents = await desktop.box("My Documents");
+  await desktop.drag(
+    { x: documents.x + 100, y: documents.y + 12 },
+    { x: 420, y: 60 },
+  );
+  const player = await winamp.locator("#main-window").boundingBox();
+  const song = await desktop
+    .window("My Documents")
+    .getByTitle("song.mp3", { exact: true })
+    .boundingBox();
+  if (!player || !song) throw new Error("Not visible");
+  await desktop.drag(
+    { x: song.x + 20, y: song.y + 20 },
+    { x: player.x + 60 - song.x, y: player.y + 40 - song.y },
+  );
+  await expect(winamp.locator("#main-window")).toHaveClass(/play/);
 });

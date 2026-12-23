@@ -42,6 +42,8 @@ const isOver = (element: Element | null, isOn: boolean) =>
 export const useItemDrag = (
   rootRef: RefObject<HTMLElement | null>,
   onDrop: ((drop: ItemDrop) => void) | undefined,
+  /** Whether these items can go there. Without it, they can go anywhere. */
+  canDrop?: (ids: ReadonlySet<string>, target: string) => boolean,
 ) => {
   const [drag, setDrag] = useState<Drag | null>(null);
   const stop = useRef<(() => void) | null>(null);
@@ -73,9 +75,11 @@ export const useItemDrag = (
       const item = target.closest<HTMLElement>("[data-item]");
       const isItself =
         item && root.contains(item) && from.has(item.dataset.item ?? "");
-      return isItself
-        ? root
-        : target.closest<HTMLElement>("[data-drop-target]");
+      if (isItself) return root;
+      const hit = target.closest<HTMLElement>("[data-drop-target]");
+      const isAllowed =
+        hit === root || (canDrop?.(ids, hit?.dataset.dropTarget ?? "") ?? true);
+      return isAllowed ? hit : null;
     };
     const isCopying = (event: KeyboardEvent | MouseEvent) =>
       event.ctrlKey && !isFixed;

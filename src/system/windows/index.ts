@@ -1,6 +1,7 @@
 export {
   useCloseGuard,
   useContentSize,
+  useDroppedFiles,
   useFrames,
   useIsActiveWindow,
   useIsInFront,

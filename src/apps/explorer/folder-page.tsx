@@ -96,6 +96,7 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
     [listed, view.order],
   );
   const {
+    canDrop,
     clipboard,
     commands,
     drop,
@@ -177,6 +178,7 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
             onSelect={setSelection}
             onOpen={open}
             dropTarget={folder}
+            canDrop={canDrop}
             onDrop={drop}
             onMenu={(event, id) =>
               contextMenu.open(

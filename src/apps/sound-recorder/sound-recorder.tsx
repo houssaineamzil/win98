@@ -3,6 +3,7 @@ import { useStore } from "zustand";
 import type { AppProps } from "@/system/apps";
 import {
   useCloseGuard,
+  useDroppedFiles,
   useWindowId,
   useWindowMenus,
   useWindowTitle,
@@ -97,6 +98,9 @@ const SoundRecorder = ({ args: { path } }: AppProps<SoundRecorderArgs>) => {
   const isAtEnd = position >= length;
   const canRevert = hasChanges(state) && state.path !== null;
 
+  useDroppedFiles(([first]) => {
+    if (first) void recorder.replace(first);
+  });
   useWindowTitle(`${soundName(state)} - Sound Recorder`);
   useCloseGuard(hasChanges(state) || isRecording, recorder.confirmDiscard);
   useWindowMenus(

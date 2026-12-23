@@ -35,6 +35,8 @@ export interface WindowFrameProps extends TitleBarProps {
   readonly role?: "dialog" | "region";
   readonly onFocus?: () => void;
   readonly onFrameChange: (frame: Rect) => void;
+  /** What this window stands for when something is dropped on it. */
+  readonly dropTarget?: string | undefined;
   readonly onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   readonly onTitleMenu?: (event: MouseEvent<HTMLElement>) => void;
   readonly children: ReactNode;
@@ -53,6 +55,7 @@ export const WindowFrame = ({
   onFocus,
   onFrameChange,
   onKeyDown,
+  dropTarget,
   onTitleMenu,
   children,
   ...titleBar
@@ -101,6 +104,7 @@ export const WindowFrame = ({
       }}
       onKeyDown={onKeyDown}
       data-active={isActive}
+      data-drop-target={dropTarget}
       onDragStart={() => setIsMoving(true)}
       onDrag={(_event, { x, y }) => onFrameChange({ ...frame, x, y })}
       onDragStop={() => setIsMoving(false)}

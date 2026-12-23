@@ -27,6 +27,7 @@ import type { WindowId } from "@/system/windows";
 import { dateOf, deletionOf, sizeOf } from "./arrange";
 import { emptyClipboard, useClipboard } from "./clipboard";
 import { confirmDelete, emptyRecycleBin } from "./delete-forever";
+import { filesIn, openDropped } from "./drop-target";
 import { useDropped } from "./dropped";
 import { loadActions, loadShortcuts } from "./load-actions";
 import type { NewShortcut } from "./shortcuts";
@@ -291,12 +292,24 @@ export const useFileCommands = ({
     });
   };
 
-  /** Moves or copies dragged files into another folder. */
+  const entriesOf = (ids: Selection) =>
+    entries.filter(({ path }) => ids.has(path));
+
+  /** Programs only open files, and nothing from the Recycle Bin. */
+  const canDrop = (ids: Selection, target: string): boolean =>
+    isFilePath(target) ||
+    (!commands.isInBin && filesIn(entriesOf(ids)).length > 0);
+
+  /** Moves or copies dragged files into a folder, or opens them. */
   const drop = ({ ids, target, isCopy, places }: FileDrop) => {
-    if (!isFilePath(target)) return;
-    const paths = entries
-      .map(({ path }) => path)
-      .filter((path) => ids.includes(path));
+    const chosen = new Set(ids);
+    if (!canDrop(chosen, target)) return;
+    const dropped = entriesOf(chosen);
+    if (!isFilePath(target)) {
+      openDropped(target, filesIn(dropped));
+      return;
+    }
+    const paths = dropped.map(({ path }) => path);
     const isElsewhere = !isSamePath(target, folder);
     // Nothing is copied out of the Recycle Bin, or into it.
     const isCut = !isCopy || commands.isInBin || isSamePath(target, RECYCLED);
@@ -350,6 +363,7 @@ export const useFileCommands = ({
 
   return {
     clipboard,
+    canDrop,
     commands,
     createShortcutTo,
     drop,
