@@ -5,7 +5,7 @@ import styles from "./menu-bar.module.scss";
 export const AccessLabel = ({ label }: { readonly label: string }) => {
   const { before, accessKey, after } = splitLabel(label);
   return (
-    <span>
+    <span data-access-key={accessKey.toLowerCase() || undefined}>
       {before}
       {accessKey && <span className={styles.hotkey}>{accessKey}</span>}
       {after}

@@ -9,6 +9,7 @@ import { loadSettings } from "@/system/settings";
 import { loadTaskbar } from "@/system/taskbar";
 import { ContextMenuHost } from "./context-menu/context-menu-host";
 import { Desktop } from "./desktop/desktop";
+import { useSystemKeys } from "./keyboard/use-system-keys";
 import { ScreenSaverHost } from "./screen-saver/screen-saver-host";
 import { Taskbar } from "./taskbar/taskbar";
 import { WindowSwitcher } from "./window-switcher/window-switcher";
@@ -23,6 +24,8 @@ export const Shell = () => {
     void loadScreenSaver();
     return warnAboutUnsavedWork();
   }, []);
+
+  useSystemKeys();
 
   return (
     <>

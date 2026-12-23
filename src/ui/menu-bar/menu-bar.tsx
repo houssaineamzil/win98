@@ -5,6 +5,7 @@ import { OverflowButton } from "../toolbar/overflow-button";
 import { useOverflow } from "../toolbar/use-overflow";
 import { AccessLabel } from "./access-label";
 import styles from "./menu-bar.module.scss";
+import { handleMenuKeys } from "./menu-keys";
 import { type Describe, MenuPopup } from "./menu-popup";
 import { useDismiss } from "./use-dismiss";
 
@@ -17,11 +18,33 @@ interface MenuBarProps {
 export const MenuBar = ({ menus, onDescribe }: MenuBarProps) => {
   const [openLabel, setOpenLabel] = useState<string | null>(null);
   const isOpen = openLabel !== null;
-  const close = useCallback(() => setOpenLabel(null), []);
   const { barRef, fitting } = useOverflow(
     menus.map(({ label }) => label).join(),
   );
   const menusRef = useRef<HTMLDivElement>(null);
+  /** What had the keyboard before the menus. */
+  const returnTo = useRef<HTMLElement | null>(null);
+  const isInMenus = (element: Element | null) =>
+    menusRef.current?.contains(element) === true;
+  const rememberFocus = () => {
+    const { activeElement } = document;
+    if (activeElement instanceof HTMLElement && !isInMenus(activeElement)) {
+      returnTo.current = activeElement;
+    }
+  };
+  const close = useCallback(() => {
+    setOpenLabel(null);
+    // Something else may have taken the keyboard already.
+    const { activeElement } = document;
+    if (
+      activeElement instanceof HTMLElement &&
+      menusRef.current?.contains(activeElement)
+    ) {
+      if (returnTo.current) returnTo.current.focus();
+      else activeElement.blur();
+    }
+    returnTo.current = null;
+  }, []);
   useDismiss(menusRef, isOpen, close);
   const hidden = menus.slice(fitting);
 
@@ -30,7 +53,22 @@ export const MenuBar = ({ menus, onDescribe }: MenuBarProps) => {
   }, [isOpen, onDescribe]);
 
   return (
-    <div ref={menusRef} className={styles.menuBar}>
+    <div
+      ref={menusRef}
+      role="presentation"
+      className={styles.menuBar}
+      onMouseDownCapture={rememberFocus}
+      onFocus={({ relatedTarget }) => {
+        if (relatedTarget instanceof HTMLElement && !isInMenus(relatedTarget)) {
+          returnTo.current = relatedTarget;
+        }
+      }}
+      onKeyDown={(event) => {
+        // An open menu closes by itself.
+        if (event.key === "Escape" && !isOpen) close();
+        else handleMenuKeys(event);
+      }}
+    >
       <div ref={barRef} className={styles.menus} role="menubar">
         {menus.map(({ label, entries }, index) => (
           <div
@@ -47,7 +85,11 @@ export const MenuBar = ({ menus, onDescribe }: MenuBarProps) => {
                 styles.menuButton,
                 openLabel === label && styles.active,
               )}
-              onClick={() => setOpenLabel(openLabel === label ? null : label)}
+              onClick={() => {
+                rememberFocus();
+                if (openLabel === label) close();
+                else setOpenLabel(label);
+              }}
               onMouseEnter={() => isOpen && setOpenLabel(label)}
               aria-expanded={openLabel === label}
               aria-haspopup="menu"

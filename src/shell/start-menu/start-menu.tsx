@@ -150,7 +150,8 @@ export const StartMenu = ({ containerRef, onClose }: StartMenuProps) => {
       if (!isInside) onClose();
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      // With Ctrl it is the key that opens this menu, and closes it again.
+      if (event.key === "Escape" && !event.ctrlKey) onClose();
     };
     // Clicking into an embedded page only shows up as losing focus.
     window.addEventListener("blur", onClose);

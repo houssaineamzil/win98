@@ -66,13 +66,13 @@ const CommandItem = ({
 const SubmenuItem = ({
   entry,
   isOpen,
-  onOpen,
+  onToggle,
   onDone,
   ...options
 }: PopupOptions & {
   readonly entry: Submenu;
   readonly isOpen: boolean;
-  readonly onOpen: () => void;
+  readonly onToggle: (isOpen: boolean) => void;
   readonly onDone: () => void;
 }) => (
   <div className={styles.submenu}>
@@ -82,7 +82,8 @@ const SubmenuItem = ({
       aria-haspopup="menu"
       aria-expanded={isOpen}
       className={clsx(styles.menuItem, styles.folder, isOpen && styles.active)}
-      onClick={onOpen}
+      // A click without a mouse is the keyboard, which can close it again.
+      onClick={({ detail }) => onToggle(detail > 0 || !isOpen)}
     >
       <AccessLabel label={entry.label} />
     </button>
@@ -134,9 +135,13 @@ export const MenuPopup = ({
     };
   // Whichever entry is under the mouse decides which submenu is open.
   const hover = (label: string | null, description?: string) => ({
-    onMouseOver: (event: SyntheticEvent) => {
+    onMouseOver: (event: SyntheticEvent<HTMLElement>) => {
       setOpenLabel(label);
       describe(description)(event);
+      // Only one entry is ever highlighted: the mouse takes over from the keys.
+      if (rootRef.current?.contains(document.activeElement)) {
+        event.currentTarget.querySelector("button")?.focus();
+      }
     },
     onFocus: describe(description),
   });
@@ -160,7 +165,7 @@ export const MenuPopup = ({
             <SubmenuItem
               entry={entry}
               isOpen={openLabel === entry.label}
-              onOpen={() => setOpenLabel(entry.label)}
+              onToggle={(isOpen) => setOpenLabel(isOpen ? entry.label : null)}
               onDone={onDone}
               align={align}
               onDescribe={onDescribe}

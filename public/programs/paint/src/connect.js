@@ -73,13 +73,6 @@ window.showWindowsMessage = ({ message, messageHTML, iconID, buttons }) => {
   return answer && Object.assign(answer, { promise: answer, $message: $() });
 };
 
-// Keys pressed in here also work for Windows, unless Paint used them.
-for (const type of ["keydown", "keyup"]) {
-  addEventListener(type, (event) => {
-    const copy = new parent.KeyboardEvent(type, event);
-    if (!frameElement.dispatchEvent(copy)) event.preventDefault();
-  });
-}
 addEventListener("contextmenu", (event) => event.preventDefault());
 
 window.connectToWindows = ({ menus, file_save }) =>

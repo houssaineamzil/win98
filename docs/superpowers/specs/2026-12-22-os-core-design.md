@@ -250,6 +250,15 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - The programs that are always on the desktop aren't `.lnk` files, but Create Shortcut works on them.
 - Not built: finding a target that was moved, shortcuts to websites, changing a shortcut's target or icon, dragging with Ctrl+Shift or the right button, Send To > Floppy and Mail Recipient.
 
+## Keyboard
+
+- `shell/keyboard` listens last, on `window`: a key that no program used and that the browser would act on is stopped (`shared/browser-keys.ts` has the list). Copy, paste, typing, zoom, F12 and everything with Shift stay with the browser, so Ctrl+Shift+R still reloads.
+- Paint, Pinball and 3D Pipes are pages of their own, so their keys are passed on to the desktop. Real websites inside Internet Explorer don't allow that.
+- Alt with a letter opens a menu, Alt or F10 alone goes to the menus, then arrows, Enter, letters and Escape work. After a menu closes, the keyboard goes back to where it was.
+- Ctrl+Esc opens the Start menu and Alt+F4 closes a window, when the computer lets the browser have them.
+- Full screen (F11 or the button beside the clock) also asks for every key with the Keyboard Lock API: Ctrl+W, Ctrl+N, Alt+Tab, the Windows key. Only browsers made from Chromium have it, and Escape has to be held to leave. Without it, full screen still works.
+- Not built: arrow keys in the Start menu and in right-click menus, Alt+Space.
+
 ## Recycle Bin
 
 - `files.move` writes `deleted` (from where, and when) on whatever enters `C:\Recycled` and drops it when it leaves, so every way in and out counts. The entries inside a deleted folder don't have it.

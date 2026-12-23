@@ -35,7 +35,8 @@
   font-size: 12px;
   color: black;
 
-  &:hover {
+  &:hover,
+  &:focus {
     @include bevel.raised-thin;
   }
 
@@ -140,6 +141,7 @@
   }
 
   &:hover:enabled,
+  &:focus:enabled,
   &.active:enabled {
     background: var(--selection);
     color: white;

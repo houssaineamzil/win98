@@ -100,6 +100,7 @@ export const WindowFrame = ({
         if (isOnTitle(event)) onTitleMenu?.(event);
       }}
       onKeyDown={onKeyDown}
+      data-active={isActive}
       onDragStart={() => setIsMoving(true)}
       onDrag={(_event, { x, y }) => onFrameChange({ ...frame, x, y })}
       onDragStop={() => setIsMoving(false)}

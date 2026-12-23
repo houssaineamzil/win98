@@ -8,6 +8,7 @@ import { Icon, Tooltip } from "@/ui";
 import { taskbarEntries } from "../context-menu/taskbar-entries";
 import { AppErrorBoundary } from "../desktop/app-error-boundary";
 import { Clock } from "./clock";
+import { FullScreenButton } from "./full-screen-button";
 import { QuickLaunch } from "./quick-launch";
 import { StartButton } from "./start-button";
 import { TaskButtons } from "./task-buttons";
@@ -85,6 +86,7 @@ export const Taskbar = () => {
       <div className={styles.divider} />
       <div className={styles.tray}>
         <div className={styles.icons}>
+          <FullScreenButton />
           {trayIcons.map(({ title, icon }) => (
             <Tooltip key={title} content={title}>
               <Icon name={icon} size={16} className={styles.icon} />
