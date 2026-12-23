@@ -5,10 +5,11 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
 } from "react";
-import { findCommandByShortcut } from "@/shared/menu";
+import { findCommandByShortcut, type Menu } from "@/shared/menu";
 import {
   useIsActiveWindow,
   useWindows,
@@ -92,6 +93,33 @@ const useFitContent = (
   }, [contentSize, hasMenus, isOnScreen]);
 };
 
+/** Runs a menu shortcut. For the active window, also when nothing has focus. */
+const useShortcuts = (menus: readonly Menu[], isActive: boolean) => {
+  const run = (
+    event: KeyboardEvent<HTMLElement> | globalThis.KeyboardEvent,
+  ) => {
+    const command = findCommandByShortcut(menus, event);
+    if (!command) return;
+    event.preventDefault();
+    command.onSelect?.();
+  };
+
+  // A button that gets disabled while it has focus leaves nobody with it.
+  const runWithoutFocus = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.target === document.body) run(event);
+  });
+  useEffect(() => {
+    if (!isActive) return;
+    const listen = (event: globalThis.KeyboardEvent) => runWithoutFocus(event);
+    document.addEventListener("keydown", listen);
+    return () => document.removeEventListener("keydown", listen);
+  }, [isActive]);
+
+  return run;
+};
+
+const noMenus: readonly Menu[] = [];
+
 /** Connects one open window to its frame, menus and app. */
 export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
   const window = useWindows((state) => state.windows[id]);
@@ -105,16 +133,14 @@ export const WindowHost = memo(({ id }: { readonly id: WindowId }) => {
 
   useFitContent(window, contentRef, !isMinimized);
 
+  const runShortcut = useShortcuts(
+    window?.menus ?? noMenus,
+    isActive && !isBlocked && !isMinimized,
+  );
+
   if (!window) return null;
   const { title, icon, features, menus } = window;
   const close = () => void windows.requestClose(id);
-
-  const runShortcut = (event: KeyboardEvent<HTMLElement>) => {
-    const command = findCommandByShortcut(menus, event);
-    if (!command) return;
-    event.preventDefault();
-    command.onSelect?.();
-  };
 
   return (
     <>
