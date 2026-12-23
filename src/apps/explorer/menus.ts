@@ -7,14 +7,17 @@ import {
   submenu,
 } from "@/shared/menu";
 import { showMessage } from "@/system/dialogs";
+import {
+  arrangeEntries,
+  type FileCommands,
+  newFileEntries,
+} from "@/system/file-commands";
 import { folderTitle, ROOT } from "@/system/files";
 import { type WindowId, windows } from "@/system/windows";
-import type { Order } from "./arrange";
 import { toggleOffline } from "./connection";
 import { canGoBack, canGoForward } from "./history";
 import { isFolder, parentLocation, places } from "./location";
 import type { Browser, FolderView, ViewOptions } from "./use-browser";
-import type { FileCommands } from "./use-file-commands";
 import { HOME_PAGE, MSN, SEARCH_PAGE } from "./web-address";
 
 const viewModes: readonly (readonly [FolderView, string, string])[] = [
@@ -26,13 +29,6 @@ const viewModes: readonly (readonly [FolderView, string, string])[] = [
     "&Details",
     "Displays information about each item in the window.",
   ],
-];
-
-const orders: readonly (readonly [Order, string, string])[] = [
-  ["name", "by &Name", "Sorts items alphabetically by name."],
-  ["type", "by &Type", "Sorts items by type."],
-  ["size", "by &Size", "Sorts items by size, from smallest to largest."],
-  ["date", "by &Date", "Sorts items by date, newest first."],
 ];
 
 export const nextViewMode = (current: FolderView): FolderView => {
@@ -66,60 +62,11 @@ export const folderViewEntries = ({
   ];
 };
 
-const arrangeEntries = ({
-  address,
-  view,
-  changeView,
-}: Browser): readonly MenuEntry[] => [
-  ...orders.map(([order, label, description]) =>
-    command(
-      label,
-      isFolder(address) ? () => changeView({ order }) : undefined,
-      { mark: view.order === order ? "bullet" : undefined, description },
-    ),
-  ),
-  separator,
-  command("&Auto Arrange", undefined, {
-    mark: "check",
-    description: "Arranges the icons automatically.",
-  }),
-];
-
-/** A right-click on a file or folder. */
-export const itemEntries = (
-  commands: FileCommands,
-  onOpen: () => void,
-  isInBin: boolean,
-): readonly MenuEntry[] =>
-  isInBin
-    ? [
-        command("R&estore"),
-        separator,
-        command("Cu&t", commands.cut),
-        separator,
-        command("&Delete", commands.remove),
-        separator,
-        command("P&roperties", commands.showProperties, { isDefault: true }),
-      ]
-    : [
-        command("&Open", onOpen, { isDefault: true }),
-        separator,
-        submenu("Se&nd To", [
-          command("3½ Floppy (A)"),
-          command("Desktop as Shortcut"),
-          command("Mail Recipient"),
-          command("My Documents"),
-        ]),
-        separator,
-        command("Cu&t", commands.cut),
-        command("&Copy", commands.copy),
-        separator,
-        command("Create &Shortcut"),
-        command("&Delete", commands.remove),
-        command("Rena&me", commands.rename),
-        separator,
-        command("P&roperties", commands.showProperties),
-      ];
+const arrangeFolder = ({ address, view, changeView }: Browser) =>
+  arrangeEntries(
+    view.order,
+    isFolder(address) ? (order) => changeView({ order }) : undefined,
+  );
 
 /** A right-click between the files. */
 export const folderEntries = (
@@ -130,7 +77,7 @@ export const folderEntries = (
   separator,
   command("&Customize this Folder..."),
   separator,
-  submenu("Arrange &Icons", arrangeEntries(browser)),
+  submenu("Arrange &Icons", arrangeFolder(browser)),
   command("Lin&e Up Icons"),
   separator,
   command("R&efresh", () => browser.navigate({ type: "refresh" })),
@@ -150,18 +97,6 @@ export const placeEntries = ({ visit }: Browser): readonly MenuEntry[] =>
 export const favorites = ({ visit }: Browser): readonly MenuEntry[] => [
   command("Google", () => visit(HOME_PAGE), { description: HOME_PAGE }),
   command("MSN", () => visit(MSN), { description: MSN }),
-];
-
-const newFileEntries = (
-  commands: FileCommands | null,
-): readonly MenuEntry[] => [
-  command("&Folder", commands?.newFolder),
-  command("&Shortcut"),
-  separator,
-  command("&Text Document", commands?.newTextDocument),
-  command("WordPad Document"),
-  command("Bitmap Image"),
-  command("Wave Sound"),
 ];
 
 const newEntries = ({
@@ -313,7 +248,7 @@ const viewMenu = ({ browser }: MenuContext): Menu => {
       separator,
       ...folderViewEntries(browser),
       separator,
-      submenu("Arrange &Icons", arrangeEntries(browser), {
+      submenu("Arrange &Icons", arrangeFolder(browser), {
         description: "Contains commands for arranging items in the window.",
       }),
       command("Line &Up Icons", undefined, {

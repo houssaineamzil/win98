@@ -2,6 +2,14 @@ import { useEffect, useMemo } from "react";
 import { iconFor } from "@/system/apps";
 import { contextMenu } from "@/system/context-menu";
 import {
+  arrange,
+  dateOf,
+  type FileCommands,
+  itemEntries,
+  sizeOf,
+  useFileCommands,
+} from "@/system/file-commands";
+import {
   type FileEntry,
   type FilePath,
   folderTitle,
@@ -20,19 +28,12 @@ import {
   type ToolbarItem,
   Viewport,
 } from "@/ui";
-import { arrange, dateOf, sizeOf } from "./arrange";
 import styles from "./explorer.module.scss";
 import { ExplorerFrame } from "./explorer-frame";
 import { FolderPanel } from "./folder-panel";
-import {
-  folderEntries,
-  folderViewEntries,
-  itemEntries,
-  nextViewMode,
-} from "./menus";
+import { folderEntries, folderViewEntries, nextViewMode } from "./menus";
 import { historyTools } from "./tools";
 import type { Browser } from "./use-browser";
-import { type FileCommands, useFileCommands } from "./use-file-commands";
 
 const COLUMNS = ["Size", "Type", "Modified"];
 const NOTHING: readonly FileEntry[] = [];
@@ -77,7 +78,8 @@ interface FolderPageProps {
 }
 
 export const FolderPage = ({ browser, folder }: FolderPageProps) => {
-  const isActive = useIsActiveWindow(useWindowId());
+  const windowId = useWindowId();
+  const isActive = useIsActiveWindow(windowId);
   const { history, view, visit } = browser;
   const parent = parentOf(folder);
   const listing = useListing(folder);
@@ -96,7 +98,12 @@ export const FolderPage = ({ browser, folder }: FolderPageProps) => {
     selected,
     selection,
     setSelection,
-  } = useFileCommands({ folder, entries, onOpenFolder: visit });
+  } = useFileCommands({
+    ownerId: windowId,
+    folder,
+    entries,
+    onOpenFolder: visit,
+  });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: starts over on every visit, even to the same folder.
   useEffect(reset, [reset, history.visit]);

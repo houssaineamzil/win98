@@ -38,7 +38,7 @@ interface Schema extends DBSchema {
 
 export type Database = IDBPDatabase<Schema>;
 
-const VERSION = 3;
+const VERSION = 4;
 
 const connect = (name: string): Promise<Database> =>
   openDB<Schema>(name, VERSION, {
@@ -56,19 +56,25 @@ const connect = (name: string): Promise<Database> =>
           if (bytes) transaction.objectStore("contents").put(bytes, entry.key);
         }
       }
-      if (oldVersion < 2) {
+      const addFolders = async (paths: readonly StoredEntry["path"][]) => {
         const entries = transaction.objectStore("entries");
-        for (const path of [
-          "C:\\My Pictures",
-          "C:\\Network Neighborhood",
-          "C:\\Recycled",
-        ] as const) {
+        for (const path of paths) {
           const entry = folderEntry(path, Date.now());
           // Someone may already have made a folder with this name.
           if (!(await entries.get(entry.key))) await entries.put(entry);
         }
+      };
+      if (oldVersion < 2) {
+        await addFolders([
+          "C:\\My Pictures",
+          "C:\\Network Neighborhood",
+          "C:\\Recycled",
+        ]);
       }
       if (oldVersion < 3) database.createObjectStore("registry");
+      if (oldVersion < 4) {
+        await addFolders(["C:\\Windows", "C:\\Windows\\Desktop"]);
+      }
       await transaction.done;
     },
     blocking(_currentVersion, _blockedVersion, event) {

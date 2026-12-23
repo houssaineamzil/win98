@@ -2,6 +2,7 @@ import { explorer, internetExplorer } from "@/apps";
 import { iconFor } from "@/system/apps";
 import { openFile } from "@/system/dialogs";
 import {
+  DESKTOP,
   type FileEntry,
   type FilePath,
   folderTitle,
@@ -27,7 +28,7 @@ const links: readonly ToolbarButton[] = [
   link("Windows", "http://www.microsoft.com/windows/"),
 ];
 
-const desktop: readonly ToolbarButton[] = desktopItems.map(
+const programs: readonly ToolbarButton[] = desktopItems.map(
   ({ id, name, icon, open }) => ({ id, name, icon, run: () => void open() }),
 );
 
@@ -36,18 +37,26 @@ const open = ({ kind, path }: FileEntry): void => {
   else openFile(null, path);
 };
 
-const FolderToolbar = ({ folder }: { readonly folder: FilePath }) => {
+interface FolderToolbarProps {
+  readonly folder: FilePath;
+  readonly first?: readonly ToolbarButton[];
+}
+
+const FolderToolbar = ({ folder, first = [] }: FolderToolbarProps) => {
   const listing = useListing(folder);
   const entries = listing.status === "ready" ? listing.entries : [];
   return (
     <ButtonToolbar
       title={folderTitle(folder)}
-      buttons={entries.map((entry) => ({
-        id: entry.path,
-        name: entry.name,
-        icon: iconFor(entry),
-        run: () => open(entry),
-      }))}
+      buttons={[
+        ...first,
+        ...entries.map((entry) => ({
+          id: entry.path,
+          name: entry.name,
+          icon: iconFor(entry),
+          run: () => open(entry),
+        })),
+      ]}
     />
   );
 };
@@ -59,7 +68,7 @@ const Toolbars = () => {
     <div className={styles.root}>
       {toolbars.address && <AddressToolbar />}
       {toolbars.links && <ButtonToolbar title="Links" buttons={links} />}
-      {toolbars.desktop && <ButtonToolbar title="Desktop" buttons={desktop} />}
+      {toolbars.desktop && <FolderToolbar folder={DESKTOP} first={programs} />}
       {folders.map((folder) => (
         <FolderToolbar key={folder} folder={folder} />
       ))}

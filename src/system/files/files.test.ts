@@ -160,6 +160,7 @@ describe("file system", () => {
       "My Pictures",
       "Network Neighborhood",
       "Recycled",
+      "Windows",
       "mine.txt",
     ]);
   });

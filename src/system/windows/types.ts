@@ -54,6 +54,8 @@ export interface WindowsState {
   readonly windows: Readonly<Record<WindowId, WindowRecord>>;
   /** Bottom to top. The only source of truth for stacking and focus. */
   readonly stack: readonly WindowId[];
+  /** Whether the desktop has the keyboard, and no window is active. */
+  readonly isDesktopActive: boolean;
   /** The space windows can use: the screen without the taskbar. */
   readonly area: Size | null;
   /** The last arrangement, for as long as it can be undone. */

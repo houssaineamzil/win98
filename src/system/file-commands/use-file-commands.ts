@@ -1,8 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { openFile, showError, showMessage } from "@/system/dialogs";
+import { openFile, reportFileErrors, showMessage } from "@/system/dialogs";
 import {
   type FileEntry,
-  FileError,
   type FilePath,
   isSamePath,
   isSystemFolder,
@@ -10,20 +9,13 @@ import {
   RECYCLED,
   typeOf,
 } from "@/system/files";
-import { useWindowId } from "@/system/windows";
-import type { Selection } from "@/ui";
+import type { WindowId } from "@/system/windows";
 import { dateOf, sizeOf } from "./arrange";
 import { emptyClipboard, useClipboard } from "./clipboard";
-import {
-  createFolder,
-  createTextDocument,
-  deleteForever,
-  paste,
-  recycle,
-  rename,
-  type Undo,
-  undoRename,
-} from "./file-actions";
+import type { Undo } from "./file-actions";
+
+/** Downloaded when someone first changes something. */
+const loadActions = () => import("./file-actions");
 
 type Command = (() => void) | undefined;
 
@@ -42,9 +34,17 @@ export interface FileCommands {
   readonly invertSelection: Command;
 }
 
+type Selection = ReadonlySet<string>;
+
+const nothing: Selection = new Set();
+
 interface FileCommandOptions {
+  /** The window that shows the files, or `null` for the desktop. */
+  readonly ownerId: WindowId | null;
   readonly folder: FilePath;
   readonly entries: readonly FileEntry[];
+  /** Shown between the files, but always there. They can only be opened. */
+  readonly fixedIds?: Selection;
   readonly onOpenFolder: (folder: FilePath) => void;
 }
 
@@ -53,33 +53,33 @@ const countOf = (entries: readonly FileEntry[]): string =>
     ? `'${entries[0]?.name}'`
     : `these ${entries.length} items`;
 
-/** Everything one can do with the files in a folder window. */
+/** Everything one can do with the files in a folder. */
 export const useFileCommands = ({
+  ownerId,
   folder,
   entries,
+  fixedIds = nothing,
   onOpenFolder,
 }: FileCommandOptions) => {
-  const windowId = useWindowId();
   const clipboard = useClipboard();
   const [selection, setSelection] = useState<Selection>(new Set());
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [undos, setUndos] = useState<readonly Undo[]>([]);
 
   const selected = useMemo(
-    () => entries.filter(({ path }) => selection.has(path)),
-    [entries, selection],
+    () =>
+      // Doing something with only a part of the selection would surprise.
+      [...selection].some((id) => fixedIds.has(id))
+        ? []
+        : entries.filter(({ path }) => selection.has(path)),
+    [entries, fixedIds, selection],
   );
 
   const attempt = useCallback(
     async (title: string, work: () => Promise<void>) => {
-      try {
-        await work();
-      } catch (error) {
-        if (!(error instanceof FileError)) throw error;
-        await showError(windowId, title, error.message);
-      }
+      await reportFileErrors(ownerId, title, work);
     },
-    [windowId],
+    [ownerId],
   );
 
   const commands = useMemo<FileCommands>(() => {
@@ -89,16 +89,15 @@ export const useFileCommands = ({
     const isInBin = isSamePath(folder, RECYCLED);
 
     const remember = (undo: Undo) => setUndos((all) => [...all, undo]);
-    const createWith =
-      (create: (folder: FilePath) => Promise<FilePath>) => () =>
-        void attempt("New", async () => {
-          const path = await create(folder);
-          setSelection(new Set([path]));
-          setRenamingId(path);
-        });
+    const createWith = (kind: "createFolder" | "createTextDocument") => () =>
+      void attempt("New", async () => {
+        const path = await (await loadActions())[kind](folder);
+        setSelection(new Set([path]));
+        setRenamingId(path);
+      });
 
     const remove = async () => {
-      const answer = await showMessage(windowId, {
+      const answer = await showMessage(ownerId, {
         title:
           selected.length === 1
             ? "Confirm File Delete"
@@ -111,21 +110,22 @@ export const useFileCommands = ({
         dismissButton: "no",
       });
       if (answer === "no") return;
+      const { deleteForever, recycle } = await loadActions();
       if (isInBin) await deleteForever(paths);
       else remember(await recycle(paths));
     };
 
     const lastUndo = undos.at(-1);
     return {
-      newFolder: createWith(createFolder),
-      newTextDocument: createWith(createTextDocument),
+      newFolder: createWith("createFolder"),
+      newTextDocument: createWith("createTextDocument"),
       remove: isMovable
         ? () => void attempt("Error Deleting File", remove)
         : undefined,
       rename: isMovable && first ? () => setRenamingId(first.path) : undefined,
       showProperties: first
         ? () =>
-            void showMessage(windowId, {
+            void showMessage(ownerId, {
               title: `${first.name} Properties`,
               message: [
                 first.name,
@@ -156,18 +156,22 @@ export const useFileCommands = ({
         clipboard.paths.length > 0
           ? () =>
               void attempt("Paste", async () => {
+                const { paste } = await loadActions();
                 // Cut files can only be pasted once.
                 if (clipboard.isCut) useClipboard.setState(emptyClipboard);
                 remember(await paste(clipboard, folder));
               })
           : undefined,
-      selectAll: () => setSelection(new Set(entries.map(({ path }) => path))),
+      selectAll: () =>
+        setSelection(
+          new Set([...fixedIds, ...entries.map(({ path }) => path)]),
+        ),
       invertSelection: () =>
         setSelection(
           new Set(
-            entries
-              .map(({ path }) => path)
-              .filter((path) => !selection.has(path)),
+            [...fixedIds, ...entries.map(({ path }) => path)].filter(
+              (id) => !selection.has(id),
+            ),
           ),
         ),
     };
@@ -175,11 +179,12 @@ export const useFileCommands = ({
     attempt,
     clipboard,
     entries,
+    fixedIds,
     folder,
     selected,
     selection,
     undos,
-    windowId,
+    ownerId,
   ]);
 
   const finishRename = (id: string, name: string | null) => {
@@ -187,6 +192,7 @@ export const useFileCommands = ({
     const entry = entries.find(({ path }) => path === id);
     if (!entry || name === null) return;
     void attempt("Error Renaming File", async () => {
+      const { rename, undoRename } = await loadActions();
       const move = await rename(entry.path, name);
       setSelection(new Set([move.to]));
       setUndos((all) => [...all, undoRename(move)]);
@@ -197,7 +203,7 @@ export const useFileCommands = ({
     const entry = entries.find(({ path }) => path === id);
     if (!entry) return;
     if (entry.kind === "folder") onOpenFolder(entry.path);
-    else openFile(windowId, entry.path);
+    else openFile(ownerId, entry.path);
   };
 
   const reset = useCallback(() => {

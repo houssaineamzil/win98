@@ -88,6 +88,8 @@ const arrange = (
 export const windows = {
   open,
   focus,
+  /** Takes the keyboard from every window. */
+  activateDesktop: (): void => useWindows.setState(transitions.activateDesktop),
   requestClose,
   minimize: (id: WindowId): void =>
     useWindows.setState((state) => transitions.minimizeWindow(state, id)),

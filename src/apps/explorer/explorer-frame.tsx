@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { openFile, showError } from "@/system/dialogs";
+import type { FileCommands } from "@/system/file-commands";
 import {
   useWindowIcon,
   useWindowId,
@@ -20,7 +21,6 @@ import { explorer } from "./index";
 import { findDestination, iconOf, titleOf } from "./location";
 import { createMenus, placeEntries } from "./menus";
 import type { BarId, Browser } from "./use-browser";
-import type { FileCommands } from "./use-file-commands";
 
 interface ExplorerFrameProps {
   readonly browser: Browser;

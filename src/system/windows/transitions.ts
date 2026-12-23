@@ -14,6 +14,7 @@ const REACHABLE = { width: 60, height: 28 };
 export const emptyState: WindowsState = {
   windows: {},
   stack: [],
+  isDesktopActive: false,
   area: null,
   undoable: null,
 };
@@ -31,9 +32,16 @@ export const updateWindow = (
   };
 };
 
-/** The topmost window that isn't minimized. Derived, so it can't go stale. */
-export const activeWindowId = (state: WindowsState): WindowId | null =>
+/** The topmost window that isn't minimized. */
+const topWindowId = (state: WindowsState): WindowId | null =>
   state.stack.findLast((id) => !state.windows[id]?.isMinimized) ?? null;
+
+/** Derived, so it can't go stale. */
+export const activeWindowId = (state: WindowsState): WindowId | null =>
+  state.isDesktopActive ? null : topWindowId(state);
+
+export const activateDesktop = (state: WindowsState): WindowsState =>
+  state.isDesktopActive ? state : { ...state, isDesktopActive: true };
 
 const without = (stack: readonly WindowId[], id: WindowId) =>
   stack.filter((other) => other !== id);
@@ -51,14 +59,14 @@ const keepReachable = (frame: Rect, area: Size | null): Rect =>
       }
     : frame;
 
-/** Centres the first window, then steps down and right from the active one. */
+/** Centres the first window, then steps down and right from the top one. */
 export const nextFrame = (state: WindowsState, size: Size): Rect => {
-  const activeId = activeWindowId(state);
-  const active = activeId ? state.windows[activeId] : undefined;
-  const position = active
+  const topId = topWindowId(state);
+  const top = topId ? state.windows[topId] : undefined;
+  const position = top
     ? {
-        x: active.frame.x + CASCADE_OFFSET,
-        y: active.frame.y + CASCADE_OFFSET,
+        x: top.frame.x + CASCADE_OFFSET,
+        y: top.frame.y + CASCADE_OFFSET,
       }
     : state.area
       ? centerOver(size, { x: 0, y: 0, ...state.area })
@@ -81,6 +89,7 @@ export const openWindow = (
 ): WindowsState => ({
   ...state,
   undoable: null,
+  isDesktopActive: false,
   windows: { ...state.windows, [record.id]: record },
   stack: [...without(state.stack, record.id), record.id],
 });
@@ -100,6 +109,7 @@ export const focusWindow = (
   if (!state.windows[id] || activeWindowId(state) === id) return state;
   return {
     ...updateWindow(state, id, { isMinimized: false }),
+    isDesktopActive: false,
     stack: [...without(state.stack, id), id],
   };
 };

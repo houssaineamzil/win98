@@ -7,6 +7,7 @@ import {
   showMessage,
 } from "@/system/dialogs";
 import {
+  DESKTOP,
   extensionOf,
   type FileEntry,
   FileError,
@@ -131,6 +132,14 @@ export const FileDialog = ({
             onClick={() => parent && setFolder(parent)}
           >
             <Icon name="directory_closed-1" size={16} />
+          </Button>
+          <Button
+            isIcon
+            title="View Desktop"
+            aria-label="View Desktop"
+            onClick={() => setFolder(DESKTOP)}
+          >
+            <Icon name="desktop_old-4" size={16} />
           </Button>
         </div>
 

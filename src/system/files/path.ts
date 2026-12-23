@@ -7,6 +7,9 @@ export const ROOT: FilePath = "C:\\";
 export const DOCUMENTS: FilePath = "C:\\My Documents";
 export const PICTURES: FilePath = "C:\\My Pictures";
 export const NETWORK: FilePath = "C:\\Network Neighborhood";
+const WINDOWS: FilePath = "C:\\Windows";
+/** What people put on the desktop. */
+export const DESKTOP: FilePath = "C:\\Windows\\Desktop";
 /** Where deleted files wait. */
 export const RECYCLED: FilePath = "C:\\Recycled";
 
@@ -52,8 +55,8 @@ export const extensionOf = (name: string): string => {
 
 /** Folders Windows itself needs: they can't be moved, renamed or deleted. */
 export const isSystemFolder = (path: FilePath): boolean =>
-  [ROOT, DOCUMENTS, PICTURES, NETWORK, RECYCLED].some((folder) =>
-    isSamePath(folder, path),
+  [ROOT, DOCUMENTS, PICTURES, NETWORK, WINDOWS, DESKTOP, RECYCLED].some(
+    (folder) => isSamePath(folder, path),
   );
 
 /** How Windows shows a folder's name. */

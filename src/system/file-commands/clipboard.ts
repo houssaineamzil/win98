@@ -9,5 +9,5 @@ export interface Clipboard {
 
 export const emptyClipboard: Clipboard = { paths: [], isCut: false };
 
-/** Shared by every folder window. */
+/** Shared by every folder window and the desktop. */
 export const useClipboard = create<Clipboard>()(() => emptyClipboard);

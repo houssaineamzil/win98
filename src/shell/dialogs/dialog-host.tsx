@@ -1,11 +1,16 @@
+import { lazy, Suspense } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { centerOver, type Rect, type Size } from "@/shared/geometry";
 import { type DialogRequest, useDialogs } from "@/system/dialogs";
 import { useIsActiveWindow, useWindows, type WindowId } from "@/system/windows";
 import { SYSTEM_LAYER, windowLayer } from "../desktop/layers";
 import { DialogFrame, type DialogPlacement } from "./dialog-frame";
-import { FileDialog } from "./file-dialog";
 import { MessageDialog } from "./message-dialog";
+
+/** Downloaded when a program first opens or saves something. */
+const FileDialog = lazy(async () => ({
+  default: (await import("./file-dialog")).FileDialog,
+}));
 
 interface DialogProps {
   readonly dialog: DialogRequest;
@@ -83,7 +88,11 @@ const Dialog = ({
       </DialogFrame>
     );
   }
-  return <FileDialog dialog={dialog} {...placement} />;
+  return (
+    <Suspense>
+      <FileDialog dialog={dialog} {...placement} />
+    </Suspense>
+  );
 };
 
 export const DialogHost = () => {

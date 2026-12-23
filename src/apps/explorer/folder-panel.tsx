@@ -1,4 +1,5 @@
 import { folderIcon } from "@/system/apps";
+import { dateOf, sizeOf } from "@/system/file-commands";
 import {
   type FileEntry,
   type FilePath,
@@ -9,7 +10,6 @@ import {
   typeOf,
 } from "@/system/files";
 import { Icon } from "@/ui";
-import { dateOf, sizeOf } from "./arrange";
 import styles from "./explorer.module.scss";
 
 const about = (folder: FilePath): readonly string[] => {

@@ -9,5 +9,6 @@ export const typeOf = ({
   if (kind === "folder") return "File Folder";
   const extension = extensionOf(name).toUpperCase();
   if (extension === "TXT") return "Text Document";
+  if (extension === "LNK") return "Shortcut";
   return extension ? `${extension} File` : "File";
 };

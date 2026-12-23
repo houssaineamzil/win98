@@ -1,6 +1,7 @@
 import { type FileEntry, typeOf } from "@/system/files";
 
-export type Order = "name" | "type" | "size" | "date";
+export const orders = ["name", "type", "size", "date"] as const;
+export type Order = (typeof orders)[number];
 
 export const sizeOf = ({ kind, size }: FileEntry): string =>
   kind === "folder" ? "" : `${Math.ceil(size / 1024).toLocaleString()}KB`;

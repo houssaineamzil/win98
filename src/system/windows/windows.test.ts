@@ -35,6 +35,19 @@ describe("windows", () => {
     expect(active()).toBe(second);
   });
 
+  it("has no active window while the desktop is in use", () => {
+    const first = open();
+    windows.activateDesktop();
+    expect(active()).toBeNull();
+    windows.focus(first);
+    expect(active()).toBe(first);
+    windows.activateDesktop();
+    const second = open();
+    expect(active()).toBe(second);
+    // Still beside the window that was on top.
+    expect(record(second)?.frame.x).toBe((record(first)?.frame.x ?? 0) + 22);
+  });
+
   it("tiles windows over the whole desktop, without the minimized ones", () => {
     const [first, second, hidden] = [open(), open(), open()];
     windows.toggleMaximized(first);

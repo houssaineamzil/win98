@@ -9,3 +9,8 @@
     height: 100dvh;
   }
 }
+
+// Only listens: its icons take part in the desktop's own layout.
+.icons {
+  display: contents;
+}

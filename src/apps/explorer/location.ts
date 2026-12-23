@@ -1,6 +1,7 @@
 import type { IconName } from "@/shared/icon-name";
 import { folderIcon } from "@/system/apps";
 import {
+  DESKTOP,
   DOCUMENTS,
   extensionOf,
   FileError,
@@ -88,7 +89,7 @@ export const findDestination = async (
 ): Promise<Destination> => {
   const text = typed.trim();
   const drive = /^\(?([a-z]):\)?(?:$|[\\/])/i.exec(text)?.[1]?.toUpperCase();
-  const place = places.find(
+  const place = [...places, DESKTOP].find(
     (folder) => folderTitle(folder).toLowerCase() === text.toLowerCase(),
   );
   try {

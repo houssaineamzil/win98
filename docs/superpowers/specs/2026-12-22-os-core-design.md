@@ -176,7 +176,7 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - The browser's own menu never opens. `contextMenu.open(event, entries)` shows ours; the innermost one wins. Text fields get theirs by themselves (`src/shell/context-menu`).
 - Embedded pages of ours stop the browser's menu themselves. Websites in Internet Explorer can't be reached, so those still show it.
 - In Pinball the right button is the right flipper, and shows no menu.
-- What isn't built is greyed: new files on the desktop, Move and Size, Send To, Restore in the Recycle Bin.
+- What isn't built is greyed: Move and Size, Send To, Restore in the Recycle Bin.
 
 ## Taskbar menu, toolbars and Properties
 
@@ -225,3 +225,12 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Snake: three speeds with a best score each, walls or no walls, two quick turns are remembered.
 - Pac-Man: the maze is the left half of the text in `maze.ts`, mirrored. Its tests check that there are no dead ends and that everything can be reached. Anyone in the maze is a `Mover` between two cells. The four ghosts hunt differently (`targetOf`), take breaks, and find home by the shortest way.
 - Not built: playing by touch.
+
+## Files on the desktop
+
+- The desktop shows the folder `C:\Windows\Desktop` after its fixed icons, so every program, folder window and MS-DOS sees the same files. Database version 4 adds the folder to disks from before.
+- `system/file-commands` is everything one can do with files (clipboard, New, Rename, Delete, Undo, Properties, their menus). Folder windows and the desktop share it. The code that changes files is downloaded on first use.
+- Programs and Windows' own folders on the desktop aren't files: they can only be opened. While one is selected, Cut, Copy, Delete, Rename and Properties are off.
+- Clicking the desktop makes it active (`windows.activateDesktop`): no window has the keyboard then, as in Windows.
+- Arrange Icons keeps Windows' own icons in front and sorts the rest. The choice is saved under the registry key `desktop`.
+- Not built: dragging icons, shortcuts, Send To, Restore in the Recycle Bin.

@@ -1,42 +1,14 @@
 import { clsx } from "clsx";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { contextMenu } from "@/system/context-menu";
 import { useSettings } from "@/system/settings";
 import { useTaskbar } from "@/system/taskbar";
 import { useWindows, type WindowId, windows } from "@/system/windows";
-import { IconView, type Selection, Wallpaper } from "@/ui";
-import {
-  desktopEntries,
-  desktopIconEntries,
-} from "../context-menu/desktop-entries";
+import { Wallpaper } from "@/ui";
 import { DialogHost } from "../dialogs/dialog-host";
 import styles from "./desktop.module.scss";
-import { desktopItems } from "./desktop-items";
+import { DesktopIcons } from "./desktop-icons";
 import { WindowHost } from "./window-host";
-
-const DesktopIcons = () => {
-  const [selection, setSelection] = useState<Selection>(new Set());
-  return (
-    <IconView
-      label="Desktop"
-      mode="desktop"
-      items={desktopItems}
-      selection={selection}
-      onSelect={setSelection}
-      onOpen={(id) => desktopItems.find((item) => item.id === id)?.open()}
-      onMenu={(event, id) => {
-        const item = desktopItems.find((other) => other.id === id);
-        contextMenu.open(
-          event,
-          item
-            ? desktopIconEntries(() => item.open(), item.isShortcut ?? false)
-            : desktopEntries(() => setSelection(new Set())),
-        );
-      }}
-    />
-  );
-};
 
 const useOpenWindowIds = (): readonly WindowId[] =>
   useWindows(

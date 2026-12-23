@@ -1,7 +1,7 @@
 import { useCallback, useReducer, useState } from "react";
+import type { Order } from "@/system/file-commands";
 import { useWindowId } from "@/system/windows";
 import type { ViewMode } from "@/ui";
-import type { Order } from "./arrange";
 import { ensureOnline } from "./connection";
 import {
   type BrowserAction,

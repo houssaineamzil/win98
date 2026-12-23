@@ -1,5 +1,6 @@
 import type { IconName } from "@/shared/icon-name";
 import {
+  DESKTOP,
   DOCUMENTS,
   extensionOf,
   type FileEntry,
@@ -62,6 +63,7 @@ const folderIcons: readonly (readonly [FilePath, IconName])[] = [
   [DOCUMENTS, "directory_open_file_mydocs-3"],
   [NETWORK, "network_normal_two_pcs-3"],
   [RECYCLED, "recycle_bin_empty-3"],
+  [DESKTOP, "desktop_old-4"],
 ];
 
 export const folderIcon = (path: FilePath): IconName =>

@@ -8,6 +8,7 @@ export {
 export { freePath, numbered } from "./free-path";
 export {
   cleanName,
+  DESKTOP,
   DOCUMENTS,
   extensionOf,
   type FilePath,

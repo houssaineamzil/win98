@@ -7,7 +7,7 @@ import { showError } from "./store";
  * Resolves to `null` after a problem.
  */
 export const reportFileErrors = async <Result>(
-  ownerId: WindowId,
+  ownerId: WindowId | null,
   title: string,
   work: () => Promise<Result>,
 ): Promise<Result | null> => {
