@@ -1,6 +1,7 @@
 import type { InstalledApp } from "@/system/apps";
 import { calculator } from "./calculator";
 import { explorer, internetExplorer } from "./explorer";
+import { flowerBox } from "./flower-box";
 import { minesweeper } from "./minesweeper";
 import { notepad } from "./notepad";
 import { paint } from "./paint";
@@ -11,6 +12,7 @@ import { soundRecorder } from "./sound-recorder";
 export {
   calculator,
   explorer,
+  flowerBox,
   internetExplorer,
   minesweeper,
   notepad,
@@ -29,6 +31,7 @@ export const apps: readonly InstalledApp[] = [
   soundRecorder,
   solitaire,
   pipes,
+  flowerBox,
   calculator,
   internetExplorer,
 ];

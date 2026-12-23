@@ -141,3 +141,10 @@ Message, Open and Save dialogs, shortcuts shown in menus.
 - Labels are the original words ("sqrt"), not the drawings of 98.js.org.
 - `useWindowKeys` is new in the system: keys of the active window for programs without a text field.
 - Not built: Help Topics.
+
+## 3D Pipes and 3D Flower Box
+
+- `defineScreenSaver` and `src/system/screen-saver` run one over everything until the mouse or a key moves. It has no window, so opening one returns `null`.
+- 3D Pipes is the original page of 98.js.org (MIT), imported by `tools/pipes/import.ts`, which also fixes a memory leak.
+- 3D Flower Box is our own WebGL: `motion.ts` for the shape, `drawing.ts` for the picture.
+- Not built: starting by itself after some minutes, and Display Properties.

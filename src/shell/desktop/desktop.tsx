@@ -4,6 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import {
   calculator,
   explorer,
+  flowerBox,
   internetExplorer,
   minesweeper,
   notepad,
@@ -62,6 +63,7 @@ const items: readonly DesktopItem[] = [
   app(solitaire, { isShortcut: true }),
   app(notepad, { isShortcut: true }),
   app(pipes, { isShortcut: true }),
+  app(flowerBox, { isShortcut: true }),
   app(calculator, { isShortcut: true }),
 ];
 

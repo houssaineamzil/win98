@@ -1,6 +1,6 @@
 import { expect, test } from "./desktop";
 
-for (const name of ["3D Pipes"]) {
+for (const name of ["3D Pipes", "3D Flower Box"]) {
   test(`${name} fills the screen until someone is back`, async ({
     desktop,
     page,
